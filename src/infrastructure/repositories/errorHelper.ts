@@ -3,6 +3,17 @@ export function handleSupabaseError(error: any, defaultMessage: string): Error {
 
   console.error("Supabase Error Log:", error);
 
+  // Mapeia erros de rede / bloqueio de conexão
+  if (
+    error.message?.includes('Failed to fetch') ||
+    error.name === 'TypeError' ||
+    error.message?.includes('NetworkError')
+  ) {
+    return new Error(
+      'Falha de conexão com os servidores. Verifique sua conexão com a internet ou desative temporariamente bloqueadores de anúncios (AdBlock/Brave Shields).'
+    );
+  }
+
   // Mapeia códigos de erros comuns do PostgreSQL
   const code = error.code;
   let userFriendlyMessage = defaultMessage;

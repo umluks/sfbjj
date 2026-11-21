@@ -1,5 +1,6 @@
 import { supabase } from '@/infrastructure/lib/supabaseClient';
 import type { LoggedUser } from '@/domain/models/auth';
+import { handleSupabaseError } from '@/infrastructure/repositories/errorHelper';
 
 export class AuthService {
   /**
@@ -20,7 +21,7 @@ export class AuthService {
         .maybeSingle();
 
       if (adminError) {
-        throw new Error(`Erro ao verificar administrador: ${adminError.message}`);
+        throw handleSupabaseError(adminError, `Erro ao verificar administrador: ${adminError.message}`);
       }
 
       if (adminData) {
@@ -44,7 +45,7 @@ export class AuthService {
         .maybeSingle();
 
       if (profError) {
-        throw new Error(`Erro ao verificar professor: ${profError.message}`);
+        throw handleSupabaseError(profError, `Erro ao verificar professor: ${profError.message}`);
       }
 
       if (profData) {
@@ -76,7 +77,7 @@ export class AuthService {
         .maybeSingle();
 
       if (dbError) {
-        throw new Error(`Erro ao buscar aluno por CPF: ${dbError.message}`);
+        throw handleSupabaseError(dbError, `Erro ao buscar aluno por CPF: ${dbError.message}`);
       }
 
       if (student) {
