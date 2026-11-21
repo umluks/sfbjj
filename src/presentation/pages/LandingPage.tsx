@@ -17,6 +17,7 @@ import { Announcements } from './LandingPage/components/Announcements';
 import { Pilares } from './LandingPage/components/Pilares';
 import { TatameRules } from './LandingPage/components/TatameRules';
 import { TrainingSchedule } from './LandingPage/components/TrainingSchedule';
+import { InstagramFeed } from './LandingPage/components/InstagramFeed';
 import { Footer } from './LandingPage/components/Footer';
 
 interface LandingPageProps {
@@ -116,6 +117,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
 
         {/* 7. Grade de Treinos / Horários */}
         <TrainingSchedule schedule={schedule} />
+
+        {/* 8. Feed do Instagram @sfbjj_oficial */}
+        <InstagramFeed logoSFBJJ={logoSFBJJ} />
 
 
         {/* 9. Seção de Contato */}

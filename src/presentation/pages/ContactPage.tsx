@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Send, MessageSquare } from 'lucide-react';
 import type { LoggedUser } from '@/domain/models/auth';
 import { locationService } from '@/application/services/locationService';
+import { InstagramIcon } from '@/presentation/components/shared/icons/InstagramIcon';
+import { SOCIAL_LINKS } from '@/constants/social';
 
 interface ContactPageProps {
   loggedUser?: LoggedUser | null;
@@ -142,17 +144,37 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser }) => {
               <MessageSquare className="w-4 h-4 text-emerald-500" />
               Suporte via WhatsApp
             </h2>
-            <p className="text-xs text-slate-400 mb-4 leading-relaxed">
+            <p className="text-xs text-slate-450 mb-4 leading-relaxed">
               Precisa de ajuda imediata ou prefere conversar pelo WhatsApp? Entre em contato agora mesmo!
             </p>
             <a
-              href="https://wa.me/5561981580353?text=Ol%C3%A1%2C%20gostaria%20de%20obter%20mais%20informa%C3%A7%C3%B5es%20sobre%20a%20Sagrada%20Fam%C3%ADlia%20BJJ"
+              href={SOCIAL_LINKS.WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full bg-emerald-650 hover:bg-emerald-600 border border-emerald-500/25 text-white font-bold py-2.5 px-4 rounded-lg transition-all text-xs flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
             >
               <Phone className="w-4 h-4" />
-              Para mais informações
+              Conversar no WhatsApp
+            </a>
+          </div>
+
+          {/* Perfil Instagram Oficial */}
+          <div className="card-premium bg-gradient-to-br from-obsidian-800 to-obsidian-850 border-l-4 border-l-gold-500">
+            <h2 className="text-md font-bold text-slate-100 flex items-center gap-2 mb-3">
+              <InstagramIcon className="w-4 h-4 text-gold-500" />
+              Instagram Oficial
+            </h2>
+            <p className="text-xs text-slate-450 mb-4 leading-relaxed">
+              Acompanhe a rotina do dojo, técnicas da semana, fotos de treinos e graduações no <strong className="text-slate-200">{SOCIAL_LINKS.INSTAGRAM_HANDLE}</strong>.
+            </p>
+            <a
+              href={SOCIAL_LINKS.INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full bg-gradient-to-r from-purple-700/80 via-pink-600/80 to-amber-600/80 hover:from-purple-600 hover:via-pink-500 hover:to-amber-500 border border-pink-500/30 text-white font-bold py-2.5 px-4 rounded-lg transition-all text-xs flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+            >
+              <InstagramIcon className="w-4 h-4" />
+              Seguir no Instagram
             </a>
           </div>
 
