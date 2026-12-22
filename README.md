@@ -138,19 +138,12 @@ Para interagir com o backend local do Supabase usando o executável do repositó
 
 #### Estrutura de Migrações do Banco
 As migrações SQL na pasta `supabase/migrations/` definem o schema do banco de dados local:
-1. `00_esquema_inicial.sql`: Tabelas e estruturas base do sistema (alunos, pagamentos, aulas e avisos) com RLS ativado.
-2. `01_novas_funcionalidades.sql`: Tabelas adicionais para gerenciamento de graduações, histórico e professores.
-3. `02_graduacoes_lote.sql`: Funções e triggers PostgreSQL para atualização de graduações de alunos em lote.
-4. `03_administradores.sql`: Tabela de administradores para acesso de gestão e chaves estrangeiras.
-5. `04_separacao_tabelas.sql`: Separação lógica de tabelas, limpeza de campos obsoletos e redefinição de relações.
-6. `05_melhorias_integridade.sql`: Restrições de validação (`CHECK`), chaves estrangeiras pendentes e índices de performance para otimizar JOINs e buscas.
-7. `06_foto_e_cbjj_professor.sql`: Adiciona suporte para foto de perfil (`foto_perfil`) e número de registro CBJJ (`cbjj`) na tabela de professores.
-8. `07_ajuste_categorias_grade.sql`: Padronização de categorias existentes de aulas e turmas (`Kids` e `Adulto`).
-9. `08_cria_tabela_turmas.sql`: Criação da tabela dedicada de turmas, com RLS habilitado e vinculação de integridade na tabela de aulas.
-10. `09_controle_frequencia.sql`: Criação da tabela `frequencias` para registro de presenças e check-in dos alunos com restrição única por aluno/aula/data.
-11. `10_curriculo_e_rls.sql`: Tabela `tecnicas` para gestão do currículo da semana (categoria, classificação e vídeo) e refinamento de políticas RLS em alunos, pagamentos e frequências.
-12. `11_diplomas_template.sql`: Coluna de assinatura digital na tabela de professores e criação da tabela `configuracoes_diploma` para modelos de certificados.
-13. `12_diplomas_custom_text.sql`: Suporte a textos e prefixos de data customizáveis na emissão de diplomas de graduação.
+1. `00_esquema_inicial.sql` a `12_diplomas_custom_text.sql`: Estrutura inicial, professores, graduações em lote, administradores, separação de tabelas, integridade, foto/CBJJ, categorias, turmas, frequência, currículo/RLS e templates/textos de diplomas *(nota histórica: há dois arquivos com prefixo `06_`: `06_atualizar_status_pendente.sql` e `06_foto_e_cbjj_professor.sql`)*.
+2. `13_remover_unicidade_email_alunos.sql`: Permite múltiplos alunos compartilharem o mesmo e-mail (ex.: famílias/dependentes), mantendo o CPF como identificador único.
+3. `14_checkin_externo.sql`: Suporte a check-in em treinos externos na tabela `frequencias`.
+4. `15_tabela_logs_envio_email.sql`: Criação da tabela `logs_envio_email` para auditoria de notificações por e-mail.
+5. `16_adicionar_campo_peso_alunos.sql`: Adiciona coluna `peso` na tabela `alunos` para controle de categorias IBJJF.
+6. `17_validacao_tecnicas_e_notificacoes.sql`: Fluxo de sugestão/validação de técnicas por alunos e criação da tabela `notificacoes`.
 
 ---
 
@@ -203,11 +196,11 @@ Para que funcione corretamente, configure as seguintes variáveis no GitHub (em 
 - `FTP_PASS`: Senha do usuário de FTP.
 
 ### 2. Build e Publicação de Imagem Docker (Docker Hub)
-Configurado no arquivo [`deploy-dockerhub.yaml`](file:///.github/workflows/deploy-dockerhub.yaml), este fluxo compila a imagem Docker e a publica no Docker Hub com suporte multi-plataforma e cache avançado. 
+Configurado no mesmo arquivo unificado [`deploy-hostgator.yaml`](file:///.github/workflows/deploy-hostgator.yaml) (job `deploy-dockerhub`), este fluxo compila a imagem Docker e a publica no Docker Hub.
 
-As tags geradas no Docker Hub (`umluks/sfbjj`) são:
+As tags geradas no Docker Hub (`umluks/sfbjj-app`) são:
 - `latest`: Contém a versão mais recente compilada da branch `production-hostgator`.
-- `1.0.X`: Versão incremental gerada automaticamente a partir do número da execução (`github.run_number`).
+- `1.0.X`: Versão incremental calculada a partir do número da execução (`github.run_number`).
 
 Para que funcione, configure os seguintes segredos no repositório GitHub:
 - `DOCKERHUB_USERNAME`: Nome de usuário da sua conta Docker Hub.
@@ -221,11 +214,13 @@ O projeto adota uma arquitetura em camadas baseada em princípios de **Clean Arc
 
 ```text
 sfbjj/
+├── .agents/                # Skills locais sob demanda do ecossistema Antigravity
 ├── .github/                # Configurações do GitHub e fluxos de CI/CD (Workflows)
-│   └── workflows/          # Arquivos yaml de automação de Deploy (HostGator e Docker Hub)
-├── public/                 # Arquivos estáticos (ícones do PWA, offline.html, favicon, logos)
+│   └── workflows/          # Pipeline unificado de Deploy (HostGator + Docker Hub)
+├── docs/                   # Documentação arquitetural, ADRs e arquivos históricos
+├── public/                 # Arquivos estáticos (ícones do PWA, offline.html, favicon, api PHP)
 ├── src/
-│   ├── application/        # Regras de aplicação e lógica de fluxo de dados (Use Cases, Hooks, Contexts, Services)
+│   ├── application/        # Regras de aplicação e lógica de fluxo de dados (Hooks, Contexts, Services)
 │   │   ├── contexts/       # Contextos globais do React (ex: Autenticação, Estado de Alunos)
 │   │   ├── hooks/          # Hooks customizados (ex: gerenciamento de horários, anúncios e PWA)
 │   │   └── services/       # Serviços de aplicação (ex: diplomaService, announcementService)
@@ -242,16 +237,17 @@ sfbjj/
 │   │   ├── layouts/        # Layouts de estrutura de página (MainLayout)
 │   │   └── pages/          # Páginas inteiras da aplicação (Dashboard, Students, BatchGraduation, etc.)
 │   ├── utils/              # Funções utilitárias auxiliares e formatadores genéricos
-│   ├── App.tsx             # Componente raiz do React, gerencia o roteamento principal
+│   ├── App.tsx             # Componente raiz do React, gerencia o roteamento por estado (abas)
 │   ├── index.css           # Folha de estilos globais e animações Tailwind CSS
 │   └── main.tsx            # Ponto de entrada da aplicação
 ├── supabase/               # Configurações do backend Supabase
-│   ├── migrations/         # Arquivos de migração de banco de dados SQL (00 a 12)
+│   ├── functions/          # Edge Functions em Deno (ex: send-email)
+│   ├── migrations/         # Arquivos de migração de banco de dados SQL (00 a 17)
 │   └── config.toml         # Configuração de portas e comportamento do Supabase CLI
+├── AGENTS.md               # Diretrizes de contexto e isolamento do workspace para agentes de IA
 ├── Dockerfile              # Dockerfile multi-stage com compilação e servidor Nginx
 ├── docker-compose.yml      # Manifesto de composição de containers de produção
 ├── nginx.conf              # Configuração do Nginx para servir arquivos SPA no Docker
-├── supabase.exe            # Binário local do Supabase CLI (para ambiente Windows)
 └── package.json            # Manifesto de dependências, metadados e scripts de execução
 ```
 

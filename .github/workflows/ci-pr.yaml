@@ -1,0 +1,61 @@
+name: CI - Validação de Pull Requests
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+      - production-hostgator
+  push:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: Typecheck, Testes, Lint Incremental e Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar tipos TypeScript
+        run: npm run typecheck
+
+      - name: Executar testes automatizados
+        run: npm run test
+
+      - name: Lint estrito nos arquivos TS/TSX alterados no PR
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED_FILES=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${{ github.base_ref }}...HEAD" -- '*.ts' '*.tsx')
+          if [ -n "$CHANGED_FILES" ]; then
+            echo "Validando ESLint nos arquivos alterados:"
+            echo "$CHANGED_FILES"
+            npx eslint $CHANGED_FILES
+          else
+            echo "Nenhum arquivo TS/TSX alterado."
+          fi
+
+      - name: Relatório completo de Lint (informativo para redução de dívida técnica)
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Build de produção (Vite)
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://exemplo-ci.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key

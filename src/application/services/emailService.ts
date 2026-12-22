@@ -23,7 +23,7 @@ export class EmailService {
    * Gera o template HTML simples, responsivo e profissional de e-mail de aprovação.
    */
   generateApprovalEmailHtml(nomeUsuario: string, platformUrl?: string): string {
-    const baseUrl = platformUrl || import.meta.env.VITE_PLATFORM_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://sagradafamiliabjj.com.br');
+    const baseUrl = platformUrl || import.meta.env?.VITE_PLATFORM_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://sagradafamiliabjj.com.br');
 
     return `
 <!DOCTYPE html>
@@ -146,7 +146,7 @@ export class EmailService {
    * Realiza o envio HTTP para o backend PHP da HostGator ou Supabase Edge Function.
    */
   async sendEmail(payload: SendEmailPayload): Promise<{ success: boolean; message?: string }> {
-    const apiUrl = import.meta.env.VITE_EMAIL_API_URL || '/api/send-email.php';
+    const apiUrl = import.meta.env?.VITE_EMAIL_API_URL || '/api/send-email.php';
 
     try {
       const response = await fetch(apiUrl, {
@@ -173,13 +173,17 @@ export class EmailService {
         });
 
         if (edgeErr || (edgeData && !edgeData.success)) {
-          throw new Error(edgeErr?.message || edgeData?.error || primaryErrMessage);
+          throw new Error(edgeErr?.message || edgeData?.error || primaryErrMessage, {
+            cause: err
+          });
         }
 
         return { success: true, message: 'E-mail enviado com sucesso via Supabase Edge Function' };
       } catch (fallbackErr: unknown) {
         const fallbackMsg = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
-        throw new Error(fallbackMsg || primaryErrMessage || 'Falha ao conectar com o serviço de e-mail');
+        throw new Error(fallbackMsg || primaryErrMessage || 'Falha ao conectar com o serviço de e-mail', {
+          cause: fallbackErr
+        });
       }
     }
   }
@@ -261,7 +265,7 @@ export class EmailService {
     aprovada: boolean,
     feedback?: string
   ): string {
-    const baseUrl = import.meta.env.VITE_PLATFORM_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://sagradafamiliabjj.com.br');
+    const baseUrl = import.meta.env?.VITE_PLATFORM_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://sagradafamiliabjj.com.br');
 
     const headerColor = aprovada ? '#10b981' : '#ef4444';
     const statusTag = aprovada
