@@ -31,6 +31,7 @@ Respeite a separação de responsabilidades existente:
 - `npm run lint` — validação ESLint em `src/`.
 - `npm run typecheck` — verificação de tipos TypeScript (`tsc --noEmit`).
 - `npm test` — execução da suíte de testes unitários (`vitest run`).
+- `npm run test:e2e` — execução dos testes E2E (`playwright test`, requer build prévio para `vite preview`).
 - `npm run build` — `tsc -b && vite build`.
 - `.\supabase.exe start | stop | status | db reset` — gerenciamento do Supabase local (requer Docker).
 
