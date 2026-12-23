@@ -47,8 +47,8 @@ export function calculateIbjjfCategory(params: IbjjfCalcParams): IbjjfCalcResult
   const calculatedAge = Math.max(0, currentYear - birthYearNum);
 
   // Categoria de idade e tempo de luta
-  let category = '';
-  let fightTime = '';
+  let category: string;
+  let fightTime: string;
 
   const belt = params.beltColor || 'Branca';
 
@@ -136,7 +136,7 @@ export function calculateIbjjfCategory(params: IbjjfCalcParams): IbjjfCalcResult
   const normalizedGender = (params.gender || '').toLowerCase();
   const isMale = normalizedGender.includes('masc');
 
-  let activeList: WeightDivision[] = [];
+  let activeList: WeightDivision[];
   if (isMale) {
     activeList = params.modality === 'gi' ? weightsMascGi : weightsMascNoGi;
   } else {

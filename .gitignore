@@ -1,3 +1,10 @@
 node_modules
 .terraform/
 supabase.exe
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+playwright-report/
+test-results/
