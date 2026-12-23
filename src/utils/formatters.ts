@@ -4,6 +4,7 @@
 export const formatCPF = (value: string): string => {
   return value
     .replace(/\D/g, '') // Remove caracteres não numéricos
+    .slice(0, 11)
     .replace(/(\d{3})(\d)/, '$1.$2')
     .replace(/(\d{3})(\d)/, '$1.$2')
     .replace(/(\d{3})(\d{1,2})$/, '$1-$2')

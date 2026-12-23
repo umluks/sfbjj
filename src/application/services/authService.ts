@@ -186,7 +186,7 @@ export class AuthService {
     }
 
     // 1. Tenta buscar em Alunos por CPF ou E-mail
-    let { data: student } = await supabase
+    const { data: student } = await supabase
       .from('alunos')
       .select('*')
       .or(

@@ -199,7 +199,7 @@ export const FinancialPage: React.FC = () => {
           if (!cols) return;
 
           const anoRef = cols[colIndex('ano_ref')];
-          let pagamentos = (student.pagamentos || []).filter(p => !p.mesRef.endsWith(`/${anoRef}`));
+          const pagamentos = (student.pagamentos || []).filter(p => !p.mesRef.endsWith(`/${anoRef}`));
           let modified = false;
 
           MONTH_SLUGS.forEach((slug, idx) => {

@@ -34,7 +34,7 @@ const getDurationFriendly = (startDateStr: string, endDateStr: string): string =
   
   let years = end.getFullYear() - start.getFullYear();
   let months = end.getMonth() - start.getMonth();
-  let days = end.getDate() - start.getDate();
+  const days = end.getDate() - start.getDate();
   
   if (days < 0) {
     months -= 1;
