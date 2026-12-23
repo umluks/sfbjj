@@ -27,6 +27,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Executar Lint
+        run: npm run lint
+
       - name: Verificar tipos TypeScript
         run: npm run typecheck
 
