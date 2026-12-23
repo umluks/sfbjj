@@ -144,6 +144,7 @@ As migrações SQL na pasta `supabase/migrations/` definem o schema do banco de 
 4. `15_tabela_logs_envio_email.sql`: Criação da tabela `logs_envio_email` para auditoria de notificações por e-mail.
 5. `16_adicionar_campo_peso_alunos.sql`: Adiciona coluna `peso` na tabela `alunos` para controle de categorias IBJJF.
 6. `17_validacao_tecnicas_e_notificacoes.sql`: Fluxo de sugestão/validação de técnicas por alunos e criação da tabela `notificacoes`.
+7. `18_preparacao_auth_uid.sql`: Migração preparatória não-destrutiva adicionando `auth_user_id` opcional (`uuid` + índice) para futura integração com Supabase Auth.
 
 ---
 

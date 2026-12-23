@@ -5,10 +5,11 @@ import { studentService } from '@/application/services/studentService';
 import { teacherService } from '@/application/services/teacherService';
 import { adminService } from '@/application/services/adminService';
 import type { Aluno, Belt, Degree } from '@/domain/models/student';
-import { PersonalInfoForm } from '@/presentation/components/profile/PersonalInfoForm';
+import { PersonalInfoForm, type PersonalInfoSavePayload } from '@/presentation/components/profile/PersonalInfoForm';
 import { ChangePasswordForm } from '@/presentation/components/profile/ChangePasswordForm';
 import { GraduationHistoryTable } from '@/presentation/components/profile/GraduationHistoryTable';
 import { calculateIbjjfCategory } from '@/utils/ibjjfCalculator';
+import { getErrorMessage } from '@/utils/errorMessage';
 import { User, Lock, Award } from 'lucide-react';
 
 interface StudentProfilePageProps {
@@ -46,32 +47,42 @@ export const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ alunoId,
   }, [student]);
 
   const [activeSubTab, setActiveSubTab] = useState<'profile' | 'password' | 'graduacoes'>(initialSubTab || 'profile');
+  const [prevInitialSubTab, setPrevInitialSubTab] = useState(initialSubTab);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  if (initialSubTab !== prevInitialSubTab) {
+    setPrevInitialSubTab(initialSubTab);
     if (initialSubTab) {
       setActiveSubTab(initialSubTab);
     }
-  }, [initialSubTab]);
+  }
 
   // Efeito para carregar dados do aluno específico caso não esteja no contexto
   useEffect(() => {
+    let active = true;
     async function fetchStudentProfile() {
       if (alunoId && !contextStudent) {
-        setLoading(true);
+        if (active) setLoading(true);
         try {
           const data = await studentService.getStudentById(alunoId);
-          if (data) {
+          if (active && data) {
             setLocalStudent(data);
           }
         } catch (err) {
           console.error('Erro ao carregar perfil do aluno:', err);
         } finally {
-          setLoading(false);
+          if (active) setLoading(false);
         }
       }
     }
-    fetchStudentProfile();
+    void Promise.resolve().then(() => {
+      if (active) {
+        void fetchStudentProfile();
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [alunoId, contextStudent]);
 
   // Se o alunoId foi passado, quer dizer que estamos editando a ficha de OUTRO aluno
@@ -114,7 +125,7 @@ export const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ alunoId,
     return { nome: '' };
   };
 
-  const handleSaveInfo = async (formData: any) => {
+  const handleSaveInfo = async (formData: PersonalInfoSavePayload) => {
     try {
       if (isEditingAdmin && loggedUser?.adminId) {
         await adminService.updateAdmin(loggedUser.adminId, formData);
@@ -132,11 +143,15 @@ export const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ alunoId,
         });
         alert('Perfil professor atualizado com sucesso!');
       } else if (student) {
-        await updateStudent(student.id, formData);
+        const studentUpdate: Partial<Aluno> = {
+          ...formData,
+          peso: formData.peso ?? undefined
+        };
+        await updateStudent(student.id, studentUpdate);
         
         // Atualiza estado local se não estiver no contexto global
         if (!contextStudent) {
-          setLocalStudent(prev => prev ? { ...prev, ...formData } : null);
+          setLocalStudent(prev => prev ? { ...prev, ...studentUpdate } : null);
         }
 
         // Se for o próprio aluno logado editando, atualiza a sessão
@@ -149,8 +164,8 @@ export const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ alunoId,
         }
         alert('Perfil do aluno atualizado com sucesso!');
       }
-    } catch (err: any) {
-      alert(err.message || 'Erro ao salvar informações.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao salvar informações.'));
     }
   };
 

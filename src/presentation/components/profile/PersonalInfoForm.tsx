@@ -1,8 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { Belt, Degree, Gender } from '@/domain/models/student';
 import { BAIRROS_DF } from '@/constants';
 import { getBeltsByAge, getTurmaByAge } from '@/application/services/diplomaService';
 import { calculateIbjjfCategory } from '@/utils/ibjjfCalculator';
+
+export interface PersonalInfoSavePayload {
+  nome: string;
+  cpf?: string;
+  dataNascimento?: string;
+  telefone?: string;
+  email?: string;
+  genero?: Gender;
+  bairro?: string;
+  dataMatricula?: string;
+  faixa?: Belt;
+  graus?: Degree;
+  turma?: 'Kids' | 'Adulto';
+  contatoEmergenciaNome?: string;
+  contatoEmergenciaTel?: string;
+  fotoPerfil?: string;
+  foto_perfil?: string;
+  assinatura?: string;
+  peso?: number | null;
+}
 
 interface PersonalInfoFormProps {
   initialData: {
@@ -25,7 +45,7 @@ interface PersonalInfoFormProps {
   };
   role: 'admin' | 'teacher' | 'student';
   isEditingOtherStudent: boolean; // Se o admin/professor está editando a ficha de outro aluno
-  onSave: (data: any) => Promise<void>;
+  onSave: (data: PersonalInfoSavePayload) => Promise<void>;
 }
 
 export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
@@ -34,26 +54,30 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
   isEditingOtherStudent,
   onSave
 }) => {
-  const [nome, setNome] = useState('');
-  const [cpf, setCpf] = useState('');
-  const [dataNascimento, setDataNascimento] = useState('');
-  const [telefone, setTelefone] = useState('');
-  const [email, setEmail] = useState('');
-  const [genero, setGenero] = useState<Gender>('Masculino');
-  const [bairro, setBairro] = useState('');
-  const [dataMatricula, setDataMatricula] = useState('');
-  const [faixa, setFaixa] = useState<Belt>('Branca');
-  const [graus, setGraus] = useState<Degree>(0);
-  const [turma, setTurma] = useState<'Kids' | 'Adulto'>('Adulto');
-  const [contatoEmergenciaNome, setContatoEmergenciaNome] = useState('');
-  const [contatoEmergenciaTel, setContatoEmergenciaTel] = useState('');
-  const [fotoPerfil, setFotoPerfil] = useState('');
-  const [assinatura, setAssinatura] = useState('');
-  const [peso, setPeso] = useState<string | number>('');
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
+  const [nome, setNome] = useState(initialData.nome || '');
+  const [cpf, setCpf] = useState(initialData.cpf || '');
+  const [dataNascimento, setDataNascimento] = useState(initialData.dataNascimento || '');
+  const [telefone, setTelefone] = useState(initialData.telefone || '');
+  const [email, setEmail] = useState(initialData.email || '');
+  const [genero, setGenero] = useState<Gender>(initialData.genero || 'Masculino');
+  const [bairro, setBairro] = useState(initialData.bairro || '');
+  const [dataMatricula, setDataMatricula] = useState(initialData.dataMatricula || '');
+  const [faixa, setFaixa] = useState<Belt>(initialData.faixa || 'Branca');
+  const [graus, setGraus] = useState<Degree>(initialData.graus || 0);
+  const [turma, setTurma] = useState<'Kids' | 'Adulto'>(initialData.turma || 'Adulto');
+  const [contatoEmergenciaNome, setContatoEmergenciaNome] = useState(initialData.contatoEmergenciaNome || '');
+  const [contatoEmergenciaTel, setContatoEmergenciaTel] = useState(initialData.contatoEmergenciaTel || '');
+  const [fotoPerfil, setFotoPerfil] = useState(initialData.fotoPerfil || '');
+  const [assinatura, setAssinatura] = useState(initialData.assinatura || '');
+  const [peso, setPeso] = useState<string | number>(
+    initialData.peso !== undefined && initialData.peso !== null ? initialData.peso : ''
+  );
   const [modality, setModality] = useState<'gi' | 'nogi'>('gi');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData);
     setNome(initialData.nome || '');
     setCpf(initialData.cpf || '');
     setDataNascimento(initialData.dataNascimento || '');
@@ -70,7 +94,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
     setFotoPerfil(initialData.fotoPerfil || '');
     setAssinatura(initialData.assinatura || '');
     setPeso(initialData.peso !== undefined && initialData.peso !== null ? initialData.peso : '');
-  }, [initialData]);
+  }
 
   const handlePhoneMask = (val: string) => {
     let raw = val.replace(/\D/g, '');
@@ -97,7 +121,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
     e.preventDefault();
     setSubmitting(true);
     try {
-      const payload: any = { nome };
+      const payload: PersonalInfoSavePayload = { nome };
       if (role === 'student' || isEditingOtherStudent) {
         payload.cpf = cpf;
         payload.dataNascimento = dataNascimento;

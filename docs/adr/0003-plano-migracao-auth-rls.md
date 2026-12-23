@@ -21,5 +21,6 @@ Qualquer cliente externo com acesso à URL e à `anon key` públicas do bundle V
 
 ## Pré-requisitos antes da Execução
 
-- Cobertura mínima de testes automatizados nos serviços de autenticação e repositórios (Fase 2B).
-- Backup completo do banco Supabase de produção e janela de manutenção comunicada à academia.
+- Cobertura mínima de testes automatizados nos serviços de autenticação e repositórios (Fase 2B — já iniciada em `tests/unit/authService.test.ts`).
+- Contrato `IAuthRepository` definido em `src/domain/repositories/authRepository.ts` e migração preparatória não-destrutiva `supabase/migrations/18_preparacao_auth_uid.sql` (adiciona `auth_user_id` opcional e indexado).
+- Backup completo do banco Supabase de produção e janela de manutenção comunicada à academia antes de ativar políticas RLS restritivas.

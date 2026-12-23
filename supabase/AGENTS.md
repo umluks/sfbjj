@@ -2,8 +2,8 @@
 
 ## Migrações SQL (`supabase/migrations/`)
 
-- **Nunca edite migrações já aplicadas/versionadas** (`00_` a `17_`); crie sempre uma nova migração incremental.
-- **Numeração:** utilize prefixo numérico sequencial de dois dígitos a partir de `18_` (`18_descricao_curta.sql`). Nota histórica: existem dois arquivos `06_` (`06_atualizar_status_pendente.sql` e `06_foto_e_cbjj_professor.sql`) que devem ser preservados como estão para não quebrar ambientes existentes.
+- **Nunca edite migrações já aplicadas/versionadas** (`00_` a `18_`); crie sempre uma nova migração incremental.
+- **Numeração:** utilize prefixo numérico sequencial de dois dígitos a partir de `19_` (`19_descricao_curta.sql`). Nota histórica: existem dois arquivos `06_` (`06_atualizar_status_pendente.sql` e `06_foto_e_cbjj_professor.sql`) que devem ser preservados como estão para não quebrar ambientes existentes.
 - Use DDL idempotente quando apropriado (`IF NOT EXISTS`, `DROP POLICY IF EXISTS`) e adicione índices para chaves estrangeiras e colunas de filtro frequente.
 
 ## Segurança, RLS e Dados de Seed

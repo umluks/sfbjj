@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Aviso } from '@/domain/models/announcement';
 import { announcementService } from '@/application/services/announcementService';
+import { getErrorMessage } from '@/utils/errorMessage';
 
 export function useAnnouncements() {
   const [announcements, setAnnouncements] = useState<Aviso[]>([]);
@@ -13,8 +14,8 @@ export function useAnnouncements() {
     try {
       const data = await announcementService.getAnnouncements();
       setAnnouncements(data);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao carregar avisos.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao carregar avisos.'));
     } finally {
       setIsLoading(false);
     }
@@ -27,8 +28,8 @@ export function useAnnouncements() {
       const newAnnouncement = await announcementService.createAnnouncement(announcementData);
       setAnnouncements(prev => [newAnnouncement, ...prev]);
       return newAnnouncement;
-    } catch (err: any) {
-      setError(err.message || 'Erro ao criar aviso.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao criar aviso.'));
       throw err;
     } finally {
       setIsLoading(false);
@@ -43,8 +44,8 @@ export function useAnnouncements() {
       setAnnouncements(prev =>
         prev.map(a => (a.id === id ? { ...a, ...announcementData } : a))
       );
-    } catch (err: any) {
-      setError(err.message || 'Erro ao atualizar aviso.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao atualizar aviso.'));
       throw err;
     } finally {
       setIsLoading(false);
@@ -57,8 +58,8 @@ export function useAnnouncements() {
     try {
       await announcementService.deleteAnnouncement(id);
       setAnnouncements(prev => prev.filter(a => a.id !== id));
-    } catch (err: any) {
-      setError(err.message || 'Erro ao deletar aviso.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao deletar aviso.'));
       throw err;
     } finally {
       setIsLoading(false);
@@ -66,7 +67,15 @@ export function useAnnouncements() {
   }, []);
 
   useEffect(() => {
-    fetchAnnouncements();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        void fetchAnnouncements();
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchAnnouncements]);
 
   return {

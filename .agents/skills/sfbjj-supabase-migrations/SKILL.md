@@ -7,8 +7,8 @@ description: Convenções e checklist para criar e revisar migrações SQL e Edg
 
 ## Convenções de Numeração e Arquivos
 
-1. **Nunca altere** migrações já versionadas (`00_` a `17_`).
-2. Crie sempre uma nova migração com prefixo numérico sequencial de dois dígitos a partir de `18_` (ex.: `18_nome_descritivo.sql`).
+1. **Nunca altere** migrações já versionadas (`00_` a `18_`).
+2. Crie sempre uma nova migração com prefixo numérico sequencial de dois dígitos a partir de `19_` (ex.: `19_nome_descritivo.sql`).
 3. Nota histórica: existem duas migrações com prefixo `06_` (`06_atualizar_status_pendente.sql` e `06_foto_e_cbjj_professor.sql`). Preserve ambas inalteradas.
 
 ## Checklist Obrigatório de DDL

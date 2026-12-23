@@ -43,9 +43,9 @@ export const cache = {
       // Sanitiza dados antes de salvar no cache se forem listas grandes com base64
       let cleanData = data;
       if (Array.isArray(data)) {
-        cleanData = data.map((item: any) => {
+        cleanData = data.map((item: unknown) => {
           if (item && typeof item === 'object') {
-            const copy = { ...item };
+            const copy = { ...(item as Record<string, unknown>) };
             if (typeof copy.fotoPerfil === 'string' && (copy.fotoPerfil.startsWith('data:') || copy.fotoPerfil.length > 500)) {
               delete copy.fotoPerfil;
             }
@@ -58,7 +58,7 @@ export const cache = {
             return copy;
           }
           return item;
-        }) as any;
+        }) as unknown as T;
       }
 
       localStorage.setItem(`sfbjj_cache_${key}`, JSON.stringify({
@@ -81,7 +81,9 @@ export const cache = {
   clear: (key: string): void => {
     try {
       localStorage.removeItem(`sfbjj_cache_${key}`);
-    } catch {}
+    } catch {
+      // Ignora indisponibilidade de localStorage (ex.: modo privado restrito)
+    }
   },
   clearByPrefix: (prefix: string = ''): void => {
     try {

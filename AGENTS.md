@@ -22,7 +22,7 @@ Este arquivo define as instruções permanentes do workspace **SFBJJ** (Sistema 
 - `src/infrastructure/`: cliente Supabase e cache local (`lib/supabaseClient.ts`) e repositórios concretos (`repositories/`).
 - `src/presentation/`: layouts (`MainLayout.tsx`), páginas (`pages/`) e componentes por contexto (`components/`).
 - `src/constants/` e `src/utils/`: regras IBJJF (`ibjjfRules.ts`, `ibjjfCalculator.ts`), formatadores e compressor de imagem.
-- `supabase/migrations/`: migrações SQL numeradas sequencialmente (`00_` a `17_`, com exceção histórica de duas `06_`).
+- `supabase/migrations/`: migrações SQL numeradas sequencialmente (`00_` a `18_`, com exceção histórica de duas `06_`).
 - `docs/`: documentação arquitetural (`docs/architecture/`), ADRs (`docs/adr/`) e arquivos históricos (`docs/archive/`).
 - `.agents/skills/`: runbooks e procedimentos sob demanda específicos do SFBJJ.
 - `.agents/hooks.json`: guardrails `PreToolUse` protegendo `.env` e comandos críticos.

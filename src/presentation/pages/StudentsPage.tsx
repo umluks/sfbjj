@@ -8,6 +8,9 @@ import { StudentImportModal } from '@/presentation/components/students/StudentIm
 import { StudentExportDropdown } from '@/presentation/components/students/StudentExportDropdown';
 import { AdminResetPasswordModal } from '@/presentation/components/students/AdminResetPasswordModal';
 import { Search, UserPlus } from 'lucide-react';
+import { getErrorMessage } from '@/utils/errorMessage';
+
+type NewStudentPayload = Omit<Aluno, 'id' | 'historicoGraduacoes' | 'pagamentos'>;
 
 export const StudentsPage: React.FC = () => {
   const { loggedUser } = useAuth();
@@ -83,17 +86,17 @@ export const StudentsPage: React.FC = () => {
   };
 
   // Operações de Salvamento e Deleção
-  const handleSaveStudent = async (formData: any) => {
+  const handleSaveStudent = async (formData: Partial<Aluno>) => {
     try {
       if (editingStudent) {
         await updateStudent(editingStudent.id, formData);
       } else {
-        await createStudent(formData, loggedUser);
+        await createStudent(formData as NewStudentPayload, loggedUser);
       }
       setShowFormModal(false);
       setEditingStudent(null);
-    } catch (err: any) {
-      alert(err.message || 'Erro ao salvar o aluno.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao salvar o aluno.'));
     }
   };
 
@@ -103,8 +106,8 @@ export const StudentsPage: React.FC = () => {
       await deleteStudent(studentToDelete.id);
       setShowDeleteModal(false);
       setStudentToDelete(null);
-    } catch (err: any) {
-      alert(err.message || 'Erro ao excluir o aluno.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao excluir o aluno.'));
     }
   };
 
@@ -124,8 +127,8 @@ export const StudentsPage: React.FC = () => {
       await batchUpdateStatus(selectedStudentIds, newStatus);
       setSelectedStudentIds([]);
       alert('Status atualizado com sucesso!');
-    } catch (err: any) {
-      alert(err.message || 'Erro ao atualizar os status.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao atualizar os status.'));
     }
   };
 
@@ -138,18 +141,18 @@ export const StudentsPage: React.FC = () => {
       await batchDeleteStudents(selectedStudentIds);
       setSelectedStudentIds([]);
       alert('Alunos excluídos com sucesso!');
-    } catch (err: any) {
-      alert(err.message || 'Erro ao excluir alunos.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao excluir alunos.'));
     }
   };
 
-  const handleConfirmImport = async (parsedRows: any[]) => {
+  const handleConfirmImport = async (parsedRows: NewStudentPayload[]) => {
     try {
       await importStudents(parsedRows, loggedUser);
       setShowImportModal(false);
       alert('Alunos importados com sucesso!');
-    } catch (err: any) {
-      setImportError(err.message || 'Erro na importação.');
+    } catch (err: unknown) {
+      setImportError(getErrorMessage(err, 'Erro na importação.'));
     }
   };
 
@@ -167,7 +170,7 @@ export const StudentsPage: React.FC = () => {
       const matchesBelt = selectedBelt === 'Todos' || student.faixa === selectedBelt;
 
       const studentStatusNorm = (student.status || '').toLowerCase().trim();
-      let matchesStatus = false;
+      let matchesStatus: boolean;
       if (selectedStatus === 'Todos') {
         matchesStatus = true;
       } else if (selectedStatus === 'Ativo') {
@@ -340,7 +343,7 @@ export const StudentsPage: React.FC = () => {
                   onChange={(e) => {
                     const action = e.target.value;
                     if (action === 'Ativo' || action === 'Inativo' || action === 'Pendente') {
-                      handleBatchStatusChange(action as any);
+                      handleBatchStatusChange(action);
                     } else if (action === 'delete') {
                       handleBatchDelete();
                     }

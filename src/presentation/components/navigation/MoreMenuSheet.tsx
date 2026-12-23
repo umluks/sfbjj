@@ -33,7 +33,7 @@ export const MoreMenuSheet: React.FC<MoreMenuSheetProps> = ({
   onLogout,
 }) => {
   const { isInstallable, isInstalled, showIOSPrompt, handleInstallClick, closeIOSPrompt } = usePWAInstall();
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as Window & { MSStream?: unknown }).MSStream;
   const showInstallButton = isInstallable || (isIOS && !isInstalled);
 
   // Trancar scroll de fundo quando o bottom sheet estiver aberto
@@ -51,7 +51,7 @@ export const MoreMenuSheet: React.FC<MoreMenuSheetProps> = ({
   if (!isOpen) return null;
 
   // Define todos os itens secundários por perfil
-  let secondaryItems: { id: string; label: string; icon: React.ElementType }[] = [];
+  let secondaryItems: { id: string; label: string; icon: React.ElementType }[];
 
   if (loggedUser.role === 'admin') {
     secondaryItems = [

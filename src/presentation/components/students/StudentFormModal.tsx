@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import type { Aluno, Belt, Degree, Gender } from '@/domain/models/student';
+import React, { useState } from 'react';
+import type { Aluno, Belt, Degree, Gender, GraduacaoHistorico } from '@/domain/models/student';
 import { BAIRROS_DF, BELT_RANKS } from '@/constants';
 import { getBeltsByAge, getBjjAge, getTurmaByAge } from '@/application/services/diplomaService';
 import { formatCPF, formatPhone, formatMonthYear } from '@/utils/formatters';
+import { getErrorMessage } from '@/utils/errorMessage';
 import { compressImage } from '@/utils/imageCompressor';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import { Shield, X, Heart, User, AlertCircle } from 'lucide-react';
@@ -34,7 +35,7 @@ const getDurationFriendly = (startDateStr: string, endDateStr: string): string =
   
   let years = end.getFullYear() - start.getFullYear();
   let months = end.getMonth() - start.getMonth();
-  let days = end.getDate() - start.getDate();
+  const days = end.getDate() - start.getDate();
   
   if (days < 0) {
     months -= 1;
@@ -100,100 +101,75 @@ interface StudentFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   editingStudent: Aluno | null;
-  onSave: (studentData: any) => Promise<void>;
+  onSave: (studentData: Partial<Aluno>) => Promise<void>;
   isTeacher: boolean;
   isReadOnly?: boolean;
 }
 
-export const StudentFormModal: React.FC<StudentFormModalProps> = ({
-  isOpen,
+const getInitialUltimaGraduacaoMonth = (ug?: string): string => {
+  if (!ug) return '';
+  if (ug.includes('/')) {
+    const p = ug.split('/');
+    if (p.length === 3) return `${p[2]}-${p[1].padStart(2, '0')}`;
+  } else if (ug.includes('-')) {
+    return ug.substring(0, 7);
+  }
+  return '';
+};
+
+export const StudentFormModal: React.FC<StudentFormModalProps> = (props) => {
+  if (!props.isOpen) return null;
+  return (
+    <StudentFormModalContent
+      key={props.editingStudent?.id ?? 'new'}
+      onClose={props.onClose}
+      editingStudent={props.editingStudent}
+      onSave={props.onSave}
+      isTeacher={props.isTeacher}
+      isReadOnly={props.isReadOnly}
+    />
+  );
+};
+
+const StudentFormModalContent: React.FC<Omit<StudentFormModalProps, 'isOpen'>> = ({
   onClose,
   editingStudent,
   onSave,
   isTeacher,
   isReadOnly = false
 }) => {
+  const todayDefault = new Date().toISOString().split('T')[0];
+
   // Estados do formulário
-  const [nome, setNome] = useState('');
-  const [cpf, setCpf] = useState('');
-  const [dataNascimento, setDataNascimento] = useState('');
-  const [telefone, setTelefone] = useState('');
-  const [email, setEmail] = useState('');
-  const [genero, setGenero] = useState<Gender>('Masculino');
-  const [dataMatricula, setDataMatricula] = useState('');
-  const [bairro, setBairro] = useState('');
-  const [faixa, setFaixa] = useState<Belt>('Branca');
-  const [graus, setGraus] = useState<Degree>(0);
-  const [role, setRole] = useState<'admin' | 'student' | 'teacher'>('student');
-  const [dataUltimaGraduacao, setDataUltimaGraduacao] = useState('');
-  const [contatoEmergenciaNome, setContatoEmergenciaNome] = useState('');
-  const [contatoEmergenciaTel, setContatoEmergenciaTel] = useState('');
-  const [status, setStatus] = useState<'Ativo' | 'Inativo' | 'Pendente' | 'Aguardando' | 'Graduado'>('Ativo');
-  const [turma, setTurma] = useState<'Kids' | 'Adulto'>('Adulto');
-  const [fotoPerfil, setFotoPerfil] = useState('');
-  const [peso, setPeso] = useState<string | number>('');
-  const [historicoGraduacoes, setHistoricoGraduacoes] = useState<any[]>([]);
+  const [nome, setNome] = useState(editingStudent?.nome ?? '');
+  const [cpf, setCpf] = useState(editingStudent?.cpf || '');
+  const [dataNascimento, setDataNascimento] = useState(editingStudent?.dataNascimento || '');
+  const [telefone, setTelefone] = useState(editingStudent ? formatPhone(editingStudent.telefone || '') : '');
+  const [email, setEmail] = useState(editingStudent?.email || '');
+  const [genero, setGenero] = useState<Gender>(editingStudent?.genero || 'Masculino');
+  const [dataMatricula] = useState(editingStudent?.dataMatricula || todayDefault);
+  const [bairro, setBairro] = useState(editingStudent?.bairro || '');
+  const [faixa, setFaixa] = useState<Belt>(editingStudent?.faixa || 'Branca');
+  const [graus, setGraus] = useState<Degree>(editingStudent?.graus || 0);
+  const [role] = useState<'admin' | 'student' | 'teacher'>(editingStudent?.role || 'student');
+  const [dataUltimaGraduacao, setDataUltimaGraduacao] = useState(
+    getInitialUltimaGraduacaoMonth(editingStudent?.dataUltimaGraduacao)
+  );
+  const [contatoEmergenciaNome, setContatoEmergenciaNome] = useState(editingStudent?.contatoEmergenciaNome || '');
+  const [contatoEmergenciaTel, setContatoEmergenciaTel] = useState(
+    editingStudent ? formatPhone(editingStudent.contatoEmergenciaTel || '') : ''
+  );
+  const [status, setStatus] = useState<Aluno['status']>(editingStudent?.status || 'Ativo');
+  const [turma, setTurma] = useState<'Kids' | 'Adulto'>(editingStudent?.turma || 'Adulto');
+  const [fotoPerfil, setFotoPerfil] = useState(editingStudent?.fotoPerfil || '');
+  const [peso, setPeso] = useState<string | number>(
+    editingStudent && editingStudent.peso !== undefined && editingStudent.peso !== null ? editingStudent.peso : ''
+  );
+  const [historicoGraduacoes] = useState<GraduacaoHistorico[]>(editingStudent?.historicoGraduacoes || []);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const isDisabled = isReadOnly || isTeacher;
   const isStatusDisabled = isReadOnly;
   const canSave = !isReadOnly;
-
-  // Inicializa o formulário com dados do aluno ao abrir para edição
-  useEffect(() => {
-    setErrorMsg(null);
-    if (editingStudent) {
-      setNome(editingStudent.nome);
-      setCpf(editingStudent.cpf || '');
-      setDataNascimento(editingStudent.dataNascimento || '');
-      setTelefone(formatPhone(editingStudent.telefone || ''));
-      setEmail(editingStudent.email || '');
-      setGenero(editingStudent.genero || 'Masculino');
-      setDataMatricula(editingStudent.dataMatricula || new Date().toISOString().split('T')[0]);
-      setBairro(editingStudent.bairro || '');
-      setFaixa(editingStudent.faixa || 'Branca');
-      setGraus(editingStudent.graus || 0);
-      setRole(editingStudent.role || 'student');
-
-      const ug = editingStudent.dataUltimaGraduacao || '';
-      let monthVal = '';
-      if (ug) {
-        if (ug.includes('/')) {
-          const p = ug.split('/');
-          if (p.length === 3) monthVal = `${p[2]}-${p[1].padStart(2, '0')}`;
-        } else if (ug.includes('-')) {
-          monthVal = ug.substring(0, 7);
-        }
-      }
-      setDataUltimaGraduacao(monthVal);
-      setContatoEmergenciaNome(editingStudent.contatoEmergenciaNome || '');
-      setContatoEmergenciaTel(formatPhone(editingStudent.contatoEmergenciaTel || ''));
-      setStatus(editingStudent.status || 'Ativo');
-      setTurma(editingStudent.turma || 'Adulto');
-      setFotoPerfil(editingStudent.fotoPerfil || '');
-      setPeso(editingStudent.peso !== undefined && editingStudent.peso !== null ? editingStudent.peso : '');
-      setHistoricoGraduacoes(editingStudent.historicoGraduacoes || []);
-    } else {
-      setNome('');
-      setCpf('');
-      setDataNascimento('');
-      setTelefone('');
-      setEmail('');
-      setGenero('Masculino');
-      setDataMatricula(new Date().toISOString().split('T')[0]);
-      setBairro('');
-      setFaixa('Branca');
-      setGraus(0);
-      setRole('student');
-      setDataUltimaGraduacao('');
-      setContatoEmergenciaNome('');
-      setContatoEmergenciaTel('');
-      setStatus('Ativo');
-      setTurma('Adulto');
-      setFotoPerfil('');
-      setPeso('');
-      setHistoricoGraduacoes([]);
-    }
-  }, [editingStudent, isOpen]);
 
   const handleClose = () => {
     setErrorMsg(null);
@@ -271,8 +247,8 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         peso: peso !== '' ? parseFloat(String(peso)) : undefined,
         historicoGraduacoes
       });
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Erro ao salvar os dados do aluno.');
+    } catch (err: unknown) {
+      setErrorMsg(getErrorMessage(err, 'Erro ao salvar os dados do aluno.'));
     }
   };
 
@@ -296,8 +272,6 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
 
   const sortedHistory = displayHistory.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
   const todayStr = getLocalTodayStr();
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 text-left">
@@ -667,7 +641,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
               <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Status Acadêmico:</span>
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value as any)}
+                onChange={(e) => setStatus(e.target.value as Aluno['status'])}
                 disabled={isStatusDisabled}
                 className={`bg-obsidian-950 border rounded-xl px-3 py-1.5 text-xs font-bold transition-all focus:outline-none cursor-pointer ${
                   status === 'Ativo'

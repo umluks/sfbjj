@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Aula, Turma } from '@/domain/models/class';
 import { classService } from '@/application/services/classService';
+import { getErrorMessage } from '@/utils/errorMessage';
 
 export function useClasses() {
   const [classes, setClasses] = useState<Aula[]>([]);
@@ -14,8 +15,8 @@ export function useClasses() {
     try {
       const data = await classService.getClasses();
       setClasses(data);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao carregar aulas.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao carregar aulas.'));
     } finally {
       setIsLoading(false);
     }
@@ -27,7 +28,7 @@ export function useClasses() {
     try {
       const data = await classService.getTurmas();
       setTurmas(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Se a tabela 'turmas' não existir no Supabase, mantemos turmas locais sem estourar erro fatal na UI
       console.warn('Erro ao buscar turmas no banco (verifique se a tabela turmas existe):', err);
       // Fallback para evitar que a aplicação quebre se a tabela ainda não foi criada no Supabase
@@ -44,8 +45,8 @@ export function useClasses() {
       const newClass = await classService.createClass(classData);
       setClasses(prev => [...prev, newClass]);
       return newClass;
-    } catch (err: any) {
-      setError(err.message || 'Erro ao criar aula.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao criar aula.'));
       throw err;
     } finally {
       setIsLoading(false);
@@ -60,8 +61,8 @@ export function useClasses() {
       setClasses(prev =>
         prev.map(c => (c.id === id ? { ...c, ...classData } : c))
       );
-    } catch (err: any) {
-      setError(err.message || 'Erro ao atualizar aula.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao atualizar aula.'));
       throw err;
     } finally {
       setIsLoading(false);
@@ -74,8 +75,8 @@ export function useClasses() {
     try {
       await classService.deleteClass(id);
       setClasses(prev => prev.filter(c => c.id !== id));
-    } catch (err: any) {
-      setError(err.message || 'Erro ao deletar aula.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao deletar aula.'));
       throw err;
     } finally {
       setIsLoading(false);
@@ -90,8 +91,8 @@ export function useClasses() {
       const newTurma = await classService.createTurma(turmaData);
       setTurmas(prev => [...prev, newTurma]);
       return newTurma;
-    } catch (err: any) {
-      setError(err.message || 'Erro ao criar turma.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao criar turma.'));
       // Fallback local se der erro no Supabase (ex: tabela inexistente)
       const fallbackTurma: Turma = { id: Date.now(), ...turmaData };
       setTurmas(prev => [...prev, fallbackTurma]);
@@ -109,8 +110,8 @@ export function useClasses() {
       setTurmas(prev =>
         prev.map(t => (t.id === id ? { ...t, ...turmaData } : t))
       );
-    } catch (err: any) {
-      setError(err.message || 'Erro ao atualizar turma.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao atualizar turma.'));
       // Fallback local
       setTurmas(prev =>
         prev.map(t => (t.id === id ? { ...t, ...turmaData } : t))
@@ -126,8 +127,8 @@ export function useClasses() {
     try {
       await classService.deleteTurma(id);
       setTurmas(prev => prev.filter(t => t.id !== id));
-    } catch (err: any) {
-      setError(err.message || 'Erro ao deletar turma.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao deletar turma.'));
       // Fallback local
       setTurmas(prev => prev.filter(t => t.id !== id));
     } finally {
@@ -136,8 +137,16 @@ export function useClasses() {
   }, []);
 
   useEffect(() => {
-    fetchClasses();
-    fetchTurmas();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        void fetchClasses();
+        void fetchTurmas();
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchClasses, fetchTurmas]);
 
   return {
