@@ -1,8 +1,10 @@
 import { supabase } from '@/infrastructure/lib/supabaseClient';
 import type { LoggedUser } from '@/domain/models/auth';
 import { tokenService } from '@/infrastructure/auth/tokenService';
+import type { IAuthRepository, ResetPasswordPayload, StudentRegistrationPayload } from '@/domain/repositories/authRepository';
+import { handleSupabaseError } from '@/infrastructure/repositories/errorHelper';
 
-export class AuthService {
+export class AuthService implements IAuthRepository {
   /**
    * Realiza a autenticação de forma cascateada nas tabelas do sistema.
    * Verifica Administradores, Professores e Alunos (por e-mail ou CPF).
@@ -23,7 +25,7 @@ export class AuthService {
         .maybeSingle();
 
       if (adminError) {
-        throw new Error(`Erro ao verificar administrador: ${adminError.message}`);
+        throw handleSupabaseError(adminError, `Erro ao verificar administrador: ${adminError.message}`);
       }
 
       if (adminData) {
@@ -48,7 +50,7 @@ export class AuthService {
           .maybeSingle();
 
         if (profError) {
-          throw new Error(`Erro ao verificar professor: ${profError.message}`);
+          throw handleSupabaseError(profError, `Erro ao verificar professor: ${profError.message}`);
         }
 
         if (profData) {
@@ -81,7 +83,7 @@ export class AuthService {
         .maybeSingle();
 
       if (dbError) {
-        throw new Error(`Erro ao buscar aluno por CPF: ${dbError.message}`);
+        throw handleSupabaseError(dbError, `Erro ao buscar aluno por CPF: ${dbError.message}`);
       }
 
       if (student) {
@@ -155,8 +157,8 @@ export class AuthService {
    * Atribui perfil 'student' e status 'Pendente' (aguardando aprovação).
    * Apenas o CPF é único no cadastro de alunos.
    */
-  async registerStudent(studentData: Record<string, unknown>): Promise<unknown> {
-    const cleanCpf = (studentData.cpf as string | undefined)?.replace(/\D/g, '');
+  async registerStudent(studentData: StudentRegistrationPayload): Promise<unknown> {
+    const cleanCpf = typeof studentData.cpf === 'string' ? studentData.cpf.replace(/\D/g, '') : '';
 
     // Verifica se já existe aluno cadastrado com o mesmo CPF
     if (cleanCpf) {
@@ -216,11 +218,7 @@ export class AuthService {
   /**
    * Realiza a redefinição de senha com validação de identidade (CPF/E-mail + Dado de confirmação).
    */
-  async resetPassword(params: {
-    identifier: string;
-    confirmationData: string;
-    newPasswordString: string;
-  }): Promise<{ message: string }> {
+  async resetPassword(params: ResetPasswordPayload): Promise<{ message: string }> {
     const username = params.identifier.trim().toLowerCase();
     const cleanedCpfInput = username.replace(/\D/g, '');
     const confirmVal = params.confirmationData.trim().toLowerCase();

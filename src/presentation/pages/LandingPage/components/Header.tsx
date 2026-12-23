@@ -1,6 +1,8 @@
 import React from 'react';
 import { Menu, X, Award } from 'lucide-react';
 import type { Aviso } from '@/domain/models/announcement';
+import { InstagramIcon } from '@/presentation/components/shared/icons/InstagramIcon';
+import { SOCIAL_LINKS } from '@/constants/social';
 
 interface HeaderProps {
   announcements: Aviso[];
@@ -68,10 +70,21 @@ export const Header: React.FC<HeaderProps> = ({
               Regras IBJJF
             </button>
             <a href="#horarios" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Horários</a>
+            <a href="#instagram" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Instagram</a>
             <a href="#contato" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Contato</a>
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
+            <a
+              href={SOCIAL_LINKS.INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram @sfbjj_oficial"
+              className="p-2.5 text-slate-400 hover:text-gold-400 bg-obsidian-900 border border-obsidian-800 hover:border-gold-500/30 transition-all duration-300"
+              title="Siga @sfbjj_oficial no Instagram"
+            >
+              <InstagramIcon className="w-4 h-4" />
+            </a>
             {showInstallButton && (
               <button
                 onClick={handleInstallClick}
@@ -130,7 +143,17 @@ export const Header: React.FC<HeaderProps> = ({
               <Award className="w-5 h-5" /> Regras IBJJF
             </button>
             <a href="#horarios" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Grade de Treinos</a>
+            <a href="#instagram" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Instagram</a>
             <a href="#contato" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Fale Conosco</a>
+            <a
+              href={SOCIAL_LINKS.INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-bold uppercase tracking-wider text-gold-450 hover:text-gold-300 flex items-center gap-2 pt-2 border-t border-obsidian-900"
+            >
+              <InstagramIcon className="w-4 h-4" />
+              Siga @sfbjj_oficial
+            </a>
           </nav>
           <div className="space-y-3 pt-6 border-t border-obsidian-900">
             {showInstallButton && (

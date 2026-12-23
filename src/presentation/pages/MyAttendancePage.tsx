@@ -7,6 +7,7 @@ import type { Aula } from '@/domain/models/class';
 import type { Aluno } from '@/domain/models/student';
 import type { Frequencia } from '@/domain/models/attendance';
 import { formatDate } from '@/utils/formatters';
+import { getErrorMessage } from '@/utils/errorMessage';
 import { ExternalCheckInModal } from '@/presentation/components/attendance/ExternalCheckInModal';
 
 interface MyAttendancePageProps {
@@ -71,15 +72,23 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
       // 2. Carregar histórico de presença
       const attendanceData = await attendanceService.getAttendanceByStudent(alunoId);
       setAttendances(attendanceData);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Erro ao carregar dados de presença.');
+    } catch (err: unknown) {
+      setErrorMessage(getErrorMessage(err, 'Erro ao carregar dados de presença.'));
     } finally {
       setLoading(false);
     }
   }, [alunoId]);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        void loadData();
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [loadData]);
 
   // Resolve a categoria efetiva da aula (via turmaId vinculada ou aula.categoria)
@@ -92,11 +101,11 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
   }, [turmas]);
 
   // Validação de regra de turma/categoria (Adulto só Adulto, Kids só Kids)
+  const studentTurma = student?.turma;
   const getCategoryValidation = useCallback((aula: Aula) => {
-    if (!student?.turma) return { isAllowed: true, message: null };
+    if (!studentTurma) return { isAllowed: true, message: null };
 
     const classCategory = getAulaCategory(aula);
-    const studentTurma = student.turma; // 'Kids' | 'Adulto'
 
     if (studentTurma === 'Kids' && classCategory === 'Adulto') {
       return {
@@ -113,7 +122,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
     }
 
     return { isAllowed: true, message: null };
-  }, [student?.turma, getAulaCategory]);
+  }, [studentTurma, getAulaCategory]);
 
   // Verifica se uma aula está no dia e na janela de horário permitida (entre 24h antes e 2h após a aula)
   const getAulaStatus = (aula: Aula, dateStr: string) => {
@@ -196,8 +205,8 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
 
       // Limpar mensagem de sucesso após 5 segundos
       setTimeout(() => setSuccessMessage(null), 5000);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Falha ao confirmar presença. Tente novamente.');
+    } catch (err: unknown) {
+      setErrorMessage(getErrorMessage(err, 'Falha ao confirmar presença. Tente novamente.'));
     } finally {
       setCheckingIn(null);
     }
@@ -224,8 +233,8 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
       setSuccessMessage(`Check-in externo registrado em "${data.localExterno}" com sucesso! 🥋`);
       await loadData();
       setTimeout(() => setSuccessMessage(null), 5000);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Falha ao registrar check-in externo.');
+    } catch (err: unknown) {
+      setErrorMessage(getErrorMessage(err, 'Falha ao registrar check-in externo.'));
       throw err;
     }
   };
@@ -248,8 +257,8 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
 
       // Limpar mensagem de sucesso após 5 segundos
       setTimeout(() => setSuccessMessage(null), 5000);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Falha ao desmarcar presença. Tente novamente.');
+    } catch (err: unknown) {
+      setErrorMessage(getErrorMessage(err, 'Falha ao desmarcar presença. Tente novamente.'));
     } finally {
       setCheckingIn(null);
     }

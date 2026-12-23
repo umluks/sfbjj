@@ -62,11 +62,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, log
 
   // Hook do PWA
   const { isInstallable, isInstalled, showIOSPrompt, handleInstallClick, closeIOSPrompt } = usePWAInstall();
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as Window & { MSStream?: unknown }).MSStream;
   const showInstallButton = isInstallable || (isIOS && !isInstalled);
 
   // Itens de menu de navegação baseados em função (role)
-  let menuItems: any[] = [];
+  let menuItems: { id: string; label: string; icon: React.ElementType }[];
   if (loggedUser.role === 'admin') {
     menuItems = [
       { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },

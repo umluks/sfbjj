@@ -1,6 +1,7 @@
 services:
   # Serviço principal da aplicação web SFBJJ
   sfbjj-app:
+    image: sfbjj:latest
     # Configurações de build da imagem Docker
     build:
       context: .

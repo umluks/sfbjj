@@ -99,9 +99,9 @@ export const cache = {
       // Sanitiza dados antes de salvar no cache se forem listas grandes com base64
       let cleanData = data;
       if (Array.isArray(data)) {
-        cleanData = data.map((item: Record<string, unknown>) => {
+        cleanData = data.map((item: unknown) => {
           if (item && typeof item === 'object') {
-            const copy = { ...item };
+            const copy = { ...(item as Record<string, unknown>) };
             if (typeof copy.fotoPerfil === 'string' && (copy.fotoPerfil.startsWith('data:') || copy.fotoPerfil.length > 500)) {
               delete copy.fotoPerfil;
             }

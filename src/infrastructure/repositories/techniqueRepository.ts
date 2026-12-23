@@ -1,8 +1,9 @@
 import { supabase, cache } from '@/infrastructure/lib/supabaseClient';
 import type { Technique } from '@/domain/models/technique';
+import type { ITechniqueRepository } from '@/domain/repositories/techniqueRepository';
 import { handleSupabaseError } from './errorHelper';
 
-export class TechniqueRepository {
+export class TechniqueRepository implements ITechniqueRepository {
   async getTechniques(statusFilter?: 'aprovado' | 'pendente' | 'rejeitado' | 'todos'): Promise<Technique[]> {
     const cacheKey = `techniques_${statusFilter || 'todos'}`;
     

@@ -37,12 +37,18 @@ function AppContent() {
   const { loggedUser, logout, isInitializing } = useAuthContext();
   const [showLogin, setShowLogin] = useState(false);
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
+  const [prevUserKey, setPrevUserKey] = useState<string>('anon');
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [announcements, setAnnouncements] = useState<Aviso[]>([]);
   const { loadStudents, clearStudents } = useStudents();
 
-  // Define aba inicial baseada na role do usuário
-  useEffect(() => {
+  // Ajusta a aba inicial quando a sessão de usuário muda (sem useEffect síncrono)
+  const userKey = loggedUser
+    ? `${loggedUser.role}:${loggedUser.adminId ?? loggedUser.professorId ?? loggedUser.alunoId ?? loggedUser.nome}`
+    : 'anon';
+
+  if (userKey !== prevUserKey) {
+    setPrevUserKey(userKey);
     if (loggedUser) {
       if (loggedUser.role === 'admin') {
         setCurrentTab('dashboard');
@@ -54,7 +60,7 @@ function AppContent() {
     } else {
       setCurrentTab('dashboard');
     }
-  }, [loggedUser]);
+  }
 
   // Monitora o estado da rede (online/offline)
   useEffect(() => {
@@ -119,15 +125,19 @@ function AppContent() {
     prevAnnouncementsLength.current = announcements.length;
   }, [announcements]);
 
-  useEffect(() => {
-    if (loggedUser) {
-      if (loggedUser.role === 'student' && currentTab !== 'profile' && currentTab !== 'my-journey' && currentTab !== 'my-attendance' && currentTab !== 'my-graduations' && currentTab !== 'techniques' && currentTab !== 'schedule' && currentTab !== 'contact' && currentTab !== 'graduation-system' && currentTab !== 'landing') {
-        setCurrentTab('profile');
-      } else if (loggedUser.role === 'teacher' && currentTab !== 'profile' && currentTab !== 'schedule' && currentTab !== 'students' && currentTab !== 'attendance-report' && currentTab !== 'teachers' && currentTab !== 'techniques' && currentTab !== 'contact' && currentTab !== 'graduation-system' && currentTab !== 'landing') {
-        setCurrentTab('schedule');
-      }
+  // Garante que a aba exibida respeita as permissões da role atual
+  const effectiveTab = (() => {
+    if (!loggedUser) return currentTab;
+    const studentAllowed = ['profile', 'my-journey', 'my-attendance', 'my-graduations', 'techniques', 'schedule', 'contact', 'graduation-system', 'landing'];
+    const teacherAllowed = ['profile', 'schedule', 'students', 'attendance-report', 'teachers', 'techniques', 'contact', 'graduation-system', 'landing'];
+    if (loggedUser.role === 'student' && !studentAllowed.includes(currentTab)) {
+      return 'profile';
     }
-  }, [loggedUser, currentTab]);
+    if (loggedUser.role === 'teacher' && !teacherAllowed.includes(currentTab)) {
+      return 'schedule';
+    }
+    return currentTab;
+  })();
 
   const handleLogout = () => {
     logout();
@@ -148,7 +158,7 @@ function AppContent() {
 
   // Renderização baseada na aba ativa
   const renderContent = () => {
-    switch (currentTab) {
+    switch (effectiveTab) {
       case 'landing':
         return (
           <LandingPage 
@@ -232,7 +242,7 @@ function AppContent() {
   };
 
   // Renderização quando o usuário está logado mas decide visualizar o Site Principal (Landing Page)
-  if (loggedUser && currentTab === 'landing') {
+  if (loggedUser && effectiveTab === 'landing') {
     const returnTab = loggedUser.role === 'admin' ? 'dashboard' : loggedUser.role === 'teacher' ? 'schedule' : 'profile';
     return (
       <div className="min-h-screen flex flex-col bg-obsidian-950">
@@ -313,7 +323,7 @@ function AppContent() {
 
   return (
     <MainLayout
-      currentTab={currentTab}
+      currentTab={effectiveTab}
       setCurrentTab={setCurrentTab}
       loggedUser={loggedUser}
       onLogout={handleLogout}

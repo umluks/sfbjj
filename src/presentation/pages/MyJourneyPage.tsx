@@ -20,6 +20,7 @@ import { formatDate, getDurationFriendly, parseSafeDate } from '@/utils/formatte
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import { AchievementsList } from '@/presentation/components/profile/AchievementsList';
 import { sortGraduacoesDesc } from '@/constants';
+import { getErrorMessage } from '@/utils/errorMessage';
 
 interface MyJourneyPageProps {
   alunoId?: number;
@@ -45,16 +46,24 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
       // 2. Carrega frequências
       const attendanceData = await attendanceService.getAttendanceByStudent(alunoId);
       setAttendances(attendanceData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Erro ao carregar dados da jornada:', err);
-      setError(err.message || 'Falha ao carregar informações da sua jornada.');
+      setError(getErrorMessage(err, 'Falha ao carregar informações da sua jornada.'));
     } finally {
       setLoading(false);
     }
   }, [alunoId]);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        void loadData();
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [loadData]);
 
   // 1. Data inicial de prática (data mais antiga entre matrícula e histórico de graduações)

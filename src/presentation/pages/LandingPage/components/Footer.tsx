@@ -1,6 +1,8 @@
 import React from 'react';
 import type { Aviso } from '@/domain/models/announcement';
 import { PWAInstallSection } from '@/presentation/components/shared/PWAInstallSection';
+import { InstagramIcon } from '@/presentation/components/shared/icons/InstagramIcon';
+import { SOCIAL_LINKS } from '@/constants/social';
 
 interface FooterProps {
   logoSFBJJ: string;
@@ -45,6 +47,17 @@ export const Footer: React.FC<FooterProps> = ({
           <p className="text-xs text-slate-450 max-w-sm leading-relaxed font-medium">
             Dojo tradicional focado no desenvolvimento marcial de excelência técnica, mentalidade de alta performance e princípios espirituais e morais.
           </p>
+          <div className="pt-2">
+            <a
+              href={SOCIAL_LINKS.INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 px-3 py-2 bg-obsidian-900 border border-obsidian-850 hover:border-gold-500/40 text-slate-300 hover:text-gold-400 transition-all duration-300 text-xs font-bold uppercase tracking-wider group"
+            >
+              <InstagramIcon className="w-4 h-4 text-gold-450 group-hover:scale-110 transition-transform" />
+              <span>{SOCIAL_LINKS.INSTAGRAM_HANDLE}</span>
+            </a>
+          </div>
         </div>
 
         {/* Links Rápidos */}
@@ -74,6 +87,9 @@ export const Footer: React.FC<FooterProps> = ({
             </li>
             <li>
               <a href="#horarios" className="hover:text-slate-200 transition-colors">Horários</a>
+            </li>
+            <li>
+              <a href="#instagram" className="hover:text-slate-200 transition-colors">Instagram</a>
             </li>
             <li>
               <a href="#contato" className="hover:text-slate-200 transition-colors">Contato</a>

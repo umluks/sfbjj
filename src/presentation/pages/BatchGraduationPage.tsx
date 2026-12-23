@@ -4,12 +4,12 @@ import type { Professor } from '@/domain/models/teacher';
 import { BELT_RANKS } from '@/constants';
 import { useAuth } from '@/application/hooks/useAuth';
 import { useStudents } from '@/application/contexts/StudentsContext';
-import { diplomaService } from '@/application/services/diplomaService';
+import { diplomaService, getBeltsByAge, getBjjAge } from '@/application/services/diplomaService';
+import { getErrorMessage } from '@/utils/errorMessage';
 import { studentService } from '@/application/services/studentService';
 import { teacherService } from '@/application/services/teacherService';
 import { diplomaConfigService } from '@/application/services/diplomaConfigService';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
-import { getBeltsByAge, getBjjAge } from '@/application/services/diplomaService';
 import {
   Award,
   Search,
@@ -27,7 +27,6 @@ import {
 
 export const BatchGraduationPage: React.FC = () => {
   const { loggedUser } = useAuth();
-  const { students, loadStudents } = useStudents();
 
   if (loggedUser?.role !== 'admin') {
     return (
@@ -41,6 +40,13 @@ export const BatchGraduationPage: React.FC = () => {
       </div>
     );
   }
+
+  return <BatchGraduationContent />;
+};
+
+const BatchGraduationContent: React.FC = () => {
+  const { loggedUser } = useAuth();
+  const { students, loadStudents } = useStudents();
 
   // Controle da visualização das configurações
   const [showConfig, setShowConfig] = useState<boolean>(false);
@@ -72,10 +78,12 @@ export const BatchGraduationPage: React.FC = () => {
   const errorTimeoutsRef = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
 
   useEffect(() => {
+    const successTimeouts = successTimeoutsRef.current;
+    const errorTimeouts = errorTimeoutsRef.current;
     return () => {
       // Limpa os timeouts no unmount
-      Object.values(successTimeoutsRef.current).forEach(clearTimeout);
-      Object.values(errorTimeoutsRef.current).forEach(clearTimeout);
+      Object.values(successTimeouts).forEach(clearTimeout);
+      Object.values(errorTimeouts).forEach(clearTimeout);
     };
   }, []);
 
@@ -249,7 +257,7 @@ export const BatchGraduationPage: React.FC = () => {
   const handleUpdateConfig = (
     studentId: number,
     field: 'faixa' | 'graus' | 'data',
-    value: any
+    value: Belt | Degree | string
   ) => {
     const student = students.find((s) => s.id === studentId);
     if (!student) return;
@@ -378,20 +386,24 @@ export const BatchGraduationPage: React.FC = () => {
       successTimeoutsRef.current[student.id] = setTimeout(() => {
         setStudentSuccess((prev) => ({ ...prev, [student.id]: null }));
       }, 4000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setStudentError((prev) => ({
         ...prev,
-        [student.id]: err.message || 'Erro ao graduar.'
+        [student.id]: getErrorMessage(err, 'Erro ao graduar.')
       }));
     } finally {
       setStudentProcessing((prev) => ({ ...prev, [student.id]: false }));
     }
   };
 
+  type SignatoryData = NonNullable<ReturnType<typeof getSignatoryData>>;
+
   const handlePrintIndividual = (student: Aluno) => {
     const config = getStudentConfig(student);
-    const signatories = selectedTeacherIds.map(id => getSignatoryData(id)).filter(Boolean) as any[];
+    const signatories = selectedTeacherIds
+      .map(id => getSignatoryData(id))
+      .filter((item): item is SignatoryData => item !== null);
 
     const pdfDoc = diplomaService.generateDiplomaPDF(
       student.nome,
@@ -428,7 +440,9 @@ export const BatchGraduationPage: React.FC = () => {
       };
     });
 
-    const signatories = selectedTeacherIds.map(id => getSignatoryData(id)).filter(Boolean) as any[];
+    const signatories = selectedTeacherIds
+      .map(id => getSignatoryData(id))
+      .filter((item): item is SignatoryData => item !== null);
 
     const doc = diplomaService.generateConsolidatedDiplomaPDF(payload, {
       backgroundTemplate: bgTemplate,

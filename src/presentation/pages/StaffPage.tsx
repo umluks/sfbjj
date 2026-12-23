@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { teacherService } from '@/application/services/teacherService';
 import { adminService } from '@/application/services/adminService';
 import type { Professor } from '@/domain/models/teacher';
 import type { Administrador } from '@/domain/models/admin';
 import { useAuth } from '@/application/hooks/useAuth';
+import { getErrorMessage } from '@/utils/errorMessage';
 import {
   Search,
   Edit,
@@ -59,12 +60,7 @@ export const StaffPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const itemsPerPage = 10;
 
-  // Carrega os dados ao montar ou mudar a aba
-  useEffect(() => {
-    loadData();
-  }, [activeTab]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
       if (activeTab === 'teachers') {
@@ -74,13 +70,26 @@ export const StaffPage: React.FC = () => {
         const data = await adminService.getAdmins();
         setAdmins(data);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(err.message || 'Erro ao carregar dados.');
+      alert(getErrorMessage(err, 'Erro ao carregar dados.'));
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [activeTab]);
+
+  // Carrega os dados ao montar ou mudar a aba
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        void loadData();
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadData]);
 
   const handleTelefoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let val = e.target.value.replace(/\D/g, '');
@@ -144,8 +153,8 @@ export const StaffPage: React.FC = () => {
       }
       setShowTeacherModal(false);
       loadData();
-    } catch (err: any) {
-      alert(err.message || 'Erro ao salvar professor.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao salvar professor.'));
     }
   };
 
@@ -156,8 +165,8 @@ export const StaffPage: React.FC = () => {
       alert('Professor removido com sucesso!');
       setTeacherToDelete(null);
       loadData();
-    } catch (err: any) {
-      alert(err.message || 'Erro ao remover professor.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao remover professor.'));
     }
   };
 
@@ -206,8 +215,8 @@ export const StaffPage: React.FC = () => {
       }
       setShowAdminModal(false);
       loadData();
-    } catch (err: any) {
-      alert(err.message || 'Erro ao salvar administrador.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao salvar administrador.'));
     }
   };
 
@@ -225,8 +234,8 @@ export const StaffPage: React.FC = () => {
       alert('Administrador removido com sucesso!');
       setAdminToDelete(null);
       loadData();
-    } catch (err: any) {
-      alert(err.message || 'Erro ao remover administrador.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Erro ao remover administrador.'));
     }
   };
 

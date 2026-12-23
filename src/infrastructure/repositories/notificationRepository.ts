@@ -1,8 +1,9 @@
 import { supabase, cache } from '@/infrastructure/lib/supabaseClient';
 import type { AppNotification } from '@/domain/models/notification';
+import type { INotificationRepository } from '@/domain/repositories/notificationRepository';
 import { handleSupabaseError } from './errorHelper';
 
-export class NotificationRepository {
+export class NotificationRepository implements INotificationRepository {
   async getNotificationsByStudent(alunoId: number): Promise<AppNotification[]> {
     const cacheKey = `notifications_student_${alunoId}`;
     const cached = cache.getFresh<AppNotification[]>(cacheKey);

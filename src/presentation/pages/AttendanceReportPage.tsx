@@ -4,6 +4,7 @@ import { useStudents } from '@/application/contexts/StudentsContext';
 import { attendanceService } from '@/application/services/attendanceService';
 import type { Frequencia } from '@/domain/models/attendance';
 import { formatDate } from '@/utils/formatters';
+import { getErrorMessage } from '@/utils/errorMessage';
 
 export const AttendanceReportPage: React.FC = () => {
   const { students } = useStudents();
@@ -39,7 +40,12 @@ export const AttendanceReportPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const filters: any = {};
+      const filters: {
+        startDate?: string;
+        endDate?: string;
+        categoria?: string;
+        alunoId?: number;
+      } = {};
       if (startDate) filters.startDate = startDate;
       if (endDate) filters.endDate = endDate;
       if (selectedCategory) filters.categoria = selectedCategory;
@@ -47,15 +53,23 @@ export const AttendanceReportPage: React.FC = () => {
 
       const data = await attendanceService.searchAttendance(filters);
       setAttendances(data);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao carregar relatório.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Erro ao carregar relatório.'));
     } finally {
       setLoading(false);
     }
   }, [startDate, endDate, selectedCategory, selectedAlunoId]);
 
   useEffect(() => {
-    fetchReport();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        void fetchReport();
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchReport]);
 
   // Estatísticas computadas
