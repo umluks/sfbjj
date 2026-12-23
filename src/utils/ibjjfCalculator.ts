@@ -6,6 +6,12 @@ import {
   type WeightDivision 
 } from '@/constants/ibjjfRules';
 
+export function getBjjAge(birthDateStr: string): number {
+  if (!birthDateStr) return 0;
+  const birthYear = new Date(birthDateStr).getFullYear();
+  return new Date().getFullYear() - birthYear;
+}
+
 export interface IbjjfCalcParams {
   birthYear?: number | string;
   dataNascimento?: string;

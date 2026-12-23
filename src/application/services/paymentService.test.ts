@@ -1,4 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/infrastructure/lib/supabaseClient', () => ({
+  supabase: {},
+}));
+
 import { PaymentService } from './paymentService';
 
 describe('PaymentService', () => {

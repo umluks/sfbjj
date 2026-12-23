@@ -1,18 +1,9 @@
+import { describe, expect, it } from 'vitest';
 import { GraduationRulesEngine } from '@/domain/services/GraduationRulesEngine';
 import type { Belt, Degree } from '@/domain/models/student';
 
-/**
- * Suite de testes para GraduationRulesEngine
- */
-export function runGraduationRulesEngineTests() {
-  const results: { name: string; passed: boolean; error?: any }[] = [];
-
-  const assert = (condition: boolean, message: string) => {
-    if (!condition) throw new Error(`Assertion Failed: ${message}`);
-  };
-
-  // Teste 1: Promoção válida
-  try {
+describe('GraduationRulesEngine', () => {
+  it('permite promoção válida para faixa azul', () => {
     const res = GraduationRulesEngine.validatePromotion(
       '2000-01-01',
       'Branca' as Belt,
@@ -20,14 +11,10 @@ export function runGraduationRulesEngineTests() {
       'Azul' as Belt,
       0 as Degree
     );
-    assert(res.isValid === true, 'Promoção deveria ser válida');
-    results.push({ name: 'Promoção válida para faixa azul', passed: true });
-  } catch (err) {
-    results.push({ name: 'Promoção válida para faixa azul', passed: false, error: err });
-  }
+    expect(res.isValid).toBe(true);
+  });
 
-  // Teste 2: Idade insuficiente
-  try {
+  it('rejeita promoção por idade mínima insuficiente na faixa azul', () => {
     const res = GraduationRulesEngine.validatePromotion(
       '2015-01-01',
       'Branca' as Belt,
@@ -35,14 +22,10 @@ export function runGraduationRulesEngineTests() {
       'Azul' as Belt,
       0 as Degree
     );
-    assert(res.isValid === false, 'Deveria negar por idade mínima');
-    results.push({ name: 'Rejeição por idade mínima na faixa azul', passed: true });
-  } catch (err) {
-    results.push({ name: 'Rejeição por idade mínima na faixa azul', passed: false, error: err });
-  }
+    expect(res.isValid).toBe(false);
+  });
 
-  // Teste 3: Rebaixamento proibido
-  try {
+  it('proíbe rebaixamento de faixa', () => {
     const res = GraduationRulesEngine.validatePromotion(
       '2000-01-01',
       'Azul' as Belt,
@@ -50,72 +33,48 @@ export function runGraduationRulesEngineTests() {
       'Branca' as Belt,
       0 as Degree
     );
-    assert(res.isValid === false, 'Deveria negar rebaixamento');
-    results.push({ name: 'Proibição de rebaixamento de faixa', passed: true });
-  } catch (err) {
-    results.push({ name: 'Proibição de rebaixamento de faixa', passed: false, error: err });
-  }
+    expect(res.isValid).toBe(false);
+  });
 
-  // Teste 4: Impedir data no futuro
-  try {
-    const futureDate = '2099-01-01';
+  it('impede graduação com data no futuro', () => {
     const res = GraduationRulesEngine.validateGraduationTimeline(
       '2000-01-01',
-      { faixa: 'Azul' as Belt, graus: 1 as Degree, dataGraduacao: futureDate },
+      { faixa: 'Azul' as Belt, graus: 1 as Degree, dataGraduacao: '2099-01-01' },
       []
     );
-    assert(res.isValid === false, 'Deveria rejeitar data no futuro');
-    results.push({ name: 'Impedir data no futuro', passed: true });
-  } catch (err) {
-    results.push({ name: 'Impedir data no futuro', passed: false, error: err });
-  }
+    expect(res.isValid).toBe(false);
+  });
 
-  // Teste 5: Impedir data duplicada no mesmo mês
-  try {
+  it('impede graduação duplicada no mesmo mês', () => {
     const res = GraduationRulesEngine.validateGraduationTimeline(
       '2000-01-01',
       { faixa: 'Azul' as Belt, graus: 1 as Degree, dataGraduacao: '2024-05-15' },
       [{ id: 1, faixa: 'Azul' as Belt, graus: 0 as Degree, dataGraduacao: '2024-05-01' }]
     );
-    assert(res.isValid === false, 'Deveria rejeitar data duplicada no mesmo mês');
-    results.push({ name: 'Impedir data duplicada no mesmo mês', passed: true });
-  } catch (err) {
-    results.push({ name: 'Impedir data duplicada no mesmo mês', passed: false, error: err });
-  }
+    expect(res.isValid).toBe(false);
+  });
 
-  // Teste 6: Impedir regressão na linha do tempo
-  try {
+  it('impede regressão de graus na linha do tempo', () => {
     const existing = [
       { id: 1, faixa: 'Branca' as Belt, graus: 0 as Degree, dataGraduacao: '2010-01-01' },
-      { id: 2, faixa: 'Preta' as Belt, graus: 2 as Degree, dataGraduacao: '2024-12-01' }
+      { id: 2, faixa: 'Preta' as Belt, graus: 2 as Degree, dataGraduacao: '2024-12-01' },
     ];
-    // Tentativa de colocar 1 grau na preta em 2026 (após ter atingido 2 graus em 2024)
     const res = GraduationRulesEngine.validateGraduationTimeline(
       '1990-01-01',
       { faixa: 'Preta' as Belt, graus: 1 as Degree, dataGraduacao: '2026-01-01' },
       existing
     );
-    assert(res.isValid === false, 'Deveria rejeitar regressão de grau na faixa preta');
-    results.push({ name: 'Impedir regressão de graus na linha do tempo', passed: true });
-  } catch (err) {
-    results.push({ name: 'Impedir regressão de graus na linha do tempo', passed: false, error: err });
-  }
+    expect(res.isValid).toBe(false);
+  });
 
-  // Teste 7: Carências oficiais IBJJF (Roxa 18m, Marrom 12m, Preta 1º-3º graus 36m)
-  try {
+  it('valida carências oficiais IBJJF e descontos de faixa', () => {
     const minRoxa = GraduationRulesEngine.getMinPermanenceMonths('Roxa', 4, 'Marrom', 0);
-    assert(minRoxa === 12, 'Marrom exige 12 meses de carência (Art. 3.1.3 IBJJF)');
+    expect(minRoxa).toBe(12);
 
     const minAzulComDesconto = GraduationRulesEngine.getMinPermanenceMonths('Branca', 4, 'Azul', 0, ['Cinza']);
-    assert(minAzulComDesconto === 12, 'Azul com histórico infantil exige 12 meses (Art. 3.1.3 IBJJF)');
+    expect(minAzulComDesconto).toBe(12);
 
     const minPretaGrau1 = GraduationRulesEngine.getMinPermanenceMonths('Preta', 0, 'Preta', 1);
-    assert(minPretaGrau1 === 36, '1º grau na preta exige 36 meses (3 anos)');
-
-    results.push({ name: 'Validar carências oficiais IBJJF e descontos de faixa', passed: true });
-  } catch (err) {
-    results.push({ name: 'Validar carências oficiais IBJJF e descontos de faixa', passed: false, error: err });
-  }
-
-  return results;
-}
+    expect(minPretaGrau1).toBe(36);
+  });
+});

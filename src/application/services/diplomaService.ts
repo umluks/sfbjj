@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { Belt } from '@/domain/models/student';
+import { getBjjAge } from '@/utils/ibjjfCalculator';
 
 /**
  * Converte a quantidade de graus (0 a 4) para algarismos romanos para exibição no diploma.
@@ -325,11 +326,7 @@ export class DiplomaService {
   }
 }
 
-export const getBjjAge = (birthDateStr: string): number => {
-  if (!birthDateStr) return 0;
-  const birthYear = new Date(birthDateStr).getFullYear();
-  return new Date().getFullYear() - birthYear;
-};
+export { getBjjAge };
 
 export const getBeltsByAge = (birthDateStr: string): Belt[] => {
   const age = getBjjAge(birthDateStr);

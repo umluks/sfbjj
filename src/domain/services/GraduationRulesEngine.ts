@@ -1,7 +1,7 @@
 import type { Belt, Degree } from '@/domain/models/student';
 import type { GraduationRule } from '@/domain/models/graduation';
 import { BELT_RANKS, getBeltRank } from '@/constants';
-import { getBjjAge } from '@/application/services/diplomaService';
+import { getBjjAge } from '@/utils/ibjjfCalculator';
 
 /**
  * Motor de Regras Oficiais de Graduação do Jiu-Jitsu (IBJJF / CBJJ + Metodologia SFBJJ)
