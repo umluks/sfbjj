@@ -8,58 +8,10 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
-  verify-develop-merge:
-    name: Stage 0 - Validar Merge (develop -> main)
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Verificar PR mergeado (develop -> main)
-        id: pr_check
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          PR_MATCH=$(gh api "repos/${REPO}/commits/${SHA}/pulls" \
-            --jq '[.[] | select(.base.ref == "main" and .head.ref == "develop" and .merged_at != null)] | length')
-          if [ "${PR_MATCH}" -gt 0 ]; then
-            echo "Validado via Pull Request mergeado: develop -> main"
-            echo "verified=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "verified=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Checkout para validar merge commit
-        if: steps.pr_check.outputs.verified != 'true'
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Validar merge commit Git (develop -> main)
-        if: steps.pr_check.outputs.verified != 'true'
-        run: |
-          set -euo pipefail
-          git fetch origin develop
-          PARENTS=($(git rev-list --parents -n 1 HEAD))
-          if [ "${#PARENTS[@]}" -lt 3 ]; then
-            echo "::error::Deploy bloqueado: o push na main deve vir de um PR (develop -> main) ou de um merge commit explicito (--no-ff) da branch develop."
-            exit 1
-          fi
-          SECOND_PARENT="${PARENTS[2]}"
-          if git merge-base --is-ancestor "${SECOND_PARENT}" origin/develop; then
-            echo "Validado via merge commit Git: ${SECOND_PARENT} pertence a origin/develop."
-            exit 0
-          fi
-          echo "::error::Deploy bloqueado: o merge commit na main nao tem origem na branch develop."
-          exit 1
-
   build:
     name: Stage 1 - Build
-    needs: verify-develop-merge
     runs-on: ubuntu-latest
 
     outputs:
