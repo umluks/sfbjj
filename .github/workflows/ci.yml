@@ -4,7 +4,6 @@ on:
   pull_request:
     branches:
       - main
-      - production-hostgator
   push:
     branches:
       - main

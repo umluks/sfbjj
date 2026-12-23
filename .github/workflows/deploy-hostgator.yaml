@@ -3,7 +3,7 @@ name: Pipeline de Deploy Unificado
 on:
   push:
     branches:
-      - production-hostgator
+      - main
 
 
 permissions:
