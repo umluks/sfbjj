@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { authService } from '@/application/services/authService';
 import { formatCPF } from '@/utils/formatters';
+import { SOCIAL_LINKS } from '@/constants/social';
+import { buildWhatsAppUrl, WhatsAppMessageBuilders } from '@/utils/whatsapp';
 import { 
   KeyRound, 
   X, 
@@ -94,11 +96,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   };
 
   const handleOpenWhatsApp = () => {
-    const phone = '5561981182026';
-    const text = encodeURIComponent(
-      `Olá! Esqueci minha senha no Portal SFBJJ.\nMeu CPF/E-mail de cadastro é: ${identifier || '[Não informado]'}.\nPoderiam me ajudar a redefinir?`
+    const url = buildWhatsAppUrl(
+      SOCIAL_LINKS.WHATSAPP_PASSWORD_SUPPORT_PHONE,
+      WhatsAppMessageBuilders.passwordReset(identifier)
     );
-    window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (

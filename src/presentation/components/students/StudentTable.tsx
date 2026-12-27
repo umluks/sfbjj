@@ -2,6 +2,7 @@ import React from 'react';
 import type { Aluno } from '@/domain/models/student';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import { formatDate, formatPhone, formatMonthYear } from '@/utils/formatters';
+import { whatsappService } from '@/application/services/whatsappService';
 import {
   Calendar,
   Phone,
@@ -10,7 +11,8 @@ import {
   Trash2,
   Square,
   CheckSquare,
-  KeyRound
+  KeyRound,
+  MessageCircle
 } from 'lucide-react';
 
 interface StudentTableProps {
@@ -199,6 +201,18 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                   <Edit className="w-4 h-4 text-slate-450" />
                   {isTeacher ? 'Status' : 'Editar'}
                 </button>
+                <button
+                  onClick={() => void whatsappService.openManualWhatsApp(
+                    student,
+                    `Oss, ${student.nome}! Aqui é da equipe Sagrada Família BJJ.`,
+                    'contato_manual'
+                  )}
+                  className="py-2 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 flex items-center justify-center transition-colors"
+                  title={student.turma === 'Kids' ? 'WhatsApp do Responsável' : 'Abrir WhatsApp'}
+                  type="button"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                </button>
                 {onResetPassword && (isAdmin || !isTeacher) && (
                   <button
                     onClick={() => onResetPassword(student)}
@@ -384,6 +398,18 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                         type="button"
                       >
                         <Edit className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => void whatsappService.openManualWhatsApp(
+                          student,
+                          `Oss, ${student.nome}! Aqui é da equipe Sagrada Família BJJ.`,
+                          'contato_manual'
+                        )}
+                        className="p-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
+                        title={student.turma === 'Kids' ? 'WhatsApp do Responsável' : 'Conversar no WhatsApp'}
+                        type="button"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
                       </button>
                       {onResetPassword && (isAdmin || !isTeacher) && (
                         <button

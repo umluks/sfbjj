@@ -3,6 +3,7 @@ import type { Aluno, Belt, Degree } from '@/domain/models/student';
 import type { LoggedUser } from '@/domain/models/auth';
 import { studentService } from '@/application/services/studentService';
 import { emailService } from '@/application/services/emailService';
+import { whatsappService } from '@/application/services/whatsappService';
 import { sortGraduacoesAsc } from '@/constants';
 
 const isPendingStatus = (statusStr?: string): boolean => {
@@ -137,6 +138,17 @@ export const StudentsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         emailService.sendApprovalEmail(studentToNotify).catch(err => {
           console.error('[StudentsContext] Falha ao enviar e-mail de aprovação:', err);
         });
+        whatsappService.sendApprovalNotification({
+          id,
+          nome: studentData.nome || targetStudent.nome,
+          turma: studentData.turma || targetStudent.turma,
+          telefone: studentData.telefone ?? targetStudent.telefone,
+          contatoEmergenciaNome: studentData.contatoEmergenciaNome ?? targetStudent.contatoEmergenciaNome,
+          contatoEmergenciaTel: studentData.contatoEmergenciaTel ?? targetStudent.contatoEmergenciaTel,
+          whatsappOptIn: studentData.whatsappOptIn ?? targetStudent.whatsappOptIn,
+        }).catch(err => {
+          console.error('[StudentsContext] Falha ao enviar WhatsApp de aprovação:', err);
+        });
       }
     } catch (err: any) {
       if (previousStudents.length > 0) {
@@ -183,6 +195,17 @@ export const StudentsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             email: student.email
           }).catch(err => {
             console.error(`[StudentsContext] Falha no e-mail em lote (ID ${student.id}):`, err);
+          });
+          whatsappService.sendApprovalNotification({
+            id: student.id,
+            nome: student.nome,
+            turma: student.turma,
+            telefone: student.telefone,
+            contatoEmergenciaNome: student.contatoEmergenciaNome,
+            contatoEmergenciaTel: student.contatoEmergenciaTel,
+            whatsappOptIn: student.whatsappOptIn,
+          }).catch(err => {
+            console.error(`[StudentsContext] Falha no WhatsApp em lote (ID ${student.id}):`, err);
           });
         }
       }

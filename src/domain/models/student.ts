@@ -53,6 +53,7 @@ export interface Aluno {
   modalidadePagamento?: string;
   historicoGraduacoes?: GraduacaoHistorico[];
   peso?: number; // Peso atual do aluno em kg
+  whatsappOptIn?: boolean;
 }
 
 export interface Graduacao {

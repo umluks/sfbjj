@@ -3,6 +3,8 @@ import type { Aluno } from '@/domain/models/student';
 import type { PaymentStatus } from '@/domain/models/payment';
 import { useStudents } from '@/application/contexts/StudentsContext';
 import { paymentService } from '@/application/services/paymentService';
+import { whatsappService } from '@/application/services/whatsappService';
+import { WhatsAppMessageBuilders } from '@/utils/whatsapp';
 import { FinancialSummary } from '@/presentation/components/financial/FinancialSummary';
 import { PaymentHistoryModal } from '@/presentation/components/financial/PaymentHistoryModal';
 
@@ -12,7 +14,8 @@ import {
   Check,
   AlertCircle,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  MessageCircle
 } from 'lucide-react';
 
 export const FinancialPage: React.FC = () => {
@@ -272,6 +275,17 @@ export const FinancialPage: React.FC = () => {
 
       setPaymentSuccessMsg(`Pagamento registrado com sucesso!`);
       setTimeout(() => setPaymentSuccessMsg(null), 4000);
+
+      const targetStudent = students.find(s => s.id === alunoId);
+      if (targetStudent) {
+        const payRef = targetStudent.pagamentos?.find(p => p.id === paymentId)?.mesRef || monthFilter;
+        void whatsappService.sendPaymentConfirmation(
+          targetStudent,
+          payRef,
+          `R$ ${VALOR_MENSALIDADE.toFixed(2).replace('.', ',')}`,
+          dateStr
+        );
+      }
     } catch (err: any) {
       alert(err.message || 'Erro ao registrar pagamento.');
     }
@@ -296,6 +310,16 @@ export const FinancialPage: React.FC = () => {
 
       setPaymentSuccessMsg(`Pagamento registrado com sucesso para o mês ${monthFilter}.`);
       setTimeout(() => setPaymentSuccessMsg(null), 3000);
+
+      const targetStudent = students.find(s => s.id === alunoId);
+      if (targetStudent) {
+        void whatsappService.sendPaymentConfirmation(
+          targetStudent,
+          monthFilter,
+          `R$ ${VALOR_MENSALIDADE.toFixed(2).replace('.', ',')}`,
+          todayStr
+        );
+      }
     } catch (err: any) {
       alert(err.message || 'Erro ao registrar pagamento direto.');
     }
@@ -553,17 +577,41 @@ export const FinancialPage: React.FC = () => {
 
                           {pay ? (
                             pay.status !== 'Pago' ? (
-                              <input
-                                type="date"
-                                className="bg-obsidian-950 border border-obsidian-800 rounded px-2.5 py-1 text-[11px] text-slate-200 font-semibold focus:border-gold-550/50 outline-none cursor-pointer"
-                                title="Selecionar data e marcar como Pago"
-                                onChange={(e) => {
-                                  if (e.target.value) {
-                                    handleRegisterPaymentWithDate(student.id, pay.id, e.target.value);
-                                    e.target.value = '';
-                                  }
-                                }}
-                              />
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => void whatsappService.openManualWhatsApp(
+                                    student,
+                                    pay.status === 'Atrasado'
+                                      ? WhatsAppMessageBuilders.paymentOverdue(
+                                          student.nome,
+                                          pay.mesRef || monthFilter,
+                                          `R$ ${(pay.valor || VALOR_MENSALIDADE).toFixed(2).replace('.', ',')}`
+                                        )
+                                      : WhatsAppMessageBuilders.paymentReminder(
+                                          student.nome,
+                                          pay.mesRef || monthFilter,
+                                          `R$ ${(pay.valor || VALOR_MENSALIDADE).toFixed(2).replace('.', ',')}`
+                                        ),
+                                    pay.status === 'Atrasado' ? 'cobranca_atraso' : 'lembrete_mensalidade'
+                                  )}
+                                  className="p-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
+                                  title={student.turma === 'Kids' ? 'Cobrar responsável via WhatsApp' : 'Enviar cobrança via WhatsApp'}
+                                >
+                                  <MessageCircle className="w-3.5 h-3.5" />
+                                </button>
+                                <input
+                                  type="date"
+                                  className="bg-obsidian-950 border border-obsidian-800 rounded px-2.5 py-1 text-[11px] text-slate-200 font-semibold focus:border-gold-550/50 outline-none cursor-pointer"
+                                  title="Selecionar data e marcar como Pago"
+                                  onChange={(e) => {
+                                    if (e.target.value) {
+                                      handleRegisterPaymentWithDate(student.id, pay.id, e.target.value);
+                                      e.target.value = '';
+                                    }
+                                  }}
+                                />
+                              </>
                             ) : (
                               <button
                                 onClick={() => handleRemovePayment(student.id, pay.id)}
