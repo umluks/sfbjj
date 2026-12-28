@@ -160,6 +160,9 @@ const StudentFormModalContent: React.FC<Omit<StudentFormModalProps, 'isOpen'>> =
     editingStudent ? formatPhone(editingStudent.contatoEmergenciaTel || '') : ''
   );
   const [status, setStatus] = useState<Aluno['status']>(editingStudent?.status || 'Ativo');
+  const [modalidadePagamento, setModalidadePagamento] = useState<string>(
+    editingStudent?.modalidadePagamento || 'Mensal'
+  );
   const [turma, setTurma] = useState<'Kids' | 'Adulto'>(editingStudent?.turma || 'Adulto');
   const [fotoPerfil, setFotoPerfil] = useState(editingStudent?.fotoPerfil || '');
   const [peso, setPeso] = useState<string | number>(
@@ -242,6 +245,7 @@ const StudentFormModalContent: React.FC<Omit<StudentFormModalProps, 'isOpen'>> =
         contatoEmergenciaNome,
         contatoEmergenciaTel,
         status,
+        modalidadePagamento,
         turma,
         fotoPerfil,
         peso: peso !== '' ? parseFloat(String(peso)) : undefined,
@@ -636,25 +640,44 @@ const StudentFormModalContent: React.FC<Omit<StudentFormModalProps, 'isOpen'>> =
               </div>
             </div>
 
-            {/* Status Acadêmico */}
-            <div className="flex items-center gap-3 pt-3">
-              <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Status Acadêmico:</span>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as Aluno['status'])}
-                disabled={isStatusDisabled}
-                className={`bg-obsidian-950 border rounded-xl px-3 py-1.5 text-xs font-bold transition-all focus:outline-none cursor-pointer ${
-                  status === 'Ativo'
-                    ? 'border-emerald-500/50 text-emerald-400 bg-emerald-500/10'
-                    : status === 'Pendente' || status === 'Aguardando'
-                    ? 'border-orange-500/50 text-orange-400 bg-orange-500/10'
-                    : 'border-red-500/50 text-red-400 bg-red-500/10'
-                }`}
-              >
-                <option value="Ativo" className="bg-obsidian-900 text-emerald-400">Ativo</option>
-                <option value="Pendente" className="bg-obsidian-900 text-orange-400">Pendente (Aguardando Aprovação)</option>
-                <option value="Inativo" className="bg-obsidian-900 text-red-400">Inativo</option>
-              </select>
+            {/* Status Acadêmico e Modalidade Financeira */}
+            <div className="flex flex-wrap items-center gap-4 pt-3">
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Status Acadêmico:</span>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as Aluno['status'])}
+                  disabled={isStatusDisabled}
+                  className={`bg-obsidian-950 border rounded-xl px-3 py-1.5 text-xs font-bold transition-all focus:outline-none cursor-pointer ${
+                    status === 'Ativo'
+                      ? 'border-emerald-500/50 text-emerald-400 bg-emerald-500/10'
+                      : status === 'Pendente' || status === 'Aguardando'
+                      ? 'border-orange-500/50 text-orange-400 bg-orange-500/10'
+                      : 'border-red-500/50 text-red-400 bg-red-500/10'
+                  }`}
+                >
+                  <option value="Ativo" className="bg-obsidian-900 text-emerald-400">Ativo</option>
+                  <option value="Pendente" className="bg-obsidian-900 text-orange-400">Pendente (Aguardando Aprovação)</option>
+                  <option value="Inativo" className="bg-obsidian-900 text-red-400">Inativo</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Cobrança:</span>
+                <select
+                  value={modalidadePagamento}
+                  onChange={(e) => setModalidadePagamento(e.target.value)}
+                  disabled={isDisabled}
+                  className={`bg-obsidian-950 border rounded-xl px-3 py-1.5 text-xs font-bold transition-all focus:outline-none cursor-pointer ${
+                    modalidadePagamento === 'Isento'
+                      ? 'border-sky-500/50 text-sky-400 bg-sky-500/10'
+                      : 'border-gold-500/40 text-gold-400 bg-gold-500/10'
+                  }`}
+                >
+                  <option value="Mensal" className="bg-obsidian-900 text-gold-400">Mensal (Cobrança normal)</option>
+                  <option value="Isento" className="bg-obsidian-900 text-sky-400">Isento (Sem cobrança)</option>
+                </select>
+              </div>
             </div>
           </div>
 

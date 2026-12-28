@@ -378,6 +378,11 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                     <span className={`px-2 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider ${student.turma === 'Kids' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/15' : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/15'}`}>
                       {student.turma}
                     </span>
+                    {student.modalidadePagamento === 'Isento' && (
+                      <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-sky-500/15 text-sky-400 border border-sky-500/25">
+                        Isento
+                      </span>
+                    )}
                   </td>
 
                   <td className="px-3 py-3.5">

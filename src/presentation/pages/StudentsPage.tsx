@@ -36,6 +36,7 @@ export const StudentsPage: React.FC = () => {
   const [selectedBelt, setSelectedBelt] = useState<string>('Todos');
   const [selectedStatus, setSelectedStatus] = useState<string>('Todos');
   const [selectedTurma, setSelectedTurma] = useState<string>('Todos');
+  const [selectedBilling, setSelectedBilling] = useState<string>('Todos');
   const [sortBy, setSortBy] = useState<string>('nome-asc');
 
   // Paginação
@@ -184,8 +185,12 @@ export const StudentsPage: React.FC = () => {
       }
 
       const matchesTurma = selectedTurma === 'Todos' || student.turma === selectedTurma;
+      const isExempt = (student.modalidadePagamento || '').trim().toLowerCase() === 'isento';
+      const matchesBilling =
+        selectedBilling === 'Todos' ||
+        (selectedBilling === 'Isento' ? isExempt : !isExempt);
 
-      return matchesSearch && matchesBelt && matchesStatus && matchesTurma;
+      return matchesSearch && matchesBelt && matchesStatus && matchesTurma && matchesBilling;
     })
     .sort((a, b) => {
       if (sortBy === 'nome-asc') return a.nome.localeCompare(b.nome, 'pt-BR');
@@ -315,6 +320,23 @@ export const StudentsPage: React.FC = () => {
                 <option value="Todos">Todas</option>
                 <option value="Kids">Kids</option>
                 <option value="Adulto">Adulto</option>
+              </select>
+            </div>
+
+            {/* Filtro Cobrança (Isento / Mensal) */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] text-slate-500 uppercase tracking-widest font-black shrink-0">Cobrança:</span>
+              <select
+                value={selectedBilling}
+                onChange={(e) => {
+                  setSelectedBilling(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
+              >
+                <option value="Todos">Todos</option>
+                <option value="Mensal">Mensal</option>
+                <option value="Isento">Isento</option>
               </select>
             </div>
 

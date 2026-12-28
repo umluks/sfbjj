@@ -31,6 +31,7 @@ export const FinancialPage: React.FC = () => {
   const { students, setStudents, loadStudents } = useStudents();
   const [activeTab, setActiveTab] = useState<'mensalidades' | 'campanhas'>('mensalidades');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showExempt, setShowExempt] = useState(false);
 
   // Modais e Estados de histórico
   const [selectedStudent, setSelectedStudent] = useState<Aluno | null>(null);
@@ -394,9 +395,13 @@ export const FinancialPage: React.FC = () => {
     }
   };
 
+  const isStudentExempt = (student: Aluno) =>
+    (student.modalidadePagamento || '').trim().toLowerCase() === 'isento';
+
   // Filtragem e paginação
   const filteredStudents = students
     .filter(student => student.status === 'Ativo')
+    .filter(student => showExempt || !isStudentExempt(student))
     .filter(student => student.nome.toLowerCase().includes(searchQuery.toLowerCase()))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 
@@ -423,7 +428,7 @@ export const FinancialPage: React.FC = () => {
   };
 
   const pendingStudentsForMonth = students.filter((s) => {
-    if (s.status !== 'Ativo') return false;
+    if (s.status !== 'Ativo' || isStudentExempt(s)) return false;
     const pay = (s.pagamentos || []).find((p) => p.mesRef === monthFilter);
     return !pay || pay.status !== 'Pago';
   });
@@ -744,9 +749,23 @@ export const FinancialPage: React.FC = () => {
               className="input-premium pl-10 w-full"
             />
           </div>
-          <span className="text-[10px] text-slate-550 font-bold uppercase tracking-wider">
-            Mostrando {filteredStudents.length} aluno(s) ativo(s)
-          </span>
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 text-[11px] font-bold text-slate-400 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showExempt}
+                onChange={(e) => {
+                  setShowExempt(e.target.checked);
+                  setCurrentPage(1);
+                }}
+                className="rounded border-obsidian-700 bg-obsidian-950 text-sky-500 focus:ring-0"
+              />
+              Exibir isentos
+            </label>
+            <span className="text-[10px] text-slate-550 font-bold uppercase tracking-wider">
+              Mostrando {filteredStudents.length} aluno(s) ativo(s)
+            </span>
+          </div>
         </div>
 
         <div className="table-responsive-wrapper overflow-x-auto min-w-0 max-w-full border border-obsidian-850/60">
@@ -769,6 +788,7 @@ export const FinancialPage: React.FC = () => {
               ) : (
                 paginatedStudents.map(student => {
                   const pay = getCurrentPayment(student);
+                  const exempt = isStudentExempt(student);
                   return (
                     <tr key={student.id} className="hover:bg-obsidian-800/15 transition-colors group">
                       <td className="px-6 py-4 font-bold text-slate-200 group-hover:text-slate-100 transition-colors">
@@ -780,7 +800,11 @@ export const FinancialPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        {pay ? (
+                        {exempt ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                            ISENTO
+                          </span>
+                        ) : pay ? (
                           pay.status === 'Pago' ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/10 text-emerald-450 border border-emerald-500/15">
                               PAGO
@@ -810,7 +834,11 @@ export const FinancialPage: React.FC = () => {
                             <History className="w-3.5 h-3.5" /> Histórico
                           </button>
 
-                          {pay ? (
+                          {exempt ? (
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400/80 px-2">
+                              Sem cobrança
+                            </span>
+                          ) : pay ? (
                             pay.status !== 'Pago' ? (
                               <>
                                 <button
