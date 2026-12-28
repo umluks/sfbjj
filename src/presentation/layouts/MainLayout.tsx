@@ -4,10 +4,15 @@ import { MobileHeader } from '@/presentation/components/navigation/MobileHeader'
 import { BottomNavigation } from '@/presentation/components/navigation/BottomNavigation';
 import { MoreMenuSheet } from '@/presentation/components/navigation/MoreMenuSheet';
 import { QuickSearchModal } from '@/presentation/components/navigation/QuickSearchModal';
+import { NotificationsDrawer } from '@/presentation/components/navigation/NotificationsDrawer';
 import { OfflineBanner } from '@/presentation/components/ui/OfflineBanner';
 import { getNavItemsForRole, getTabLabel } from '@/presentation/navigation/navConfig';
 import { useStudents } from '@/application/contexts/StudentsContext';
+import { useAnnouncements } from '@/application/hooks/useAnnouncements';
+import { useNotifications } from '@/application/hooks/useStudentNotifications';
+import { teacherService } from '@/application/services/teacherService';
 import type { LoggedUser } from '@/domain/models/auth';
+import type { Professor } from '@/domain/models/teacher';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -28,11 +33,36 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
 }) => {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [teachers, setTeachers] = useState<Professor[]>([]);
   const { students } = useStudents();
+  const { announcements } = useAnnouncements();
+  const {
+    notifications,
+    unreadCount,
+    loading: loadingNotifications,
+    markAsRead,
+    markAllAsRead,
+    sendNotification,
+  } = useNotifications({
+    role: loggedUser.role,
+    alunoId: loggedUser.alunoId,
+    professorId: loggedUser.professorId,
+    adminId: loggedUser.adminId,
+  });
 
   const currentTabLabel = getTabLabel(currentTab);
   const allowedNavItems = getNavItemsForRole(loggedUser.role);
   const canSearchStudents = loggedUser.role === 'admin' || loggedUser.role === 'teacher';
+
+  useEffect(() => {
+    if (loggedUser.role === 'student' || loggedUser.role === 'admin') {
+      teacherService
+        .getTeachers()
+        .then(setTeachers)
+        .catch(() => setTeachers([]));
+    }
+  }, [loggedUser.role]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -60,6 +90,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         loggedUser={loggedUser}
         onProfileClick={() => handleTabChange('profile')}
         onOpenQuickSearch={() => setIsQuickSearchOpen(true)}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        unreadNotificationsCount={unreadCount}
       />
 
       <div className="flex flex-col md:flex-row flex-1 min-h-0 min-w-0 w-full max-w-full">
@@ -70,6 +102,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           loggedUser={loggedUser}
           onLogout={onLogout}
           onOpenQuickSearch={() => setIsQuickSearchOpen(true)}
+          onOpenNotifications={() => setIsNotificationsOpen(true)}
+          unreadNotificationsCount={unreadCount}
         />
 
         {/* Main Workspace Container */}
@@ -113,6 +147,21 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
               }
             : undefined
         }
+      />
+
+      {/* Central de Notificações (Admin, Professor e Aluno) */}
+      <NotificationsDrawer
+        isOpen={isNotificationsOpen}
+        onClose={() => setIsNotificationsOpen(false)}
+        loggedUser={loggedUser}
+        notifications={notifications}
+        announcements={announcements}
+        students={canSearchStudents ? students : []}
+        teachers={teachers}
+        loading={loadingNotifications}
+        onMarkAsRead={markAsRead}
+        onMarkAllAsRead={markAllAsRead}
+        onSendNotification={sendNotification}
       />
     </div>
   );

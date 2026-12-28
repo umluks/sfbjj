@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, User } from 'lucide-react';
+import { Bell, Search, User } from 'lucide-react';
 import type { LoggedUser } from '@/domain/models/auth';
 import { BrandLogo } from '@/presentation/components/shared/BrandLogo';
 
@@ -8,6 +8,8 @@ interface MobileHeaderProps {
   loggedUser: LoggedUser;
   onProfileClick: () => void;
   onOpenQuickSearch?: () => void;
+  onOpenNotifications?: () => void;
+  unreadNotificationsCount?: number;
 }
 
 export const MobileHeader: React.FC<MobileHeaderProps> = ({
@@ -15,6 +17,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   loggedUser,
   onProfileClick,
   onOpenQuickSearch,
+  onOpenNotifications,
+  unreadNotificationsCount = 0,
 }) => {
   const initial = loggedUser.nome ? loggedUser.nome.charAt(0).toUpperCase() : 'U';
 
@@ -35,6 +39,21 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
       </div>
 
       <div className="flex items-center gap-2">
+        {onOpenNotifications && (
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            className="relative p-2 bg-[#181818] hover:bg-[#222222] border border-[#777777]/30 rounded-lg text-[#F5F5F5] transition-colors focus-ring touch-target flex items-center justify-center"
+            aria-label={`Abrir notificações${unreadNotificationsCount > 0 ? ` (${unreadNotificationsCount} não lidas)` : ''}`}
+          >
+            <Bell className="w-4 h-4 text-[#D4AF37]" />
+            {unreadNotificationsCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4AF37] text-[#111111] text-[10px] font-extrabold flex items-center justify-center">
+                {unreadNotificationsCount}
+              </span>
+            )}
+          </button>
+        )}
         {onOpenQuickSearch && (
           <button
             type="button"

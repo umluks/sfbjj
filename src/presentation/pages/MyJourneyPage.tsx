@@ -9,11 +9,17 @@ import {
   TrendingUp, 
   History, 
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  Bell,
+  Check,
+  Megaphone,
+  Pin
 } from 'lucide-react';
 
 import { studentService } from '@/application/services/studentService';
 import { attendanceService } from '@/application/services/attendanceService';
+import { useAnnouncements } from '@/application/hooks/useAnnouncements';
+import { useStudentNotifications } from '@/application/hooks/useStudentNotifications';
 import type { Aluno } from '@/domain/models/student';
 import type { Frequencia } from '@/domain/models/attendance';
 import { formatDate, getDurationFriendly, parseSafeDate } from '@/utils/formatters';
@@ -32,6 +38,12 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
   const [attendances, setAttendances] = useState<Frequencia[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { announcements } = useAnnouncements();
+  const {
+    notifications,
+    unreadCount,
+    markAsRead,
+  } = useStudentNotifications(alunoId);
 
 
   // Carrega todos os dados necessários
@@ -723,6 +735,100 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
           )}
         </div>
       </div>
+
+      {/* Notificações & Mural da Academia */}
+      {(notifications.length > 0 || announcements.length > 0) && (
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="card-premium p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-[#777777]/20 pb-3">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-[#D4AF37]" />
+                <h2 className="text-sm font-bold uppercase tracking-wider text-[#F5F5F5]">
+                  Suas Notificações
+                </h2>
+              </div>
+              {unreadCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#D4AF37] text-[11px] font-bold">
+                  {unreadCount} não lida(s)
+                </span>
+              )}
+            </div>
+            {notifications.length === 0 ? (
+              <p className="text-xs text-[#B8B8B8] py-4 text-center">
+                Nenhuma notificação individual no momento.
+              </p>
+            ) : (
+              <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                {notifications.slice(0, 5).map((n) => (
+                  <div
+                    key={n.id}
+                    className={`p-3 rounded-xl border flex items-start justify-between gap-2 ${
+                      n.lida
+                        ? 'bg-[#111111] border-[#777777]/20 opacity-80'
+                        : 'bg-[#111111] border-[#D4AF37]/45'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#F5F5F5]">{n.titulo}</p>
+                      <p className="text-xs text-[#B8B8B8] mt-1 leading-relaxed">{n.mensagem}</p>
+                    </div>
+                    {!n.lida && (
+                      <button
+                        type="button"
+                        onClick={() => void markAsRead(n.id)}
+                        aria-label={`Marcar notificação ${n.titulo} como lida`}
+                        className="p-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] border border-[#777777]/30 text-[#D4AF37] shrink-0 focus-ring"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="card-premium p-5 space-y-3">
+            <div className="flex items-center gap-2 border-b border-[#777777]/20 pb-3">
+              <Megaphone className="w-4 h-4 text-[#D4AF37]" />
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#F5F5F5]">
+                Mural da Academia
+              </h2>
+            </div>
+            {announcements.length === 0 ? (
+              <p className="text-xs text-[#B8B8B8] py-4 text-center">
+                Nenhum comunicado publicado no mural.
+              </p>
+            ) : (
+              <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                {announcements.slice(0, 4).map((ann) => (
+                  <article
+                    key={ann.id}
+                    className={`p-3 rounded-xl border ${
+                      ann.fixado
+                        ? 'bg-[#111111] border-[#D4AF37]/45'
+                        : 'bg-[#111111] border-[#777777]/20'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 flex-wrap mb-1">
+                      {ann.fixado && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] text-[10px] font-bold uppercase">
+                          <Pin className="w-2.5 h-2.5" /> Fixado
+                        </span>
+                      )}
+                      <span className="text-[11px] font-mono text-[#B8B8B8]">{formatDate(ann.data)}</span>
+                    </div>
+                    <h3 className="text-xs font-bold text-[#F5F5F5]">{ann.titulo}</h3>
+                    <p className="text-xs text-[#B8B8B8] whitespace-pre-line mt-1 leading-relaxed">
+                      {ann.conteudo}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Seção de Conquistas/Badges */}
       {student && (

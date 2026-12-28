@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, LogOut, Search } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, Download, LogOut, Search } from 'lucide-react';
 import type { LoggedUser } from '@/domain/models/auth';
 import { BrandLogo } from '@/presentation/components/shared/BrandLogo';
 import { usePWAInstall } from '@/application/hooks/usePWAInstall';
@@ -16,6 +16,8 @@ interface SidebarProps {
   loggedUser: LoggedUser;
   onLogout: () => void;
   onOpenQuickSearch?: () => void;
+  onOpenNotifications?: () => void;
+  unreadNotificationsCount?: number;
 }
 
 const getShortName = (fullName: string) => {
@@ -27,7 +29,15 @@ const getShortName = (fullName: string) => {
   return fullName;
 };
 
-export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, loggedUser, onLogout, onOpenQuickSearch }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  currentTab,
+  setCurrentTab,
+  loggedUser,
+  onLogout,
+  onOpenQuickSearch,
+  onOpenNotifications,
+  unreadNotificationsCount = 0,
+}) => {
   const [isCollapsed, setIsCollapsed] = useState(() => {
     try {
       const saved = localStorage.getItem('sfbjj_sidebar_collapsed');
@@ -96,28 +106,51 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, log
           )}
         </button>
 
-        {/* Busca Rápida */}
-        {onOpenQuickSearch && (
-          <div className={isCollapsed ? 'px-2 pt-3' : 'px-3 pt-3'}>
-            <button
-              type="button"
-              onClick={onOpenQuickSearch}
-              title={isCollapsed ? 'Busca rápida (Ctrl+K)' : undefined}
-              aria-label="Abrir busca rápida"
-              className={`w-full flex items-center justify-between bg-[#181818] hover:bg-[#222222] border border-[#777777]/25 hover:border-[#D4AF37]/50 rounded-lg text-xs text-[#B8B8B8] hover:text-[#F5F5F5] transition-colors focus-ring ${
-                isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2'
-              }`}
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <Search className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-                {!isCollapsed && <span className="truncate font-medium">Busca rápida</span>}
-              </span>
-              {!isCollapsed && (
-                <kbd className="px-1.5 py-0.5 rounded bg-[#111111] border border-[#777777]/30 text-[10px] text-[#B8B8B8]">
-                  Ctrl+K
-                </kbd>
-              )}
-            </button>
+        {/* Busca Rápida & Notificações */}
+        {(onOpenQuickSearch || onOpenNotifications) && (
+          <div className={isCollapsed ? 'px-2 pt-3 space-y-2' : 'px-3 pt-3 space-y-2'}>
+            {onOpenQuickSearch && (
+              <button
+                type="button"
+                onClick={onOpenQuickSearch}
+                title={isCollapsed ? 'Busca rápida (Ctrl+K)' : undefined}
+                aria-label="Abrir busca rápida"
+                className={`w-full flex items-center justify-between bg-[#181818] hover:bg-[#222222] border border-[#777777]/25 hover:border-[#D4AF37]/50 rounded-lg text-xs text-[#B8B8B8] hover:text-[#F5F5F5] transition-colors focus-ring ${
+                  isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Search className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                  {!isCollapsed && <span className="truncate font-medium">Busca rápida</span>}
+                </span>
+                {!isCollapsed && (
+                  <kbd className="px-1.5 py-0.5 rounded bg-[#111111] border border-[#777777]/30 text-[10px] text-[#B8B8B8]">
+                    Ctrl+K
+                  </kbd>
+                )}
+              </button>
+            )}
+            {onOpenNotifications && (
+              <button
+                type="button"
+                onClick={onOpenNotifications}
+                title={isCollapsed ? 'Notificações e avisos' : undefined}
+                aria-label={`Abrir notificações${unreadNotificationsCount > 0 ? ` (${unreadNotificationsCount} não lidas)` : ''}`}
+                className={`w-full flex items-center justify-between bg-[#181818] hover:bg-[#222222] border border-[#777777]/25 hover:border-[#D4AF37]/50 rounded-lg text-xs text-[#B8B8B8] hover:text-[#F5F5F5] transition-colors focus-ring relative ${
+                  isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Bell className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                  {!isCollapsed && <span className="truncate font-medium">Notificações</span>}
+                </span>
+                {unreadNotificationsCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#D4AF37] text-[#111111] text-[10px] font-extrabold leading-none">
+                    {unreadNotificationsCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
         )}
 
