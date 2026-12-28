@@ -33,34 +33,57 @@ const TechniquesPage = lazy(() => import('@/presentation/pages/TechniquesPage'))
 import type { Aviso } from '@/domain/models/announcement';
 import { announcementService } from '@/application/services/announcementService';
 
+const TAB_STORAGE_KEY = 'sfbjj_current_tab';
+
+const getSavedTab = (): string | null => {
+  try {
+    return sessionStorage.getItem(TAB_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
 function AppContent() {
   const { loggedUser, logout, isInitializing } = useAuthContext();
   const [showLogin, setShowLogin] = useState(false);
-  const [currentTab, setCurrentTab] = useState<string>('dashboard');
+  const [currentTab, setCurrentTab] = useState<string>(() => getSavedTab() || 'dashboard');
   const [prevUserKey, setPrevUserKey] = useState<string>('anon');
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [announcements, setAnnouncements] = useState<Aviso[]>([]);
   const { loadStudents, clearStudents } = useStudents();
 
-  // Ajusta a aba inicial quando a sessão de usuário muda (sem useEffect síncrono)
+  // Ajusta a aba inicial quando a sessão de usuário muda (preserva aba salva após F5)
   const userKey = loggedUser
     ? `${loggedUser.role}:${loggedUser.adminId ?? loggedUser.professorId ?? loggedUser.alunoId ?? loggedUser.nome}`
     : 'anon';
 
   if (userKey !== prevUserKey) {
+    const isSessionRestore = prevUserKey === 'anon' && loggedUser !== null;
+    const savedTab = getSavedTab();
     setPrevUserKey(userKey);
     if (loggedUser) {
-      if (loggedUser.role === 'admin') {
-        setCurrentTab('dashboard');
-      } else if (loggedUser.role === 'teacher') {
-        setCurrentTab('schedule');
-      } else {
-        setCurrentTab('profile');
+      if (!(isSessionRestore && savedTab)) {
+        if (loggedUser.role === 'admin') {
+          setCurrentTab('dashboard');
+        } else if (loggedUser.role === 'teacher') {
+          setCurrentTab('schedule');
+        } else {
+          setCurrentTab('profile');
+        }
       }
     } else {
       setCurrentTab('dashboard');
     }
   }
+
+  useEffect(() => {
+    if (!loggedUser) return;
+    try {
+      sessionStorage.setItem(TAB_STORAGE_KEY, currentTab);
+    } catch {
+      // Ignora erro de storage em modo privado restrito
+    }
+  }, [currentTab, loggedUser]);
 
   // Monitora o estado da rede (online/offline)
   useEffect(() => {
@@ -140,6 +163,11 @@ function AppContent() {
   })();
 
   const handleLogout = () => {
+    try {
+      sessionStorage.removeItem(TAB_STORAGE_KEY);
+    } catch {
+      // Ignora erro de storage
+    }
     logout();
     setShowLogin(false);
   };

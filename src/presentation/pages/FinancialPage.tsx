@@ -32,10 +32,11 @@ export const FinancialPage: React.FC = () => {
   ];
 
   const currentYear = new Date().getFullYear().toString();
+  const nextYear = (new Date().getFullYear() + 1).toString();
 
-  // Anos de histórico disponíveis
+  // Anos de histórico disponíveis (inclui o próximo ano para planejamento/cobrança antecipada)
   const yearsFromRecords = students.flatMap(s => (s.pagamentos || []).map(p => p.mesRef ? p.mesRef.split('/')[1] : ''));
-  const availableYears = Array.from(new Set([currentYear, ...yearsFromRecords.filter(Boolean)])).sort((a, b) => Number(b) - Number(a));
+  const availableYears = Array.from(new Set([nextYear, currentYear, ...yearsFromRecords.filter(Boolean)])).sort((a, b) => Number(b) - Number(a));
 
   const [yearFilter, setYearFilter] = useState<string>(currentYear);
   const availableMonths = ALL_MONTHS.map(m => `${m}/${yearFilter}`);
@@ -622,13 +623,31 @@ export const FinancialPage: React.FC = () => {
                               </button>
                             )
                           ) : (
-                            <button
-                              onClick={() => handleRegisterPaidDirectly(student.id)}
-                              className="px-3.5 py-1.5 rounded bg-gold-500/10 border border-gold-500/20 text-gold-450 hover:bg-gold-500/20 transition-all font-bold text-[9px] uppercase tracking-wider"
-                              title="Marcar diretamente como Pago no mês atual"
-                            >
-                              Registrar Pago
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => void whatsappService.openManualWhatsApp(
+                                  student,
+                                  WhatsAppMessageBuilders.paymentReminder(
+                                    student.nome,
+                                    monthFilter,
+                                    `R$ ${VALOR_MENSALIDADE.toFixed(2).replace('.', ',')}`
+                                  ),
+                                  'lembrete_mensalidade'
+                                )}
+                                className="p-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
+                                title={student.turma === 'Kids' ? 'Cobrar responsável via WhatsApp' : 'Enviar lembrete via WhatsApp'}
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => handleRegisterPaidDirectly(student.id)}
+                                className="px-3.5 py-1.5 rounded bg-gold-500/10 border border-gold-500/20 text-gold-450 hover:bg-gold-500/20 transition-all font-bold text-[9px] uppercase tracking-wider"
+                                title="Marcar diretamente como Pago no mês atual"
+                              >
+                                Registrar Pago
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>
