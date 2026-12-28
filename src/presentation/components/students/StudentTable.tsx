@@ -44,6 +44,17 @@ export const StudentTable: React.FC<StudentTableProps> = ({
 }) => {
   const isAllSelected = students.length > 0 && students.every(s => selectedIds.includes(s.id));
 
+  const handleOpenWhatsApp = async (student: Aluno) => {
+    const res = await whatsappService.openManualWhatsApp(
+      student,
+      `Oss, ${student.nome}! Aqui é da equipe Sagrada Família BJJ.`,
+      'contato_manual'
+    );
+    if (!res.success && res.message) {
+      alert(res.message);
+    }
+  };
+
   return (
     <>
       {/* Mobile Card List View */}
@@ -184,7 +195,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
               )}
 
               {/* Action buttons footer */}
-              <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-obsidian-850/40" onClick={e => e.stopPropagation()}>
+              <div className="flex flex-wrap items-center justify-end gap-2 mt-4 pt-3 border-t border-obsidian-850/40" onClick={e => e.stopPropagation()}>
                 <button
                   onClick={() => onView(student)}
                   className="flex-1 py-2 px-3 rounded-lg bg-obsidian-950/80 hover:bg-obsidian-900 border border-obsidian-800 text-slate-300 flex items-center justify-center gap-2 font-bold text-xs transition-colors"
@@ -202,11 +213,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                   {isTeacher ? 'Status' : 'Editar'}
                 </button>
                 <button
-                  onClick={() => void whatsappService.openManualWhatsApp(
-                    student,
-                    `Oss, ${student.nome}! Aqui é da equipe Sagrada Família BJJ.`,
-                    'contato_manual'
-                  )}
+                  onClick={() => void handleOpenWhatsApp(student)}
                   className="py-2 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 flex items-center justify-center transition-colors"
                   title={student.turma === 'Kids' ? 'WhatsApp do Responsável' : 'Abrir WhatsApp'}
                   type="button"
@@ -241,10 +248,10 @@ export const StudentTable: React.FC<StudentTableProps> = ({
 
       {/* Desktop Table View */}
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[900px]">
+        <table className="w-full text-left border-collapse min-w-[780px]">
           <thead>
             <tr className="border-b border-obsidian-850/80 text-[10px] font-bold uppercase tracking-widest text-slate-455 bg-obsidian-950/40">
-              <th className="px-6 py-4 w-12 text-center">
+              <th className="px-3 py-3.5 w-10 text-center">
                 <button
                   onClick={() => onSelectAll(!isAllSelected)}
                   className="text-slate-455 hover:text-slate-200 transition-colors"
@@ -257,13 +264,13 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                   )}
                 </button>
               </th>
-              <th className="px-6 py-4">Membro</th>
-              <th className="px-6 py-4">Nascimento / Idade</th>
-              <th className="px-6 py-4">Faixa Atual</th>
-              <th className="px-6 py-4">Turma</th>
-              <th className="px-6 py-4">Última Graduação</th>
-              <th className="px-6 py-4">Contato</th>
-              <th className="px-6 py-4 text-right">Ações</th>
+              <th className="px-3 py-3.5">Membro</th>
+              <th className="px-3 py-3.5">Nascimento / Idade</th>
+              <th className="px-3 py-3.5">Faixa Atual</th>
+              <th className="px-3 py-3.5">Turma</th>
+              <th className="px-3 py-3.5">Última Graduação</th>
+              <th className="px-3 py-3.5">Contato</th>
+              <th className="px-3 py-3.5 text-right sticky right-0 bg-obsidian-900/95 backdrop-blur-sm">Ações</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-obsidian-900/40 text-xs text-slate-305">
@@ -286,7 +293,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                   className="hover:bg-obsidian-800/15 transition-colors group cursor-pointer"
                   onClick={() => onToggleSelect(student.id)}
                 >
-                  <td className="px-6 py-4 text-center" onClick={(e) => e.stopPropagation()}>
+                  <td className="px-3 py-3.5 text-center" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={() => onToggleSelect(student.id)}
                       className="text-slate-400 hover:text-slate-200 transition-colors"
@@ -300,7 +307,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                     </button>
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3.5">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full overflow-hidden border border-obsidian-750/80 bg-obsidian-950 flex items-center justify-center text-xl shadow-inner select-none shrink-0">
                         {student.fotoPerfil ? (
@@ -329,7 +336,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                     </div>
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3.5">
                     <div className="flex items-center gap-1.5 text-slate-350">
                       <Calendar className="w-3.5 h-3.5 text-slate-455" />
                       {formatDate(student.dataNascimento)}
@@ -349,25 +356,25 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                     </div>
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3.5">
                     <div className="flex justify-start">
                       <BeltBadge faixa={student.faixa} graus={student.graus} />
                     </div>
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3.5">
                     <span className={`px-2 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider ${student.turma === 'Kids' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/15' : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/15'}`}>
                       {student.turma}
                     </span>
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3.5">
                     <div className="font-semibold text-slate-350">
                       {formatMonthYear(student.dataUltimaGraduacao || student.dataMatricula)}
                     </div>
                   </td>
 
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3.5">
                     {student.telefone ? (
                       <div className="flex items-center gap-1.5 text-slate-350 font-mono">
                         <Phone className="w-3.5 h-3.5 text-slate-455" />
@@ -381,8 +388,8 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                     </div>
                   </td>
 
-                  <td className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center justify-end gap-2.5">
+                  <td className="px-3 py-3.5 text-right sticky right-0 bg-obsidian-900/95 backdrop-blur-sm" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => onView(student)}
                         className="p-2 rounded bg-obsidian-950/80 hover:bg-obsidian-900 border border-obsidian-900 hover:border-slate-700 text-slate-400 hover:text-slate-200 transition-all"
@@ -400,11 +407,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                         <Edit className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        onClick={() => void whatsappService.openManualWhatsApp(
-                          student,
-                          `Oss, ${student.nome}! Aqui é da equipe Sagrada Família BJJ.`,
-                          'contato_manual'
-                        )}
+                        onClick={() => void handleOpenWhatsApp(student)}
                         className="p-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
                         title={student.turma === 'Kids' ? 'WhatsApp do Responsável' : 'Conversar no WhatsApp'}
                         type="button"
