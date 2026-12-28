@@ -1,259 +1,151 @@
-# SFBJJ - Sistema de Gestão de Academia de Jiu-Jitsu
+# Distrito61 BJJ — Sistema de Gestão de Academia de Jiu-Jitsu
 
-O **SFBJJ** é um sistema moderno de gestão interna desenvolvido sob medida para academias de Jiu-Jitsu (especialmente a **Sagrada Família Brasília Jiu-Jitsu**). A aplicação facilita a administração de alunos, controle financeiro, emissão de diplomas de graduação em PDF, controle de presenças/frequência, consulta ao currículo de técnicas, visualização de grades de horários e acompanhamento de perfis individuais de atletas (graduação com tempo na faixa, frequência, pagamentos e dados cadastrais).
+O **Distrito61 BJJ** (Lucas dos Anjos Team) é um sistema de gestão interna desenvolvido sob medida para academias de Brazilian Jiu-Jitsu. A aplicação integra administração de alunos, controle financeiro (mensalidades, Pix e campanhas), emissão de diplomas em PDF/ZIP, controle de presenças/frequência, currículo de técnicas, grade de horários, central de notificações multiperfil e acompanhamento individual da jornada dos atletas.
 
-Esta aplicação foi configurada como uma **Progressive Web App (PWA)** totalmente instalável e otimizada para uso em dispositivos móveis e desktops, contando com suporte a funcionamento offline, notificações de rede e avisos in-app.
+A aplicação opera como uma **Progressive Web App (PWA)** instalável e responsiva, com suporte offline, roteamento por URL (`hash router`) e identidade visual oficial (**Preto Carbono `#111111`**, **Branco Gelo `#F5F5F5`**, **Cinza `#777777`** e **Dourado `#D4AF37`**).
 
 ---
 
 ## 🚀 Funcionalidades Principais
 
-O sistema possui um layout 100% responsivo, controle de acesso baseado em três perfis de usuários principais (**Administrador**, **Professor** e **Aluno**) e foco em usabilidade moderna (UX/UI):
+O sistema possui controle de acesso baseado em três perfis (**Administrador**, **Professor** e **Aluno**), busca rápida global (`Ctrl+K`) e uma **Central de Notificações** bidirecional:
 
-### 👤 Autenticação e Segurança
-- **Login Híbrido com Máscara de CPF:** A tela de login permite a autenticação por e-mail ou CPF. Ao digitar apenas números, o sistema aplica automaticamente a máscara `000.000.000-00` de forma dinâmica e limpa, adaptando a entrada do usuário para evitar erros de preenchimento.
-
-### 📐 Layout e Navegação
-- **Menu Lateral Esquerdo Colapsável:** Painel de navegação moderno que pode ser recolhido para maximizar a área de trabalho (especialmente útil para visualização de dashboards e tabelas financeiras complexas). Conta com tooltips automáticos no estado colapsado, transições fluidas de largura (`transition-all`) e acessibilidade completa via leitor de telas (`aria-label`).
+### 🔐 Autenticação, Navegação e Comunicação
+- **Login Híbrido (CPF / E-mail):** Autenticação de alunos por CPF com máscara dinâmica (`000.000.000-00`) e de professores/administradores por e-mail.
+- **Roteamento Leve (`useHashRouter`):** Sincronização com `window.location.hash` e `sessionStorage`, garantindo histórico do navegador funcional e compatibilidade com hospedagem estática.
+- **Busca Rápida (`Ctrl+K`):** Acesso imediato a módulos e alunos (para Admin e Professor) a partir da `Sidebar` ou `MobileHeader`.
+- **Central de Notificações Multiperfil (`NotificationsDrawer`):**
+  - **Aluno** recebe notificações e envia mensagens para **Professor** ou **Administração**.
+  - **Professor** recebe notificações e envia mensagens para **Aluno** ou **Administração**.
+  - **Administrador** recebe notificações e envia mensagens para **Aluno** ou **Professor**.
+  - Inclui aba **Mural Geral** com os comunicados fixados e recentes da academia.
 
 ### 👤 Perfil Administrador (Admin)
-- **Painel Geral (Dashboard):** Visualização de estatísticas rápidas da academia, exibição cronológica de todos os aniversariantes do mês com destaque visual e animação suave (`soft-blink`) para o aniversariante do dia, e publicação de avisos ou comunicados internos.
-- **Gestão de Alunos:** Cadastro completo de atletas (Kids e Adulto), edição de informações, busca e filtros avançados por status, graduação ou turma, suporte para exportar a listagem em formato CSV/Excel, e visualização detalhada do histórico de graduações calculando dinamicamente o tempo gasto em cada faixa (**Tempo na Faixa**).
-- **Graduação em Lote & Diplomas:** Promoção em massa de alunos por turma ou graduação e geração instantânea de diplomas de graduação oficiais em formato PDF (download individual ou empacotado em arquivo ZIP).
-- **Configuração de Diplomas:** Customização visual dos diplomas de graduação, incluindo upload de imagem de fundo (template), assinatura digital dos professores/mestres e personalização de textos de cabeçalho, corpo e data.
-- **Relatório de Frequência:** Painel analítico de presenças e assiduidade dos alunos por turma, aula e período.
-- **Currículo de Técnicas:** Gerenciamento da biblioteca de posições e técnicas da semana divididas por público (Kids, Adulto, Geral) e classificação (Guarda, Passagem, Raspagem, Finalização, Queda, Defesa, Outros) com integração de vídeos demonstrativos.
-- **Gestão de Equipe (Staff):** Controle completo do quadro de professores e administradores da academia em uma única interface unificada (CRUD), com suporte a campos adicionais (como registro CBJJ, foto de perfil e assinatura digital).
-- **Controle Financeiro:** Gerenciamento de faturamento mensal, fluxo de caixa detalhado, controle de mensalidades pagas e pendentes, e saldo acumulado com transição automática de saldos de meses anteriores.
-- **Grade de Horários:** Visualização e gerenciamento completo da programação de aulas semanais e turmas.
+- **Central Operacional (`DashboardPage`):** Filtro de período (`Hoje`, `7 dias`, `Mês atual`, `Ano`), faixa de pendências acionáveis (cadastros aguardando aprovação), KPIs prioritários, atalhos operacionais, mural de comunicados com disparo multicanal (Mural, E-mail e WhatsApp) e aniversariantes do mês.
+- **Alunos & Turmas:** Cadastro completo (Kids/Adulto), filtros avançados, ações em lote, importação/exportação CSV/Excel, redefinição de senha e histórico de graduações com cálculo de **Tempo na Faixa**.
+- **Graduações & Diplomas:** Promoção individual (via `PromoteStudentUseCase` com validação IBJJF) e emissão de diplomas oficiais da Distrito61 em PDF/ZIP com template customizável e assinaturas digitais.
+- **Financeiro (`Mensalidades & Pix`):** Controle de mensalidades, baixas rápidas, importação/exportação CSV, geração de QR Code Pix (`PublicPixPage`), cobrança em lote (E-mail/WhatsApp) e gestão de **Campanhas & Vendas**.
+- **Chamada & Frequência:** Relatório de assiduidade por período, turma e aula, com envio de alertas para o portal e WhatsApp.
+- **Equipe & Professores:** Gestão unificada de professores (com registro CBJJ e assinatura digital) e administradores.
+- **Horários & Unidades:** Grade semanal de aulas, turmas e localização oficial do tatame (SGAS II, Quadra 615 — Asa Sul, Brasília - DF).
 
 ### 🎓 Perfil Professor (Teacher)
-- **Consultar Alunos:** Acesso rápido à listagem de alunos para acompanhamento das turmas.
-- **Relatório de Frequência:** Consulta de presenças e histórico de assiduidade dos atletas nas aulas.
-- **Currículo de Técnicas:** Acesso à biblioteca técnica e vídeos de referência para instrução das turmas.
-- **Grade de Horários:** Visualização completa da programação de aulas semanais.
-- **Suporte:** Acesso direto aos canais de comunicação interna.
+- **Central do Tatame:** Visão operacional de alunos, pendências de aprovação, aniversariantes e comunicados.
+- **Alunos, Chamada & Currículo:** Consulta de alunos, relatório de frequência e gestão/validação de técnicas.
+- **Notificações:** Recebimento e envio de notificações para alunos e administração.
 
 ### 🥋 Perfil Aluno (Student)
-- **Perfil do Atleta (Meu Perfil):** Dados cadastrais, alteração de senha e visualização de status de pagamentos.
-- **Minha Jornada:** Seção dedicada ao acompanhamento do desenvolvimento técnico do atleta com estatísticas de tempo de prática, horas acumuladas, sequência de treinos (streak de dias), total de treinos registrados e progresso da meta mensal com anel circular de progresso.
-  - **Linha do Tempo de Graduações (Timeline):** Integrada diretamente na página da Jornada, exibe em destaque a trajetória completa de graduações (faixas e graus) com o cálculo automático do **Tempo de Permanência na Faixa** entre cada promoção até o dia atual na faixa ativa.
-- **Minha Frequência:** Realização de check-in em tempo real em aulas abertas e histórico detalhado de presenças. Possibilita desmarcar presenças de aulas abertas com botão dinâmico ou exclusão direta no histórico.
-- **Currículo de Técnicas:** Consulta de técnicas da semana e vídeos tutoriais cadastrados pelos professores.
-- **Grade de Horários:** Consulta de horários de aulas e turmas ativas.
-- **Contato & Suporte:** Acesso à localização física da academia integrada com mapa e formulário para contato direto.
+- **Minha Central (`MyJourneyPage`):** Progresso mensal, sequência de treinos (*streak*), tempo de prática, linha do tempo de graduações com permanência na faixa, conquistas, notificações individuais e mural da academia.
+- **Minha Frequência (`MyAttendancePage`):** Check-in em tempo real nas aulas abertas, check-in externo e histórico de presenças.
+- **Currículo de Técnicas & Regras IBJJF:** Consulta à biblioteca técnica por categoria/classificação, sugestão de novas posições e calculadora/regras IBJJF.
+- **Meu Perfil:** Dados cadastrais, endereço, segurança e alteração de senha.
 
-### 📱 Recursos PWA (Progressive Web App)
-- **Instalação Facilitada:** Botão "Instalar Aplicativo" integrado à barra de navegação superior, seção Hero da Landing Page e rodapé da barra lateral interna (disponível para Desktop e Android).
-- **Compatibilidade com iOS:** Modal dinâmico instrutivo que guia o usuário a adicionar o aplicativo à tela de início a partir do Safari no iPhone/iPad.
-- **Suporte Offline:** A aplicação permanece funcional mesmo sem conexão de internet (servindo recursos em cache via Service Worker). Um banner vermelho no topo da interface alerta quando o aplicativo está operando offline.
-- **Tela Offline Customizada:** Exibição de uma tela offline amigável e estilizada (`offline.html`) caso o usuário acesse o app sem conexão e sem recursos previamente armazenados no cache.
-- **Notificações Push / In-App:** Integração com a API de Notificações do navegador para avisar os usuários sobre novos comunicados cadastrados.
+### 📱 Recursos PWA
+- **Instalação Facilitada:** Suporte para Desktop, Android e guia instrutivo para iOS.
+- **Suporte Offline:** Service Worker via `vite-plugin-pwa` e página offline customizada (`public/offline.html`).
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
-A aplicação foi construída utilizando ferramentas modernas do ecossistema Web:
-
-- **Frontend Core:** [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-- **Ferramenta de Build & Bundler:** [Vite 8](https://vite.dev/)
-- **Backend as a Service (BaaS):** [Supabase](https://supabase.com/) (Banco de dados PostgreSQL, Autenticação e Armazenamento)
-- **Estilização:** [Tailwind CSS](https://tailwindcss.com/) + PostCSS + Autoprefixer
-- **Geração de PDF & Arquivos:** [jsPDF](https://github.com/parallax/jsPDF) (geração de diplomas) + [JSZip](https://stuk.github.io/jszip/) (compactação de lote)
-- **Ferramenta PWA:** [Vite PWA Plugin](https://vite-pwa-org.netlify.app/) (geração e automação de Service Worker e Web Manifest)
-- **Biblioteca de Ícones:** [Lucide React](https://lucide.dev/)
-- **Servidor Web & Proxy de Produção:** [Nginx](https://www.nginx.com/)
-- **Containerização:** [Docker](https://www.docker.com/) & [Docker Compose](https://docs.docker.com/compose/)
+- **Frontend Core:** React 19 + TypeScript 6
+- **Build & PWA:** Vite 8 + `vite-plugin-pwa`
+- **Estilização & Design System:** Tailwind CSS 3.4 + primitivos padronizados em `src/presentation/components/ui/`
+- **Backend / BaaS:** Supabase (PostgreSQL, Auth, Storage, RLS e Edge Functions em Deno)
+- **PDF & Arquivos:** `jsPDF` + `JSZip` + `qrcode`
+- **Testes:** Vitest (unitários) + Playwright (E2E)
+- **Infraestrutura:** Docker (multi-stage com Nginx) e GitHub Actions
 
 ---
 
 ## 📦 Como Executar o Projeto
 
-Você pode rodar este projeto de três formas: **desenvolvimento frontend isolado**, **integrado com o Supabase local** ou via **Docker** para simular o ambiente de produção.
-
-### 1. Executando o Frontend Localmente (Desenvolvimento)
-
-#### Pré-requisitos
-Certifique-se de ter o [Node.js](https://nodejs.org/) (versão 20 ou superior recomendada) e o `npm` instalados em sua máquina.
-
-##### Passo a Passo
-1. Instale as dependências necessárias:
+### 1. Frontend Local (Desenvolvimento)
+1. Instale as dependências:
    ```bash
    npm install
    ```
-2. Crie e configure o arquivo `.env` na raiz do projeto utilizando as credenciais do seu projeto Supabase:
+2. Configure o arquivo `.env` na raiz com as credenciais do Supabase:
    ```env
    VITE_SUPABASE_URL=https://seu-projeto.supabase.co
    VITE_SUPABASE_ANON_KEY=sua-chave-anonima-aqui
    ```
-3. Inicie o servidor de desenvolvimento do Vite:
+3. Inicie o servidor de desenvolvimento:
    ```bash
    npm run dev
    ```
-4. Abra o navegador no endereço indicado no terminal (geralmente [http://localhost:5173](http://localhost:5173)).
-
----
-
-### 2. Gerenciando o Backend Localmente (Supabase CLI)
-
-O projeto possui o executável do Supabase CLI (`supabase.exe`) integrado para facilitar o desenvolvimento local com banco de dados PostgreSQL e migrações.
-
-> [!TIP]
-> **Aviso para usuários de Windows rodando o Git Bash:**
-> A barra invertida (`\`) é interpretada como caractere de escape no Git Bash. Por isso, para executar comandos do Supabase localmente por ele, utilize a barra normal `/` (ex: `./supabase.exe db reset` em vez de `.\supabase.exe db reset`).
-
-#### Pré-requisitos
-Ter o Docker rodando em sua máquina (necessário para subir os containers locais do Supabase).
-
-#### Comandos Úteis do Supabase Local
-Para interagir com o backend local do Supabase usando o executável do repositório:
-
-- **Iniciar o Supabase local:**
-  ```powershell
-  .\supabase start
-  ```
-  *Isso iniciará os containers locais do PostgreSQL, Auth, Storage, Studio, etc. Ao finalizar, serão fornecidas as credenciais locais (URL, Anon Key) e a URL do painel administrativo local (geralmente `http://localhost:54321`).*
-
-- **Parar o Supabase local:**
-  ```powershell
-  .\supabase stop
-  ```
-
-- **Resetar o banco de dados e aplicar migrações:**
-  ```powershell
-  .\supabase db reset
-  ```
-  *Este comando remove todos os dados locais e reexecuta todas as migrações presentes na pasta `supabase/migrations` na ordem correta.*
-
-- **Verificar o status dos serviços:**
-  ```powershell
-  .\supabase status
-  ```
-
-- **Criar uma nova migração:**
-  ```powershell
-  .\supabase migration new nome_da_migracao
-  ```
-
-#### Estrutura de Migrações do Banco
-As migrações SQL na pasta `supabase/migrations/` definem o schema do banco de dados local:
-1. `00_esquema_inicial.sql` a `12_diplomas_custom_text.sql`: Estrutura inicial, professores, graduações em lote, administradores, separação de tabelas, integridade, foto/CBJJ, categorias, turmas, frequência, currículo/RLS e templates/textos de diplomas *(nota histórica: há dois arquivos com prefixo `06_`: `06_atualizar_status_pendente.sql` e `06_foto_e_cbjj_professor.sql`)*.
-2. `13_remover_unicidade_email_alunos.sql`: Permite múltiplos alunos compartilharem o mesmo e-mail (ex.: famílias/dependentes), mantendo o CPF como identificador único.
-3. `14_checkin_externo.sql`: Suporte a check-in em treinos externos na tabela `frequencias`.
-4. `15_tabela_logs_envio_email.sql`: Criação da tabela `logs_envio_email` para auditoria de notificações por e-mail.
-5. `16_adicionar_campo_peso_alunos.sql`: Adiciona coluna `peso` na tabela `alunos` para controle de categorias IBJJF.
-6. `17_validacao_tecnicas_e_notificacoes.sql`: Fluxo de sugestão/validação de técnicas por alunos e criação da tabela `notificacoes`.
-7. `18_preparacao_auth_uid.sql`: Migração preparatória não-destrutiva adicionando `auth_user_id` opcional (`uuid` + índice) para futura integração com Supabase Auth.
-
----
-
-### 3. Executando via Docker (Produção/Homologação)
-
-O projeto possui suporte nativo para build em múltiplos estágios (Multi-stage build) com Nginx configurado para lidar com o roteamento SPA (Single Page Application).
-
-#### Pré-requisitos
-Certifique-se de ter o [Docker](https://www.docker.com/) e o [Docker Compose](https://docs.docker.com/compose/) instalados e rodando em sua máquina.
-
-#### Opção A: Utilizando Docker Compose (Recomendado)
-1. Na raiz do projeto, execute o comando:
+4. Scripts de qualidade e validação:
    ```bash
-   docker compose up -d --build
+   npm run lint       # ESLint
+   npm run typecheck  # TypeScript (tsc --noEmit)
+   npm test           # Testes unitários (Vitest)
+   npm run build      # Build de produção (tsc -b && vite build)
+   npm run test:e2e   # Testes E2E (Playwright)
    ```
-2. O projeto será compilado e servido automaticamente na porta **8080**.
-3. Acesse em seu navegador: [http://localhost:8080](http://localhost:8080)
 
-Para parar os serviços, utilize:
-```bash
-docker compose down
+### 2. Backend Local (Supabase CLI)
+Com o Docker em execução:
+```powershell
+.\supabase.exe start      # Inicia serviços locais do Supabase
+.\supabase.exe status     # Verifica status e credenciais locais
+.\supabase.exe db reset   # Reaplica todas as migrations de supabase/migrations/
+.\supabase.exe stop       # Para os containers locais
 ```
 
-#### Opção B: Utilizando comandos Docker diretamente
-1. Construa a imagem Docker:
-   ```bash
-   docker build -t sfbjj-app .
-   ```
-2. Inicie o container mapeando a porta local 8080 para a porta 80 do container:
-   ```bash
-   docker run -d -p 8080:80 --name sfbjj_container sfbjj-app
-   ```
-3. Acesse a aplicação em: [http://localhost:8080](http://localhost:8080)
+#### Migrações SQL (`supabase/migrations/`)
+- `00_esquema_inicial.sql` a `16_adicionar_campo_peso_alunos.sql`: Esquema base, professores, graduações, administradores, turmas, frequências, currículo, templates de diploma, logs de e-mail e peso.
+- `17_validacao_tecnicas_e_notificacoes.sql`: Fluxo de validação de técnicas e tabela `notificacoes`.
+- `18_modulo_graduacoes_audit_e_elegibilidade.sql`: Auditoria e elegibilidade de graduações.
+- `19_preparacao_auth_uid.sql`: Preparação para `auth_user_id`.
+- `20_whatsapp_comunicacao_e_logs.sql`: Logs e comunicação WhatsApp.
+- `21_campanhas_vendas.sql`: Módulo de campanhas e pedidos.
+- `22_notificacoes_multiperfil.sql`: Suporte a notificações multiperfil (`student`, `teacher`, `admin`), remetente e índices dedicados.
 
-> [!NOTE]
-> Para que os recursos de PWA (instalação e service worker) funcionem plenamente no navegador fora do ambiente de desenvolvimento local (`localhost`), a aplicação deve ser servida obrigatoriamente através do protocolo seguro **HTTPS**.
+### 3. Docker (Produção / Homologação)
+```bash
+docker compose up -d --build
+```
+Acesse em [http://localhost:8080](http://localhost:8080). Para encerrar: `docker compose down`.
 
 ---
 
-## 🔄 Integração Contínua & Deploy (CI/CD)
+## 🔄 Fluxo de Branches & CI/CD
 
-O projeto conta com automações de deploy via **GitHub Actions** configuradas no diretório `.github/workflows/`. Os deploys são disparados sempre que alterações são integradas à branch principal de produção: **`production-hostgator`**.
+As automações em `.github/workflows/` seguem o fluxo:
 
-### 1. Deploy Automatizado na HostGator (via FTP)
-Configurado no arquivo [`deploy-hostgator.yaml`](file:///.github/workflows/deploy-hostgator.yaml), este fluxo faz o build do projeto para produção e envia os arquivos gerados no diretório `dist/` para a hospedagem HostGator.
-
-Para que funcione corretamente, configure as seguintes variáveis no GitHub (em *Settings > Secrets and variables > Actions*):
-- `FTP_HOST`: Endereço do servidor FTP da HostGator.
-- `FTP_USER`: Usuário de acesso ao FTP.
-- `FTP_PASS`: Senha do usuário de FTP.
-
-### 2. Build e Publicação de Imagem Docker (Docker Hub)
-Configurado no mesmo arquivo unificado [`deploy-hostgator.yaml`](file:///.github/workflows/deploy-hostgator.yaml) (job `deploy-dockerhub`), este fluxo compila a imagem Docker e a publica no Docker Hub.
-
-As tags geradas no Docker Hub (`umluks/sfbjj-app`) são:
-- `latest`: Contém a versão mais recente compilada da branch `production-hostgator`.
-- `1.0.X`: Versão incremental calculada a partir do número da execução (`github.run_number`).
-
-Para que funcione, configure os seguintes segredos no repositório GitHub:
-- `DOCKERHUB_USERNAME`: Nome de usuário da sua conta Docker Hub.
-- `DOCKERHUB_TOKEN`: Token de acesso pessoal gerado no console do Docker Hub.
+1. **Integração Contínua ([ci.yml](file:///.github/workflows/ci.yml)):**
+   - Disparado em `pull_request` para **`main`**.
+   - O job `enforce-source-branch` bloqueia (falha o check) qualquer Pull Request para `main` que **não seja originado da branch `develop`**.
+   - O job `validate` executa `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`.
+2. **Deploy Unificado ([deploy-hostgator.yaml](file:///.github/workflows/deploy-hostgator.yaml)):**
+   - Disparado em `push` na branch **`main`**.
+   - Executa validação completa, build de produção e deploy via FTP para a HostGator (`FTP_HOST`, `FTP_USER`, `FTP_PASS`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
 
 ---
 
 ## 📂 Estrutura de Pastas
 
-O projeto adota uma arquitetura em camadas baseada em princípios de **Clean Architecture** (Arquitetura Limpa), separando responsabilidades e facilitando testes e manutenção:
-
 ```text
-sfbjj/
-├── .agents/                # Skills locais sob demanda do ecossistema Antigravity
-├── .github/                # Configurações do GitHub e fluxos de CI/CD (Workflows)
-│   └── workflows/          # Pipeline unificado de Deploy (HostGator + Docker Hub)
-├── docs/                   # Documentação arquitetural, ADRs e arquivos históricos
-├── public/                 # Arquivos estáticos (ícones do PWA, offline.html, favicon, api PHP)
+SFBJJ/
+├── .agents/                # Contexto de sessão e skills do workspace
+├── .github/workflows/      # Pipelines de CI (develop -> main) e Deploy HostGator
+├── docs/adr/               # Architectural Decision Records (ADRs)
+├── public/                 # Ícones PWA, favicon, offline.html e endpoint PHP de fallback
 ├── src/
-│   ├── application/        # Regras de aplicação e lógica de fluxo de dados (Hooks, Contexts, Services)
-│   │   ├── contexts/       # Contextos globais do React (ex: Autenticação, Estado de Alunos)
-│   │   ├── hooks/          # Hooks customizados (ex: gerenciamento de horários, anúncios e PWA)
-│   │   └── services/       # Serviços de aplicação (ex: diplomaService, announcementService)
-│   ├── assets/             # Imagens e mídias estáticas do sistema
-│   ├── constants/          # Constantes globais (ex: graduações, regras de faixas)
-│   ├── domain/             # Núcleo de domínio da aplicação (independente de frameworks e APIs)
-│   │   ├── models/         # Definições e modelos de dados (Aluno, Professor, Pagamento, etc.)
-│   │   └── repositories/   # Definições de contratos (interfaces) de Repositórios
-│   ├── infrastructure/     # Detalhes de infraestrutura e serviços externos
-│   │   ├── lib/            # Clientes externos configurados (ex: Supabase Client)
-│   │   └── repositories/   # Implementações concretas das interfaces de repositório (Supabase)
-│   ├── presentation/       # Componentes de interface com o usuário (UI) e controle de estado visual
-│   │   ├── components/     # Componentes visuais reutilizáveis organizados por contexto (financeiro, alunos, etc.)
-│   │   ├── layouts/        # Layouts de estrutura de página (MainLayout)
-│   │   └── pages/          # Páginas inteiras da aplicação (Dashboard, Students, BatchGraduation, etc.)
-│   ├── utils/              # Funções utilitárias auxiliares e formatadores genéricos
-│   ├── App.tsx             # Componente raiz do React, gerencia o roteamento por estado (abas)
-│   ├── index.css           # Folha de estilos globais e animações Tailwind CSS
-│   └── main.tsx            # Ponto de entrada da aplicação
-├── supabase/               # Configurações do backend Supabase
-│   ├── functions/          # Edge Functions em Deno (ex: send-email)
-│   ├── migrations/         # Arquivos de migração de banco de dados SQL (00 a 17)
-│   └── config.toml         # Configuração de portas e comportamento do Supabase CLI
-├── AGENTS.md               # Diretrizes de contexto e isolamento do workspace para agentes de IA
-├── Dockerfile              # Dockerfile multi-stage com compilação e servidor Nginx
-├── docker-compose.yml      # Manifesto de composição de containers de produção
-├── nginx.conf              # Configuração do Nginx para servir arquivos SPA no Docker
-└── package.json            # Manifesto de dependências, metadados e scripts de execução
+│   ├── application/        # Contexts, Hooks, Services e UseCases
+│   ├── assets/             # Logos oficiais Distrito61 (dark, light, mark) e imagens
+│   ├── constants/          # Constantes de negócio, regras IBJJF e links sociais
+│   ├── domain/             # Modelos de domínio, contratos de repositório e GraduationRulesEngine
+│   ├── infrastructure/     # Cliente Supabase, cache e repositórios concretos
+│   ├── presentation/       # Componentes UI, layouts, navegação e páginas
+│   └── utils/              # Formatadores, calculadora IBJJF, Pix e builders WhatsApp
+├── supabase/               # Edge Functions (Deno) e Migrations SQL (00 a 22)
+├── Dockerfile              # Build multi-stage com Nginx
+└── docker-compose.yml      # Orquestração local do container
 ```
 
 ---
 
 ## 📜 Licença
 
-Este projeto está sob a licença [MIT](LICENSE). Consulte o arquivo `LICENSE` para obter mais detalhes.
+Este projeto está sob a licença [MIT](LICENSE).
