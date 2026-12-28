@@ -53,18 +53,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
     setError(null);
     setLoading(true);
 
-    // Pequeno timeout de 600ms para manter o efeito de carregamento de UX
-    setTimeout(async () => {
-      try {
-        const user = await login(cpfInput, password);
-        onLoginSuccess(user);
-      } catch (err: any) {
-        console.error('Login error:', err);
-        setError(err.message || 'Credenciais incorretas ou falha de conexão.');
-      } finally {
-        setLoading(false);
-      }
-    }, 600);
+    try {
+      const user = await login(cpfInput, password);
+      onLoginSuccess(user);
+    } catch (err: unknown) {
+      console.error('Login error:', err);
+      const message = err instanceof Error ? err.message : 'Não foi possível entrar. Verifique seus dados e tente novamente.';
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -103,15 +101,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
           <h1 className="text-xl font-black tracking-wider text-[#F5F5F5] uppercase leading-none group-hover:text-white transition-colors">
             Sagrada Família <span className="text-[#D4AF37] font-black">BJJ</span>
           </h1>
-          <p className="text-[10px] text-[#777777] font-bold tracking-widest uppercase mt-2 group-hover:text-[#F5F5F5]/80 transition-colors">
-            Portal do Aluno & Gestão
+          <p className="text-[11px] text-ink-muted font-bold tracking-widest uppercase mt-2 group-hover:text-[#F5F5F5]/80 transition-colors">
+            Portal de Alunos, Professores e Gestão
           </p>
         </button>
 
         {/* Card de Login (Dark Carbono Unificado #181818) */}
-        <div className="bg-[#181818] text-[#F5F5F5] border border-[#777777]/20 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
+        <div className="bg-[#181818] text-[#F5F5F5] border border-[#949494]/25 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
           <h2 className="text-base font-bold text-[#F5F5F5] mb-6 text-center tracking-wide">
-            Acesse sua Conta
+            Acesse sua conta
           </h2>
 
           {infoMsg && (
@@ -131,53 +129,55 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* CPF / E-mail Input */}
             <div>
-              <label htmlFor="identifier" className="block text-[10px] font-black uppercase tracking-wider text-[#F5F5F5]/80 mb-2">
-                CPF (Aluno) ou E-mail (Admin/Professor)
+              <label htmlFor="identifier" className="block text-[11px] font-bold uppercase tracking-wider text-ink-secondary mb-2">
+                CPF ou E-mail
               </label>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#777777] group-focus-within:text-[#D4AF37] transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-muted group-focus-within:text-[#D4AF37] transition-colors">
                   <User className="w-4.5 h-4.5" />
                 </div>
                 <input
                   id="identifier"
                   type="text"
-                  placeholder="CPF do aluno ou e-mail de admin/professor"
-                  className="w-full bg-[#111111] border border-[#777777]/30 hover:border-[#777777]/60 focus:border-[#D4AF37] rounded-xl pl-11 pr-4 py-3.5 text-sm text-[#F5F5F5] placeholder:text-[#777777] focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/30 transition-all"
+                  autoComplete="username"
+                  placeholder="000.000.000-00 ou seu@email.com"
+                  className="w-full bg-[#111111] border border-[#949494]/30 hover:border-[#949494]/60 focus:border-[#D4AF37] rounded-xl pl-11 pr-4 py-3.5 text-sm text-[#F5F5F5] placeholder:text-ink-muted focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/30 transition-all"
                   value={cpfInput}
                   onChange={(e) => handleIdentifierChange(e.target.value)}
                   disabled={loading}
                   required
                 />
               </div>
-              <p className="text-[10px] text-[#777777] mt-1 font-medium">
-                Alunos acessam o sistema utilizando o CPF. Administradores e Professores entram via e-mail.
+              <p className="text-[11px] text-ink-muted mt-1.5 font-medium leading-relaxed">
+                Alunos entram com CPF. Professores e administradores entram com e-mail.
               </p>
             </div>
 
             {/* Password Input */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label htmlFor="password" className="block text-[10px] font-black uppercase tracking-wider text-[#F5F5F5]/80">
+                <label htmlFor="password" className="block text-[11px] font-bold uppercase tracking-wider text-ink-secondary">
                   Senha
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowForgotPasswordModal(true)}
-                  className="text-[11px] font-bold text-[#777777] hover:text-[#D4AF37] hover:underline transition-colors focus:outline-none"
+                  className="text-xs font-semibold text-ink-secondary hover:text-[#D4AF37] hover:underline transition-colors focus-ring rounded"
                   disabled={loading}
                 >
-                  Esqueceu sua senha?
+                  Esqueci minha senha
                 </button>
               </div>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#777777] group-focus-within:text-[#D4AF37] transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-muted group-focus-within:text-[#D4AF37] transition-colors">
                   <Lock className="w-4.5 h-4.5" />
                 </div>
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  className="w-full bg-[#111111] border border-[#777777]/30 hover:border-[#777777]/60 focus:border-[#D4AF37] rounded-xl pl-11 pr-11 py-3.5 text-sm text-[#F5F5F5] placeholder:text-[#777777] focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/30 transition-all"
+                  autoComplete="current-password"
+                  placeholder="Digite sua senha"
+                  className="w-full bg-[#111111] border border-[#949494]/30 hover:border-[#949494]/60 focus:border-[#D4AF37] rounded-xl pl-11 pr-11 py-3.5 text-sm text-[#F5F5F5] placeholder:text-ink-muted focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/30 transition-all"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
@@ -186,7 +186,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#777777] hover:text-[#F5F5F5] focus:outline-none transition-colors"
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-muted hover:text-[#F5F5F5] focus-ring rounded-r-xl transition-colors"
                   disabled={loading}
                 >
                   {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
@@ -197,33 +198,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-2 bg-[#D4AF37] hover:bg-[#C29B27] text-[#111111] font-bold py-3.5 px-4 rounded-xl text-sm transition-all duration-200 shadow-lg shadow-black/25 active:scale-[0.98] disabled:opacity-50 disabled:scale-100"
+              className="w-full flex items-center justify-center gap-2 bg-[#D4AF37] hover:bg-[#C29B27] text-[#111111] font-bold py-3.5 px-4 rounded-xl text-sm transition-all duration-200 shadow-lg shadow-black/25 active:scale-[0.98] disabled:opacity-50 disabled:scale-100 focus-ring"
               disabled={loading}
             >
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin text-[#111111]" />
-                  <span>Autenticando...</span>
+                  <span>Entrando...</span>
                 </>
               ) : (
-                <span>Entrar no Sistema</span>
+                <span>Entrar</span>
               )}
             </button>
           </form>
 
           {/* Divider e Cadastro de Aluno */}
-          <div className="mt-6 pt-5 border-t border-[#777777]/20 text-center">
-            <p className="text-xs text-[#777777] font-medium mb-3">
-              Não tem uma conta ainda?
+          <div className="mt-6 pt-5 border-t border-[#949494]/20 text-center">
+            <p className="text-xs text-ink-secondary font-medium mb-3">
+              Ainda não tem acesso ao portal?
             </p>
             <button
               type="button"
               onClick={() => setShowRegisterModal(true)}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#111111] hover:bg-[#222222] border border-[#777777]/30 hover:border-[#F5F5F5]/40 text-[#F5F5F5] font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#111111] hover:bg-[#222222] border border-[#949494]/30 hover:border-[#F5F5F5]/40 text-[#F5F5F5] font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md focus-ring"
               disabled={loading}
             >
-              <UserPlus className="w-4 h-4 text-[#777777]" />
-              <span>Criar Conta de Aluno</span>
+              <UserPlus className="w-4 h-4 text-ink-muted" />
+              <span>Solicitar Cadastro de Aluno</span>
             </button>
           </div>
         </div>
@@ -234,11 +235,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
             onBackToLanding();
             window.scrollTo({ top: 0 });
           }}
-          className="mt-6 flex items-center justify-center gap-2 text-xs font-bold text-[#777777] hover:text-[#D4AF37] transition-colors w-full focus:outline-none"
+          className="mt-6 flex items-center justify-center gap-2 text-xs font-bold text-ink-secondary hover:text-[#D4AF37] transition-colors w-full focus-ring rounded-lg py-1"
           disabled={loading}
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Voltar para a Página Inicial</span>
+          <span>Voltar para o site da academia</span>
         </button>
       </div>
 

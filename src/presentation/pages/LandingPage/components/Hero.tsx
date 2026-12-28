@@ -71,19 +71,21 @@ export const Hero: React.FC<HeroProps> = ({ onAccessLogin, loggedUser, logoSFBJJ
         </div>
 
         {/* Badge da Academia + Alternador de Frase */}
-        <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-[#181818] border border-[#777777]/30 rounded-none text-[#F5F5F5] text-[10px] font-black uppercase tracking-widest shadow-xl backdrop-blur-sm mb-6">
+        <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-[#181818] border border-[#949494]/30 rounded-full text-[#F5F5F5] text-[10px] font-bold uppercase tracking-widest shadow-xl backdrop-blur-sm mb-6">
           <div className="flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-[#D4AF37] animate-pulse" />
             Sagrada Família BJJ • Asa Sul
           </div>
-          <span className="text-[#777777]/50">|</span>
+          <span className="text-[#949494]/50">|</span>
           <button
+            type="button"
             onClick={handleNextPhrase}
-            title="Alternar frase motivacional"
-            className="flex items-center gap-1 text-[#777777] hover:text-[#D4AF37] transition-colors cursor-pointer"
+            title="Alternar frase inspiradora"
+            aria-label="Alternar frase inspiradora"
+            className="flex items-center gap-1 text-ink-muted hover:text-[#D4AF37] transition-colors cursor-pointer focus-ring rounded"
           >
             <RefreshCw className="w-3 h-3 hover:rotate-180 transition-transform duration-500" />
-            <span className="text-[9px] lowercase font-normal opacity-75 hover:opacity-100">alternar</span>
+            <span className="text-[10px] lowercase font-medium">trocar</span>
           </button>
         </div>
 
@@ -98,23 +100,24 @@ export const Hero: React.FC<HeroProps> = ({ onAccessLogin, loggedUser, logoSFBJJ
         </h1>
 
         {/* Sub-headline */}
-        <p className="text-xs sm:text-sm md:text-base text-[#777777] max-w-2xl mx-auto leading-relaxed mt-6">
-          Nossa missão é formar faixas pretas dentro e fora do tatame. Respeito, lealdade, excelência técnica e disciplina espiritual como pilares da nossa jornada marcial.
+        <p className="text-sm md:text-base text-ink-secondary max-w-2xl mx-auto leading-relaxed mt-6">
+          Formamos faixas pretas dentro e fora do tatame, unindo respeito, lealdade, excelência técnica e disciplina espiritual em cada treino.
         </p>
 
         {/* Call to Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8 w-full sm:w-auto">
           <button
+            type="button"
             onClick={onAccessLogin}
-            className="w-full sm:w-auto btn-gold px-10 py-4 font-black text-xs uppercase tracking-widest hover:scale-105 active:scale-[0.98] transition-all duration-300"
+            className="w-full sm:w-auto btn-gold px-10 py-4 font-black text-xs uppercase tracking-widest hover:scale-105 active:scale-[0.98] transition-all duration-300 focus-ring"
           >
-            {loggedUser ? 'Acessar Painel' : 'Área do Aluno'}
+            {loggedUser ? 'Acessar Portal' : 'Área do Aluno'}
           </button>
           <a
             href="#horarios"
-            className="w-full sm:w-auto btn-obsidian px-10 py-4 font-black text-xs uppercase tracking-widest border border-obsidian-800 hover:border-obsidian-750 transition-all duration-300 text-center hover:bg-obsidian-850"
+            className="w-full sm:w-auto btn-obsidian px-10 py-4 font-black text-xs uppercase tracking-widest border border-obsidian-800 hover:border-obsidian-750 transition-all duration-300 text-center hover:bg-obsidian-850 focus-ring"
           >
-            Grade de Aulas
+            Ver Horários
           </a>
         </div>
       </div>

@@ -5,6 +5,7 @@ import type { Professor } from '@/domain/models/teacher';
 import type { Administrador } from '@/domain/models/admin';
 import { useAuth } from '@/application/hooks/useAuth';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 import {
   Search,
   Edit,
@@ -23,6 +24,7 @@ type TabType = 'teachers' | 'admins';
 
 export const StaffPage: React.FC = () => {
   const { loggedUser } = useAuth();
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabType>('teachers');
 
   // Estados de Professores
@@ -72,7 +74,7 @@ export const StaffPage: React.FC = () => {
       }
     } catch (err: unknown) {
       console.error(err);
-      alert(getErrorMessage(err, 'Erro ao carregar dados.'));
+      toast.error(getErrorMessage(err, 'Não foi possível carregar os dados da equipe.'));
     } finally {
       setIsLoading(false);
     }
@@ -129,7 +131,7 @@ export const StaffPage: React.FC = () => {
   const handleSaveTeacher = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!teacherNome || !teacherEmail || !teacherSenha) {
-      alert('Preencha os campos obrigatórios (Nome, Email e Senha).');
+      toast.warning('Preencha os campos obrigatórios (Nome, E-mail e Senha).');
       return;
     }
 
@@ -146,15 +148,15 @@ export const StaffPage: React.FC = () => {
     try {
       if (editingTeacher) {
         await teacherService.updateTeacher(editingTeacher.id, payload);
-        alert('Professor atualizado com sucesso!');
+        toast.success('Professor atualizado com sucesso.');
       } else {
         await teacherService.createTeacher(payload);
-        alert('Professor cadastrado com sucesso!');
+        toast.success('Professor cadastrado com sucesso.');
       }
       setShowTeacherModal(false);
       loadData();
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Erro ao salvar professor.'));
+      toast.error(getErrorMessage(err, 'Não foi possível salvar os dados do professor.'));
     }
   };
 
@@ -162,11 +164,11 @@ export const StaffPage: React.FC = () => {
     if (!teacherToDelete) return;
     try {
       await teacherService.deleteTeacher(teacherToDelete.id);
-      alert('Professor removido com sucesso!');
+      toast.success('Professor removido com sucesso.');
       setTeacherToDelete(null);
       loadData();
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Erro ao remover professor.'));
+      toast.error(getErrorMessage(err, 'Não foi possível remover o professor.'));
     }
   };
 
@@ -194,7 +196,7 @@ export const StaffPage: React.FC = () => {
   const handleSaveAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adminNome || !adminEmail || !adminSenha) {
-      alert('Preencha os campos obrigatórios (Nome, Email e Senha).');
+      toast.warning('Preencha os campos obrigatórios (Nome, E-mail e Senha).');
       return;
     }
 
@@ -208,15 +210,15 @@ export const StaffPage: React.FC = () => {
     try {
       if (editingAdmin) {
         await adminService.updateAdmin(editingAdmin.id, payload);
-        alert('Administrador atualizado com sucesso!');
+        toast.success('Administrador atualizado com sucesso.');
       } else {
         await adminService.createAdmin(payload);
-        alert('Administrador cadastrado com sucesso!');
+        toast.success('Administrador cadastrado com sucesso.');
       }
       setShowAdminModal(false);
       loadData();
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Erro ao salvar administrador.'));
+      toast.error(getErrorMessage(err, 'Não foi possível salvar os dados do administrador.'));
     }
   };
 
@@ -224,18 +226,18 @@ export const StaffPage: React.FC = () => {
     if (!adminToDelete) return;
     
     if (loggedUser && loggedUser.role === 'admin' && loggedUser.adminId === adminToDelete.id) {
-      alert('Ação bloqueada! Você não pode excluir a sua própria conta de administrador enquanto estiver logado.');
+      toast.warning('Você não pode excluir a própria conta de administrador enquanto estiver conectado.');
       setAdminToDelete(null);
       return;
     }
 
     try {
       await adminService.deleteAdmin(adminToDelete.id);
-      alert('Administrador removido com sucesso!');
+      toast.success('Administrador removido com sucesso.');
       setAdminToDelete(null);
       loadData();
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Erro ao remover administrador.'));
+      toast.error(getErrorMessage(err, 'Não foi possível remover o administrador.'));
     }
   };
 

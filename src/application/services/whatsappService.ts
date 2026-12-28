@@ -176,6 +176,19 @@ export class WhatsAppService {
   }
 
   /**
+   * Sanitiza parâmetros de template conforme regras da Meta Cloud API
+   * (proíbe quebras de linha, tabs, >4 espaços consecutivos e strings vazias).
+   */
+  private sanitizeTemplateParameter(value: unknown): string {
+    const normalized = String(value ?? '')
+      .replace(/[\r\n\t]+/g, ' • ')
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+      .slice(0, 1024);
+    return normalized || '-';
+  }
+
+  /**
    * Núcleo unificado de disparo automático via template oficial com fallback informativo de link manual.
    */
   private async dispatchTemplateEvent(
@@ -211,12 +224,13 @@ export class WhatsAppService {
     const manualUrl = buildWhatsAppUrl(target.phone, fallbackText);
 
     try {
+      const sanitizedParameters = parameters.map((p) => this.sanitizeTemplateParameter(p));
       const res = await this.sendViaApi({
         to: target.phone,
         type: 'template',
         templateName,
         languageCode: 'pt_BR',
-        parameters,
+        parameters: sanitizedParameters,
       });
 
       await this.recordLog({

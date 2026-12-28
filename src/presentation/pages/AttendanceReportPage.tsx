@@ -22,9 +22,11 @@ import type { Aluno } from '@/domain/models/student';
 import { formatDate } from '@/utils/formatters';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { getFirstAndLastName, resolveStudentWhatsAppTarget, WhatsAppMessageBuilders } from '@/utils/whatsapp';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 
 export const AttendanceReportPage: React.FC = () => {
   const { students } = useStudents();
+  const toast = useToast();
 
   // Define datas padrões (início do mês atual até hoje)
   const defaultDates = useMemo(() => {
@@ -167,9 +169,9 @@ export const AttendanceReportPage: React.FC = () => {
     setNotifyFeedback(null);
     const res = await whatsappService.sendAbsenceAlert(student, periodDays);
     if (res.success) {
-      const okMsg = `Mensagem de ausência enviada com sucesso via WhatsApp para ${student.nome}.`;
+      const okMsg = `Mensagem de ausência enviada via WhatsApp para ${student.nome}.`;
       setNotifyFeedback({ type: 'success', text: okMsg });
-      alert(okMsg);
+      toast.success(okMsg);
     } else {
       const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
       setNotifyFeedback({ type: 'error', text: errMsg });
@@ -178,7 +180,7 @@ export const AttendanceReportPage: React.FC = () => {
           window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
         }
       } else {
-        alert(errMsg);
+        toast.error(errMsg);
       }
     }
   };
@@ -189,7 +191,7 @@ export const AttendanceReportPage: React.FC = () => {
     if (!student) {
       const msg = 'Cadastro completo do aluno não encontrado para abrir o WhatsApp.';
       setNotifyFeedback({ type: 'error', text: msg });
-      alert(msg);
+      toast.error(msg);
       return;
     }
     const target = resolveStudentWhatsAppTarget(student);
@@ -199,9 +201,9 @@ export const AttendanceReportPage: React.FC = () => {
       'contato_manual'
     );
     if (res.success) {
-      const okMsg = `Mensagem enviada com sucesso via WhatsApp para ${student.nome}.`;
+      const okMsg = `Mensagem enviada via WhatsApp para ${student.nome}.`;
       setNotifyFeedback({ type: 'success', text: okMsg });
-      alert(okMsg);
+      toast.success(okMsg);
     } else {
       const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
       setNotifyFeedback({ type: 'error', text: errMsg });
@@ -210,7 +212,7 @@ export const AttendanceReportPage: React.FC = () => {
           window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
         }
       } else {
-        alert(errMsg);
+        toast.error(errMsg);
       }
     }
   };

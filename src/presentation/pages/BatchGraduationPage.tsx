@@ -10,6 +10,7 @@ import { studentService } from '@/application/services/studentService';
 import { teacherService } from '@/application/services/teacherService';
 import { diplomaConfigService } from '@/application/services/diplomaConfigService';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 import {
   Award,
   Search,
@@ -47,6 +48,7 @@ export const BatchGraduationPage: React.FC = () => {
 const BatchGraduationContent: React.FC = () => {
   const { loggedUser } = useAuth();
   const { students, loadStudents } = useStudents();
+  const toast = useToast();
 
   // Controle da visualização das configurações
   const [showConfig, setShowConfig] = useState<boolean>(false);
@@ -157,7 +159,7 @@ const BatchGraduationContent: React.FC = () => {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      alert('Por favor, selecione uma imagem menor que 2MB para garantir o bom funcionamento do banco de dados.');
+      toast.warning('Selecione uma imagem menor que 2 MB para o template.');
       return;
     }
 
@@ -168,8 +170,9 @@ const BatchGraduationContent: React.FC = () => {
         try {
           setBgTemplate(base64);
           await diplomaConfigService.updateConfig({ backgroundTemplate: base64 });
+          toast.success('Template de diploma atualizado.');
         } catch (err) {
-          alert('Erro ao salvar o template de fundo no banco de dados.');
+          toast.error('Não foi possível salvar o template de fundo no banco de dados.');
           console.error(err);
         }
       }
@@ -181,8 +184,9 @@ const BatchGraduationContent: React.FC = () => {
     try {
       setBgTemplate(null);
       await diplomaConfigService.updateConfig({ backgroundTemplate: null });
+      toast.info('Template de fundo removido.');
     } catch (err) {
-      alert('Erro ao remover o template de fundo.');
+      toast.error('Não foi possível remover o template de fundo.');
       console.error(err);
     }
   };
@@ -426,7 +430,7 @@ const BatchGraduationContent: React.FC = () => {
   const handleDownloadConsolidatedPDF = () => {
     const selectedStudents = activeStudents.filter((s) => selectedStudentIds.includes(s.id));
     if (selectedStudents.length === 0) {
-      alert('Nenhum aluno selecionado.');
+      toast.warning('Selecione pelo menos um aluno para gerar o PDF.');
       return;
     }
 

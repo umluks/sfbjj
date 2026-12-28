@@ -1,19 +1,12 @@
 import React, { useEffect } from 'react';
-import {
-  X,
-  User,
-  Shield,
-  Award,
-  BookOpen,
-  Mail,
-  Globe,
-  LogOut,
-  Download,
-  Calendar,
-} from 'lucide-react';
+import { X, LogOut, Download } from 'lucide-react';
 import type { LoggedUser } from '@/domain/models/auth';
 import { usePWAInstall } from '@/application/hooks/usePWAInstall';
 import { PWAInstallPrompt } from '../shared/PWAInstallPrompt';
+import {
+  getRoleLabel,
+  getSecondaryMobileNavItems,
+} from '@/presentation/navigation/navConfig';
 
 interface MoreMenuSheetProps {
   isOpen: boolean;
@@ -50,38 +43,8 @@ export const MoreMenuSheet: React.FC<MoreMenuSheetProps> = ({
 
   if (!isOpen) return null;
 
-  // Define todos os itens secundários por perfil
-  let secondaryItems: { id: string; label: string; icon: React.ElementType }[];
-
-  if (loggedUser.role === 'admin') {
-    secondaryItems = [
-      { id: 'profile', label: 'Meu Perfil', icon: User },
-      { id: 'batch-graduation', label: 'Graduação & Diplomas', icon: Award },
-      { id: 'teachers', label: 'Gestão de Equipe', icon: Shield },
-      { id: 'schedule', label: 'Horários & Localização', icon: Calendar },
-      { id: 'techniques', label: 'Biblioteca de Posições', icon: BookOpen },
-      { id: 'graduation-system', label: 'Regras IBJJF', icon: BookOpen },
-      { id: 'contact', label: 'Contato', icon: Mail },
-      { id: 'landing', label: 'Site Principal', icon: Globe },
-    ];
-  } else if (loggedUser.role === 'teacher') {
-    secondaryItems = [
-      { id: 'profile', label: 'Meu Perfil', icon: User },
-      { id: 'teachers', label: 'Gestão de Equipe', icon: Shield },
-      { id: 'graduation-system', label: 'Regras IBJJF', icon: BookOpen },
-      { id: 'contact', label: 'Contato', icon: Mail },
-      { id: 'landing', label: 'Site Principal', icon: Globe },
-    ];
-  } else {
-    // Aluno
-    secondaryItems = [
-      { id: 'techniques', label: 'Biblioteca de Posições', icon: BookOpen },
-      { id: 'schedule', label: 'Horários & Localização', icon: Calendar },
-      { id: 'graduation-system', label: 'Regras IBJJF', icon: BookOpen },
-      { id: 'contact', label: 'Contato', icon: Mail },
-      { id: 'landing', label: 'Site Principal', icon: Globe },
-    ];
-  }
+  // Itens secundários centralizados por perfil
+  const secondaryItems = getSecondaryMobileNavItems(loggedUser.role);
 
   const handleSelectTab = (tabId: string) => {
     setCurrentTab(tabId);
@@ -137,12 +100,8 @@ export const MoreMenuSheet: React.FC<MoreMenuSheetProps> = ({
             <p className="text-xs font-black text-[#F5F5F5] truncate leading-tight">
               {shortName}
             </p>
-            <p className="text-[10px] text-[#777777] font-bold uppercase tracking-widest mt-0.5">
-              {loggedUser.role === 'admin'
-                ? 'Administrador'
-                : loggedUser.role === 'teacher'
-                ? 'Professor'
-                : 'Aluno'}
+            <p className="text-[10px] text-ink-muted font-bold uppercase tracking-widest mt-0.5">
+              {getRoleLabel(loggedUser.role)}
             </p>
           </div>
         </div>

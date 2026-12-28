@@ -55,10 +55,17 @@ serve(async (req) => {
         );
       }
 
-      const params = (body.parameters || []).map((value) => ({
-        type: 'text',
-        text: String(value),
-      }));
+      const params = (body.parameters || []).map((value) => {
+        const sanitized = String(value ?? '')
+          .replace(/[\r\n\t]+/g, ' • ')
+          .replace(/\s{2,}/g, ' ')
+          .trim()
+          .slice(0, 1024);
+        return {
+          type: 'text',
+          text: sanitized || '-',
+        };
+      });
 
       metaPayload = {
         messaging_product: 'whatsapp',

@@ -1,19 +1,19 @@
 # Session Handoff — SFBJJ
 
 ## Última Atualização
-- **Data:** 2026-12-23
-- **Branch:** `feat/d61`
-- **Escopo:** Implementação da arquitetura híbrida de comunicação via WhatsApp (links manuais `wa.me` + Meta Cloud API via Supabase Edge Functions).
+- **Data:** 2026-12-28
+- **Escopo:** Refatoração de UX Design, UX Writing e UI Design na camada de apresentação (`src/presentation/`, `src/index.css`, `tailwind.config.js`, `src/App.tsx`).
 
 ## O que foi implementado
-- **Utilitário e Serviço:** `src/utils/whatsapp.ts` (normalização, regra Kids -> responsável, builders de mensagem) e `src/application/services/whatsappService.ts` (disparos de aprovação, cobrança, confirmação de pagamento, graduação, ausência, comunicados, aniversário e alteração de aula + auditoria em `logs_envio_whatsapp`).
-- **Backend Supabase:**
-  - `supabase/migrations/20_whatsapp_comunicacao_e_logs.sql` (`whatsapp_opt_in` em `alunos` + tabela `logs_envio_whatsapp` com RLS).
-  - `supabase/functions/send-whatsapp/index.ts` e `supabase/functions/whatsapp-webhook/index.ts`.
-- **Integrações na UI/Contextos:** `src/constants/social.ts`, `ForgotPasswordModal.tsx`, `StudentsContext.tsx` (aprovação individual e em lote), `StudentTable.tsx` (ação rápida WhatsApp) e `FinancialPage.tsx` (confirmação automática ao pagar + botão de cobrança).
-- **Testes e ADR:** `src/utils/whatsapp.test.ts`, `src/application/services/whatsappService.test.ts` e `docs/adr/0002-comunicacao-whatsapp-hibrida.md`.
+- **UI Design & Design System:**
+  - Tokens semânticos de superfície e texto (`canvas`, `elevated`, `interactive`, `ink.primary`, `ink.secondary` `#B8B8B8`, `ink.muted` `#949494`) em `tailwind.config.js` e `src/index.css`, garantindo contraste WCAG e `:focus-visible` acessível em dourado (`#D4AF37`).
+  - Primitivos compartilhados em `src/presentation/components/ui/`: `ToastProvider.tsx`, `OfflineBanner.tsx`, `ConfirmDialog.tsx`, `PageHeader.tsx` e `StatCard.tsx`.
+- **UX Design & Navegação Centralizada:**
+  - Fonte única de rotas, ícones, agrupamentos e permissões por perfil em `src/presentation/navigation/navConfig.ts`, consumida por `App.tsx`, `MainLayout.tsx`, `Sidebar.tsx`, `BottomNavigation.tsx` e `MoreMenuSheet.tsx`.
+  - Remoção de `setTimeout` artificial em `LoginPage.tsx`, substituição de `alert()` nativos por `useToast()` em `StudentsPage`, `DashboardPage`, `FinancialPage`, `StaffPage`, `AttendanceReportPage`, `TechniquesPage` e `BatchGraduationPage`, e adoção de `ConfirmDialog` para confirmações destrutivas em `DashboardPage`, `StudentsPage` e `FinancialPage`.
+- **UX Writing:**
+  - Padronização de rótulos entre desktop/mobile, mensagens de erro acionáveis, banner offline menos alarmista e revisão de microcopy/contraste em `LoginPage`, `DashboardPage`, `MyJourneyPage`, `StudentProfilePage` e `LandingPage` (`Hero`, `Header`, `Footer`).
 
 ## Próximos Passos Recomendados
-- Aplicar `supabase/migrations/20_whatsapp_comunicacao_e_logs.sql` no ambiente Supabase.
-- Configurar os secrets `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` e `WHATSAPP_VERIFY_TOKEN` nas Edge Functions e cadastrar os templates `sfbjj_*` na Meta Cloud API.
-- Configurar agendamentos (`pg_cron`) para lembretes diários (vencimentos, aniversários e ausência) caso deseje disparo periódico automático.
+- Seguir decompondo blocos internos de `DashboardPage.tsx` e `FinancialPage.tsx` em subcomponentes menores conforme novas evoluções forem solicitadas.
+- Aplicar testes E2E (`npm run test:e2e`) em ambiente com build e servidor local quando necessário validar fluxos completos no navegador.

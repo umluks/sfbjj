@@ -7,7 +7,10 @@ import { StudentFormModal } from '@/presentation/components/students/StudentForm
 import { StudentImportModal } from '@/presentation/components/students/StudentImportModal';
 import { StudentExportDropdown } from '@/presentation/components/students/StudentExportDropdown';
 import { AdminResetPasswordModal } from '@/presentation/components/students/AdminResetPasswordModal';
-import { Search, UserPlus } from 'lucide-react';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
+import { PageHeader } from '@/presentation/components/ui/PageHeader';
+import { ConfirmDialog } from '@/presentation/components/ui/ConfirmDialog';
+import { Search, UserPlus, Users } from 'lucide-react';
 import { getErrorMessage } from '@/utils/errorMessage';
 
 type NewStudentPayload = Omit<Aluno, 'id' | 'historicoGraduacoes' | 'pagamentos'>;
@@ -27,6 +30,7 @@ export const StudentsPage: React.FC = () => {
 
   const isTeacher = loggedUser?.role === 'teacher';
   const isAdmin = loggedUser?.role === 'admin';
+  const toast = useToast();
 
   // Seleção múltipla
   const [selectedStudentIds, setSelectedStudentIds] = useState<number[]>([]);
@@ -52,6 +56,10 @@ export const StudentsPage: React.FC = () => {
   const [isReadOnlyModal, setIsReadOnlyModal] = useState(false);
   const [studentToDelete, setStudentToDelete] = useState<Aluno | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [pendingBatchAction, setPendingBatchAction] = useState<
+    { type: 'status'; status: 'Ativo' | 'Inativo' | 'Pendente' } | { type: 'delete' } | null
+  >(null);
+  const [isBatchProcessing, setIsBatchProcessing] = useState(false);
 
   // Redefinição de Senha por Admin
   const [resetPasswordTarget, setResetPasswordTarget] = useState<{ id: number; name: string; type: 'student' | 'teacher' | 'admin' } | null>(null);
@@ -91,13 +99,15 @@ export const StudentsPage: React.FC = () => {
     try {
       if (editingStudent) {
         await updateStudent(editingStudent.id, formData);
+        toast.success('Dados do aluno atualizados com sucesso.');
       } else {
         await createStudent(formData as NewStudentPayload, loggedUser);
+        toast.success('Aluno cadastrado com sucesso.');
       }
       setShowFormModal(false);
       setEditingStudent(null);
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Erro ao salvar o aluno.'));
+      toast.error(getErrorMessage(err, 'Não foi possível salvar os dados do aluno.'));
     }
   };
 
@@ -105,10 +115,11 @@ export const StudentsPage: React.FC = () => {
     if (!studentToDelete) return;
     try {
       await deleteStudent(studentToDelete.id);
+      toast.success(`Cadastro de ${studentToDelete.nome} removido.`);
       setShowDeleteModal(false);
       setStudentToDelete(null);
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Erro ao excluir o aluno.'));
+      toast.error(getErrorMessage(err, 'Não foi possível excluir o aluno.'));
     }
   };
 
@@ -119,31 +130,40 @@ export const StudentsPage: React.FC = () => {
     );
   };
 
-  const handleBatchStatusChange = async (newStatus: 'Ativo' | 'Inativo' | 'Pendente') => {
+  const handleBatchStatusChange = (newStatus: 'Ativo' | 'Inativo' | 'Pendente') => {
     if (selectedStudentIds.length === 0) return;
-    const confirmMessage = `Deseja realmente alterar o status de ${selectedStudentIds.length} aluno(s) para "${newStatus}"?`;
-    if (!window.confirm(confirmMessage)) return;
-
-    try {
-      await batchUpdateStatus(selectedStudentIds, newStatus);
-      setSelectedStudentIds([]);
-      alert('Status atualizado com sucesso!');
-    } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Erro ao atualizar os status.'));
-    }
+    setPendingBatchAction({ type: 'status', status: newStatus });
   };
 
-  const handleBatchDelete = async () => {
+  const handleBatchDelete = () => {
     if (selectedStudentIds.length === 0) return;
-    const confirmMessage = `ATENÇÃO: Deseja realmente excluir permanentemente ${selectedStudentIds.length} aluno(s) selecionado(s)? Esta ação não pode ser desfeita e removerá históricos e pagamentos associados.`;
-    if (!window.confirm(confirmMessage)) return;
+    setPendingBatchAction({ type: 'delete' });
+  };
 
+  const handleConfirmBatchAction = async () => {
+    if (!pendingBatchAction || selectedStudentIds.length === 0) return;
+    setIsBatchProcessing(true);
     try {
-      await batchDeleteStudents(selectedStudentIds);
+      if (pendingBatchAction.type === 'status') {
+        await batchUpdateStatus(selectedStudentIds, pendingBatchAction.status);
+        toast.success(`Status alterado para "${pendingBatchAction.status}".`);
+      } else {
+        await batchDeleteStudents(selectedStudentIds);
+        toast.success('Alunos selecionados excluídos com sucesso.');
+      }
       setSelectedStudentIds([]);
-      alert('Alunos excluídos com sucesso!');
+      setPendingBatchAction(null);
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Erro ao excluir alunos.'));
+      toast.error(
+        getErrorMessage(
+          err,
+          pendingBatchAction.type === 'status'
+            ? 'Não foi possível atualizar o status dos alunos.'
+            : 'Não foi possível excluir os alunos selecionados.'
+        )
+      );
+    } finally {
+      setIsBatchProcessing(false);
     }
   };
 
@@ -151,7 +171,7 @@ export const StudentsPage: React.FC = () => {
     try {
       await importStudents(parsedRows, loggedUser);
       setShowImportModal(false);
-      alert('Alunos importados com sucesso!');
+      toast.success('Alunos importados com sucesso.');
     } catch (err: unknown) {
       setImportError(getErrorMessage(err, 'Erro na importação.'));
     }
@@ -213,34 +233,31 @@ export const StudentsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-slate-100 tracking-tight">
-            Gestão de Alunos
-          </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Cadastre, pesquise, edite e acompanhe os alunos da Sagrada Família BJJ.
-          </p>
-        </div>
-
-        {!isTeacher && (
-          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-            <button
-              onClick={() => setShowImportModal(true)}
-              className="btn-obsidian py-2.5 px-4 font-bold text-xs uppercase tracking-wider rounded-lg flex-1 sm:flex-initial"
-            >
-              Importar Planilha
-            </button>
-            <button
-              onClick={handleOpenCreate}
-              className="btn-gold py-2.5 px-4 font-bold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 flex-1 sm:flex-initial"
-            >
-              <UserPlus className="w-4.5 h-4.5" />
-              Novo Aluno
-            </button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title="Alunos"
+        subtitle="Cadastre, pesquise, edite e acompanhe os alunos da Sagrada Família BJJ."
+        icon={Users}
+        badge={`${filteredStudents.length} ${filteredStudents.length === 1 ? 'aluno' : 'alunos'}`}
+        actions={
+          !isTeacher ? (
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+              <button
+                onClick={() => setShowImportModal(true)}
+                className="btn-obsidian py-2.5 px-4 font-bold text-xs uppercase tracking-wider rounded-lg flex-1 sm:flex-initial focus-ring"
+              >
+                Importar Planilha
+              </button>
+              <button
+                onClick={handleOpenCreate}
+                className="btn-gold py-2.5 px-4 font-bold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 flex-1 sm:flex-initial focus-ring"
+              >
+                <UserPlus className="w-4.5 h-4.5" />
+                Novo Aluno
+              </button>
+            </div>
+          ) : undefined
+        }
+      />
 
       {/* Barra de Filtros e Busca */}
       <div className="bg-obsidian-900/40 p-4 border border-obsidian-850/60 rounded-2xl flex flex-col gap-4 backdrop-blur-md">
@@ -496,30 +513,37 @@ export const StudentsPage: React.FC = () => {
       )}
 
       {/* Modal Deletar Confirmação */}
-      {showDeleteModal && studentToDelete && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="bg-obsidian-850 border border-obsidian-750 p-6 md:p-8 rounded-2xl w-full max-w-md shadow-2xl animate-scale-up">
-            <h2 className="text-lg font-bold text-slate-100 uppercase tracking-wider mb-2">Excluir Aluno</h2>
-            <p className="text-xs text-slate-400 leading-relaxed mb-6">
-              Tem certeza que deseja excluir permanentemente o aluno <strong>{studentToDelete.nome}</strong>? Esta ação removerá também todo o histórico de graduações e faturas de pagamentos.
-            </p>
-            <div className="flex justify-end gap-2.5">
-              <button
-                onClick={() => setShowDeleteModal(false)}
-                className="btn-obsidian px-5 py-2.5 text-xs font-bold"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={handleConfirmDelete}
-                className="btn-gold px-5 py-2.5 text-xs font-bold bg-red-650 hover:bg-red-600 border border-red-500/20 text-white"
-              >
-                Confirmar Exclusão
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(showDeleteModal && studentToDelete)}
+        title="Excluir aluno"
+        description={`Tem certeza de que deseja excluir permanentemente o cadastro de ${studentToDelete?.nome ?? ''}? Esta ação removerá também todo o histórico de graduações e faturas de pagamentos.`}
+        confirmLabel="Excluir permanentemente"
+        cancelLabel="Cancelar"
+        variant="danger"
+        onConfirm={() => {
+          void handleConfirmDelete();
+        }}
+        onCancel={() => setShowDeleteModal(false)}
+      />
+
+      {/* Confirmação de Ação em Lote */}
+      <ConfirmDialog
+        isOpen={pendingBatchAction !== null}
+        title={pendingBatchAction?.type === 'delete' ? 'Excluir alunos selecionados' : 'Alterar status em lote'}
+        description={
+          pendingBatchAction?.type === 'delete'
+            ? `Tem certeza de que deseja excluir permanentemente ${selectedStudentIds.length} aluno(s) selecionado(s)? Esta ação não pode ser desfeita e removerá históricos e pagamentos.`
+            : `Deseja alterar o status de ${selectedStudentIds.length} aluno(s) para "${pendingBatchAction?.type === 'status' ? pendingBatchAction.status : ''}"?`
+        }
+        confirmLabel={pendingBatchAction?.type === 'delete' ? 'Excluir selecionados' : 'Confirmar alteração'}
+        cancelLabel="Cancelar"
+        variant={pendingBatchAction?.type === 'delete' ? 'danger' : 'primary'}
+        isLoading={isBatchProcessing}
+        onConfirm={() => {
+          void handleConfirmBatchAction();
+        }}
+        onCancel={() => setPendingBatchAction(null)}
+      />
 
       {/* Modal de Redefinição de Senha por Admin */}
       <AdminResetPasswordModal

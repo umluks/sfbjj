@@ -124,7 +124,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
 
         {/* 9. Seção de Contato */}
         <section id="contato" className="py-24 px-4 max-w-7xl mx-auto border-t border-[#777777]/20 scroll-mt-20">
-          <ContactPage />
+          <ContactPage showMapPrimary />
         </section>
       </main>
 

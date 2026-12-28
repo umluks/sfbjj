@@ -9,8 +9,16 @@ export default {
       colors: {
         carbon: '#111111',
         surface: '#F5F5F5',
-        'neutral-gray': '#777777',
+        'neutral-gray': '#949494',
         'accent-gold': '#D4AF37',
+        canvas: '#111111',
+        elevated: '#181818',
+        interactive: '#222222',
+        ink: {
+          primary: '#F5F5F5',
+          secondary: '#B8B8B8',
+          muted: '#949494',
+        },
         gold: {
           50: '#FBF7E8',
           100: '#F5EBCA',

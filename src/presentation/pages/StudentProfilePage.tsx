@@ -6,6 +6,7 @@ import { ProfileNavigationTabs, type ProfileTabType } from '@/presentation/compo
 import { PersonalInfoForm } from '@/presentation/components/profile/PersonalInfoForm';
 import { SecurityCard } from '@/presentation/components/profile/SecurityCard';
 import { GraduationTimelineView } from '@/presentation/components/profile/GraduationTimelineView';
+import { PageHeader } from '@/presentation/components/ui/PageHeader';
 
 interface StudentProfilePageProps {
   alunoId?: number;
@@ -86,23 +87,21 @@ export const StudentProfilePage: React.FC<StudentProfilePageProps> = ({
           </button>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-obsidian-850 pb-3">
-          <div>
-            <h1 className="text-xl sm:text-3xl font-black text-slate-100 tracking-tight flex items-center gap-2.5">
-              <User className="w-6 h-6 sm:w-8 sm:h-8 text-gold-500 shrink-0" />
-              {hideSidebarMenu && activeTab === 'graduacoes' 
-                ? 'Histórico de Graduações' 
-                : isEditingOtherStudent 
-                  ? 'Ficha do Aluno' 
-                  : 'Meu Perfil'}
-            </h1>
-            <p className="text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
-              {isEditingOtherStudent 
-                ? `Gerenciando ficha cadastral e situação de ${student?.nome || ''}` 
-                : 'Gerencie seus dados pessoais, informações da academia e segurança.'}
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          title={
+            hideSidebarMenu && activeTab === 'graduacoes'
+              ? 'Minhas Graduações'
+              : isEditingOtherStudent
+                ? 'Ficha do Aluno'
+                : 'Meu Perfil'
+          }
+          subtitle={
+            isEditingOtherStudent
+              ? `Gerenciando ficha cadastral e situação de ${student?.nome || ''}`
+              : 'Gerencie seus dados pessoais, informações da academia e segurança da conta.'
+          }
+          icon={User}
+        />
       </div>
 
       {/* Header Compacto Mobile First / Hero */}

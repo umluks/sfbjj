@@ -6,6 +6,7 @@ import { notificationService } from '@/application/services/notificationService'
 import type { Technique } from '@/domain/models/technique';
 import type { Aluno } from '@/domain/models/student';
 import type { AppNotification } from '@/domain/models/notification';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 import {
   BookOpen,
   Plus,
@@ -28,6 +29,7 @@ import {
 
 export const TechniquesPage: React.FC = () => {
   const { loggedUser } = useAuth();
+  const toast = useToast();
   const [techniques, setTechniques] = useState<Technique[]>([]);
   const [studentInfo, setStudentInfo] = useState<Aluno | null>(null);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -201,8 +203,8 @@ export const TechniquesPage: React.FC = () => {
       await techniqueService.deleteTechnique(id);
       setTechniques(prev => prev.filter(t => t.id !== id));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erro ao deletar técnica.';
-      alert(msg);
+      const msg = err instanceof Error ? err.message : 'Não foi possível excluir a técnica.';
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -211,7 +213,7 @@ export const TechniquesPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.titulo.trim()) {
-      alert('Por favor, informe o título da posição.');
+      toast.warning('Informe o título da posição antes de salvar.');
       return;
     }
 
@@ -229,7 +231,7 @@ export const TechniquesPage: React.FC = () => {
           prev.map(t => (t.id === editingTechnique.id ? { ...t, ...updatedPayload } : t))
         );
         if (isStudentEdit) {
-          alert('Sua posição foi atualizada e reenviada para análise da administração!');
+          toast.success('Posição atualizada e reenviada para análise da administração.');
         }
       } else {
         // Criação ou Sugestão
@@ -245,14 +247,14 @@ export const TechniquesPage: React.FC = () => {
         setTechniques(prev => [newTech, ...prev]);
 
         if (isStudentSubmit) {
-          alert('Sua sugestão de posição foi enviada com sucesso! Ela passará pela validação do professor/administrador.');
+          toast.success('Sugestão enviada com sucesso! Ela passará pela validação de um professor.');
           setSelectedStatusTab('minhas');
         }
       }
       setIsModalOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erro ao salvar técnica.';
-      alert(msg);
+      const msg = err instanceof Error ? err.message : 'Não foi possível salvar a técnica.';
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -272,9 +274,10 @@ export const TechniquesPage: React.FC = () => {
       );
 
       setTechniques(prev => prev.map(t => (t.id === tech.id ? updated : t)));
+      toast.success(`Posição "${tech.titulo}" aprovada e publicada.`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erro ao aprovar posição.';
-      alert(msg);
+      const msg = err instanceof Error ? err.message : 'Não foi possível aprovar a posição.';
+      toast.error(msg);
     } finally {
       setValidating(false);
     }
@@ -302,9 +305,10 @@ export const TechniquesPage: React.FC = () => {
       setTechniques(prev => prev.map(t => (t.id === techniqueToReject.id ? updated : t)));
       setRejectModalOpen(false);
       setTechniqueToReject(null);
+      toast.info('Sugestão devolvida com feedback ao aluno.');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erro ao rejeitar posição.';
-      alert(msg);
+      const msg = err instanceof Error ? err.message : 'Não foi possível rejeitar a posição.';
+      toast.error(msg);
     } finally {
       setValidating(false);
     }

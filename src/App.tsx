@@ -2,6 +2,13 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { AuthProvider, useAuthContext } from '@/application/contexts/AuthContext';
 import { StudentsProvider, useStudents } from '@/application/contexts/StudentsContext';
 import { MainLayout } from '@/presentation/layouts/MainLayout';
+import { ToastProvider } from '@/presentation/components/ui/ToastProvider';
+import { OfflineBanner } from '@/presentation/components/ui/OfflineBanner';
+import {
+  getDefaultTabForRole,
+  getRoleLabel,
+  isTabAllowedForRole,
+} from '@/presentation/navigation/navConfig';
 
 // Componente de fallback durante o carregamento de cada chunk
 const PageFallback = () => (
@@ -63,13 +70,7 @@ function AppContent() {
     setPrevUserKey(userKey);
     if (loggedUser) {
       if (!(isSessionRestore && savedTab)) {
-        if (loggedUser.role === 'admin') {
-          setCurrentTab('dashboard');
-        } else if (loggedUser.role === 'teacher') {
-          setCurrentTab('schedule');
-        } else {
-          setCurrentTab('profile');
-        }
+        setCurrentTab(getDefaultTabForRole(loggedUser.role));
       }
     } else {
       setCurrentTab('dashboard');
@@ -151,15 +152,10 @@ function AppContent() {
   // Garante que a aba exibida respeita as permissões da role atual
   const effectiveTab = (() => {
     if (!loggedUser) return currentTab;
-    const studentAllowed = ['profile', 'my-journey', 'my-attendance', 'my-graduations', 'techniques', 'schedule', 'contact', 'graduation-system', 'landing'];
-    const teacherAllowed = ['profile', 'schedule', 'students', 'attendance-report', 'teachers', 'techniques', 'contact', 'graduation-system', 'landing'];
-    if (loggedUser.role === 'student' && !studentAllowed.includes(currentTab)) {
-      return 'profile';
+    if (isTabAllowedForRole(currentTab, loggedUser.role)) {
+      return currentTab;
     }
-    if (loggedUser.role === 'teacher' && !teacherAllowed.includes(currentTab)) {
-      return 'schedule';
-    }
-    return currentTab;
+    return getDefaultTabForRole(loggedUser.role);
   })();
 
   const handleLogout = () => {
@@ -271,21 +267,21 @@ function AppContent() {
 
   // Renderização quando o usuário está logado mas decide visualizar o Site Principal (Landing Page)
   if (loggedUser && effectiveTab === 'landing') {
-    const returnTab = loggedUser.role === 'admin' ? 'dashboard' : loggedUser.role === 'teacher' ? 'schedule' : 'profile';
+    const returnTab = getDefaultTabForRole(loggedUser.role);
     return (
       <div className="min-h-screen flex flex-col bg-obsidian-950">
         {isOffline && (
-          <div className="bg-red-955/90 text-red-200 border-b border-red-800 text-center py-2 px-4 text-xs font-black tracking-widest uppercase fixed top-0 w-full z-[9999] flex items-center justify-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-            Você está no Modo Offline. Algumas informações podem estar desatualizadas.
-          </div>
+          <OfflineBanner
+            fixed
+            message="Você está sem conexão. Algumas informações podem estar desatualizadas."
+          />
         )}
-        {/* Banner no topo informando sobre a sessão e facilitando o retorno à Área do Aluno */}
+        {/* Banner no topo informando sobre a sessão e facilitando o retorno ao portal */}
         <div className="bg-obsidian-900 border-b border-obsidian-800 text-slate-300 py-2 px-4 text-xs flex items-center justify-between fixed top-0 left-0 right-0 z-[60] backdrop-blur-md bg-obsidian-900/90 shadow-lg">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <span className="text-[11px] font-medium hidden sm:inline">
-              Sessão Ativa: <strong className="text-white font-bold">{loggedUser.nome}</strong> ({loggedUser.role === 'admin' ? 'Administrador' : loggedUser.role === 'teacher' ? 'Professor' : 'Aluno'})
+              Sessão ativa: <strong className="text-white font-bold">{loggedUser.nome}</strong> ({getRoleLabel(loggedUser.role)})
             </span>
             <span className="text-[11px] font-bold text-white sm:hidden">
               {loggedUser.nome.split(' ')[0]}
@@ -295,7 +291,7 @@ function AppContent() {
             onClick={() => setCurrentTab(returnTab)}
             className="btn-gold text-[10px] font-black uppercase tracking-wider px-4 py-1 hover:scale-105 transition-all shadow-md"
           >
-            Voltar para Área do Aluno
+            Voltar ao Portal
           </button>
         </div>
         <div className="pt-8">
@@ -316,10 +312,7 @@ function AppContent() {
       return (
         <div className="min-h-screen flex flex-col bg-obsidian-950">
           {isOffline && (
-            <div className="bg-red-955/90 text-red-200 border-b border-red-800 text-center py-2 px-4 text-xs font-black tracking-widest uppercase sticky top-0 z-[9999] flex items-center justify-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-              Você está no Modo Offline. O login requer conexão com a internet.
-            </div>
+            <OfflineBanner message="Você está sem conexão. O login requer acesso à internet." />
           )}
           <div className="flex-1 flex flex-col justify-center">
             <Suspense fallback={<PageFallback />}>
@@ -335,10 +328,10 @@ function AppContent() {
     return (
       <div className="min-h-screen flex flex-col bg-obsidian-950">
         {isOffline && (
-          <div className="bg-red-955/90 text-red-200 border-b border-red-800 text-center py-2 px-4 text-xs font-black tracking-widest uppercase fixed top-0 w-full z-[9999] flex items-center justify-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-            Você está no Modo Offline. Algumas informações podem estar desatualizadas.
-          </div>
+          <OfflineBanner
+            fixed
+            message="Você está sem conexão. Algumas informações podem estar desatualizadas."
+          />
         )}
         <div className={isOffline ? 'pt-8' : ''}>
           <Suspense fallback={<PageFallback />}>
@@ -366,11 +359,13 @@ function AppContent() {
 
 function App() {
   return (
-    <AuthProvider>
-      <StudentsProvider>
-        <AppContent />
-      </StudentsProvider>
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <StudentsProvider>
+          <AppContent />
+        </StudentsProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
 

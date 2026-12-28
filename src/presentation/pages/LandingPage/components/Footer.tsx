@@ -44,7 +44,7 @@ export const Footer: React.FC<FooterProps> = ({
               Sagrada Família <span className="text-[#D4AF37]">BJJ</span>
             </span>
           </button>
-          <p className="text-xs text-[#777777] max-w-sm leading-relaxed font-medium">
+          <p className="text-xs text-ink-secondary max-w-sm leading-relaxed font-medium">
             Dojo tradicional focado no desenvolvimento marcial de excelência técnica, mentalidade de alta performance e princípios espirituais e morais.
           </p>
           <div className="pt-2">
@@ -65,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({
           <h5 className="font-black text-xs text-[#F5F5F5] uppercase tracking-widest mb-5">
             Navegação
           </h5>
-          <ul className="space-y-3 text-xs text-[#777777] font-bold uppercase tracking-wider">
+          <ul className="space-y-3 text-xs text-ink-secondary font-bold uppercase tracking-wider">
             {announcements && announcements.length > 0 && (
               <li>
                 <a href="#avisos" className="hover:text-[#D4AF37] transition-colors">Avisos</a>

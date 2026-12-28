@@ -11,6 +11,10 @@ import { FinancialSummary } from '@/presentation/components/financial/FinancialS
 import { PaymentHistoryModal } from '@/presentation/components/financial/PaymentHistoryModal';
 import { CampaignsTab } from '@/presentation/components/financial/CampaignsTab';
 import { PixChargeModal, type PixChargeModalData } from '@/presentation/components/financial/PixChargeModal';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
+import { PageHeader } from '@/presentation/components/ui/PageHeader';
+import { ConfirmDialog } from '@/presentation/components/ui/ConfirmDialog';
+import { getErrorMessage } from '@/utils/errorMessage';
 
 import {
   Search,
@@ -29,7 +33,10 @@ import {
 
 export const FinancialPage: React.FC = () => {
   const { students, setStudents, loadStudents } = useStudents();
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<'mensalidades' | 'campanhas'>('mensalidades');
+  const [pendingRemovePayment, setPendingRemovePayment] = useState<{ alunoId: number; paymentId: number } | null>(null);
+  const [isRemovingPayment, setIsRemovingPayment] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showExempt, setShowExempt] = useState(false);
 
@@ -301,8 +308,8 @@ export const FinancialPage: React.FC = () => {
           dateStr
         );
       }
-    } catch (err: any) {
-      alert(err.message || 'Erro ao registrar pagamento.');
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, 'Não foi possível registrar o pagamento.'));
     }
   };
 
@@ -322,7 +329,7 @@ export const FinancialPage: React.FC = () => {
     if (res.success) {
       const okMsg = `Pagamento registrado e confirmação enviada via WhatsApp para ${targetStudent.nome}.`;
       setPaymentSuccessMsg(okMsg);
-      alert(okMsg);
+      toast.success(okMsg);
       setTimeout(() => setPaymentSuccessMsg(null), 4000);
       return;
     }
@@ -333,7 +340,7 @@ export const FinancialPage: React.FC = () => {
         window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
       }
     } else {
-      alert(errMsg);
+      toast.warning(errMsg);
     }
   };
 
@@ -366,14 +373,19 @@ export const FinancialPage: React.FC = () => {
           todayStr
         );
       }
-    } catch (err: any) {
-      alert(err.message || 'Erro ao registrar pagamento direto.');
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, 'Não foi possível registrar o pagamento direto.'));
     }
   };
 
-  const handleRemovePayment = async (alunoId: number, paymentId: number) => {
-    const confirmRemove = window.confirm("Deseja realmente retirar/remover este pagamento?");
-    if (!confirmRemove) return;
+  const handleRemovePayment = (alunoId: number, paymentId: number) => {
+    setPendingRemovePayment({ alunoId, paymentId });
+  };
+
+  const handleConfirmRemovePayment = async () => {
+    if (!pendingRemovePayment) return;
+    const { alunoId, paymentId } = pendingRemovePayment;
+    setIsRemovingPayment(true);
 
     try {
       await paymentService.removePayment(paymentId);
@@ -389,9 +401,13 @@ export const FinancialPage: React.FC = () => {
       }));
 
       setPaymentSuccessMsg("Pagamento removido com sucesso.");
+      toast.success('Pagamento removido com sucesso.');
+      setPendingRemovePayment(null);
       setTimeout(() => setPaymentSuccessMsg(null), 3000);
-    } catch (err: any) {
-      alert(err.message || 'Erro ao remover pagamento.');
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, 'Não foi possível remover o pagamento.'));
+    } finally {
+      setIsRemovingPayment(false);
     }
   };
 
@@ -448,9 +464,9 @@ export const FinancialPage: React.FC = () => {
       : await whatsappService.sendPaymentReminder(student, refMes, valorFmt);
 
     if (res.success) {
-      const okMsg = `Mensagem enviada com sucesso via WhatsApp para ${student.nome}.`;
+      const okMsg = `Mensagem enviada via WhatsApp para ${student.nome}.`;
       setPaymentSuccessMsg(okMsg);
-      alert(okMsg);
+      toast.success(okMsg);
       setTimeout(() => setPaymentSuccessMsg(null), 4000);
       return;
     }
@@ -462,7 +478,7 @@ export const FinancialPage: React.FC = () => {
         window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
       }
     } else {
-      alert(errMsg);
+      toast.error(errMsg);
     }
   };
 
@@ -529,22 +545,16 @@ export const FinancialPage: React.FC = () => {
   return (
     <div className="space-y-8 animate-fade-in text-left">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-100 tracking-tight flex items-center gap-2">
-            <span className="text-slate-400">💵</span> Controle Financeiro e Mensalidades
-          </h1>
-          <p className="text-slate-450 text-xs mt-1">
-            Acompanhe faturas, mensalidades e registre pagamentos dos alunos ativos.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {activeTab === 'mensalidades' && (
-            <>
+      <PageHeader
+        title="Financeiro e Mensalidades"
+        subtitle="Acompanhe faturas, mensalidades e registre pagamentos dos alunos ativos."
+        icon={Wallet}
+        actions={
+          activeTab === 'mensalidades' ? (
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 onClick={handleExportCSV}
-                className="btn-obsidian text-[10px] uppercase font-black tracking-widest px-4 py-2"
+                className="btn-obsidian text-xs uppercase font-bold tracking-wider px-4 py-2 focus-ring"
                 title={`Exportar registros de ${monthFilter} para CSV`}
                 type="button"
               >
@@ -560,16 +570,16 @@ export const FinancialPage: React.FC = () => {
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="btn-gold text-[10px] uppercase font-black tracking-widest px-4 py-2"
+                className="btn-gold text-xs uppercase font-bold tracking-wider px-4 py-2 focus-ring"
                 title="Importar registros em lote de faturas"
                 type="button"
               >
                 Importar CSV
               </button>
-            </>
-          )}
-        </div>
-      </div>
+            </div>
+          ) : undefined
+        }
+      />
 
       {/* Seletor de Abas */}
       <div className="flex items-center gap-2 border-b border-obsidian-850 pb-3">
@@ -1000,6 +1010,20 @@ export const FinancialPage: React.FC = () => {
       )}
 
       <PixChargeModal data={pixModalData} onClose={() => setPixModalData(null)} />
+
+      <ConfirmDialog
+        isOpen={pendingRemovePayment !== null}
+        title="Remover pagamento"
+        description="Tem certeza de que deseja remover este registro de pagamento? A mensalidade voltará a constar como pendente."
+        confirmLabel="Remover pagamento"
+        cancelLabel="Cancelar"
+        variant="danger"
+        isLoading={isRemovingPayment}
+        onConfirm={() => {
+          void handleConfirmRemovePayment();
+        }}
+        onCancel={() => setPendingRemovePayment(null)}
+      />
     </div>
   );
 };

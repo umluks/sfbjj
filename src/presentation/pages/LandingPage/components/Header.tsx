@@ -56,22 +56,23 @@ export const Header: React.FC<HeaderProps> = ({
           </a>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav aria-label="Navegação do site" className="hidden md:flex items-center gap-7">
             {announcements && announcements.length > 0 && (
-              <a href="#avisos" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Avisos</a>
+              <a href="#avisos" className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary hover:text-[#D4AF37] transition-colors focus-ring rounded">Avisos</a>
             )}
-            <a href="#valores" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Nossos Pilares</a>
-            <a href="#regras" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Regras</a>
+            <a href="#valores" className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary hover:text-[#D4AF37] transition-colors focus-ring rounded">Nossos Pilares</a>
+            <a href="#regras" className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary hover:text-[#D4AF37] transition-colors focus-ring rounded">Regras</a>
             <button
+              type="button"
               onClick={() => setShowGraduationModal(true)}
-              className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors flex items-center gap-1.5"
+              className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary hover:text-[#D4AF37] transition-colors flex items-center gap-1.5 focus-ring rounded"
             >
               <Award className="w-3.5 h-3.5" />
               Regras IBJJF
             </button>
-            <a href="#horarios" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Horários</a>
-            <a href="#instagram" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Instagram</a>
-            <a href="#contato" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Contato</a>
+            <a href="#horarios" className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary hover:text-[#D4AF37] transition-colors focus-ring rounded">Horários</a>
+            <a href="#instagram" className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary hover:text-[#D4AF37] transition-colors focus-ring rounded">Instagram</a>
+            <a href="#contato" className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary hover:text-[#D4AF37] transition-colors focus-ring rounded">Contato</a>
           </nav>
 
           <div className="hidden md:flex items-center gap-3">

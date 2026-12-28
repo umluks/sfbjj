@@ -9,15 +9,23 @@
     --color-primary: #111111;
     --color-secondary: #F5F5F5;
     --color-accent: #D4AF37;
-    --color-neutral: #777777;
+    --color-neutral: #949494;
 
     --background: var(--color-primary);
     --surface: #181818;
+    --surface-elevated: #222222;
     --text-primary: var(--color-secondary);
-    --text-secondary: var(--color-neutral);
+    --text-secondary: #B8B8B8;
+    --text-muted: #949494;
     --text-on-dark: var(--color-secondary);
-    --border: rgba(119, 119, 119, 0.22);
+    --border: rgba(148, 148, 148, 0.22);
     --button-primary: var(--color-accent);
+  }
+
+  /* Acessibilidade: foco visível para navegação por teclado */
+  :focus-visible {
+    outline: 2px solid #D4AF37;
+    outline-offset: 2px;
   }
 
   *, ::before, ::after {
@@ -71,7 +79,15 @@
   }
 
   .btn-obsidian {
-    @apply bg-[#181818] border border-[#777777]/30 hover:border-[#F5F5F5]/40 hover:bg-[#222222] text-[#F5F5F5] px-5 py-2.5 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed max-w-full;
+    @apply bg-[#181818] border border-[#949494]/30 hover:border-[#F5F5F5]/40 hover:bg-[#222222] text-[#F5F5F5] px-5 py-2.5 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed max-w-full;
+  }
+
+  .btn-danger {
+    @apply bg-red-600/90 hover:bg-red-500 text-white font-bold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-lg shadow-black/30 flex items-center justify-center gap-2 active:scale-[0.98] border border-red-500/60 disabled:opacity-50 disabled:cursor-not-allowed max-w-full;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111];
   }
 
   .card-premium {

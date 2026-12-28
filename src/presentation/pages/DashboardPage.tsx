@@ -8,6 +8,9 @@ import { emailService } from '@/application/services/emailService';
 import { whatsappService } from '@/application/services/whatsappService';
 import { DEFAULT_PIX_KEY } from '@/utils/pix';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
+import { ConfirmDialog } from '@/presentation/components/ui/ConfirmDialog';
+import { getErrorMessage } from '@/utils/errorMessage';
 import {
   UserCheck,
   UserX,
@@ -36,6 +39,9 @@ import {
 export const DashboardPage: React.FC = () => {
   const { loggedUser } = useAuth();
   const { students, updateStudent, isLoading } = useStudents();
+  const toast = useToast();
+  const [noticeToDeleteId, setNoticeToDeleteId] = useState<number | null>(null);
+  const [isDeletingNotice, setIsDeletingNotice] = useState(false);
   const { 
     announcements, 
     createAnnouncement, 
@@ -57,7 +63,9 @@ export const DashboardPage: React.FC = () => {
   const [sendToMural, setSendToMural] = useState(true);
   const [sendToEmail, setSendToEmail] = useState(false);
   const [sendToWhatsApp, setSendToWhatsApp] = useState(false);
-  const [noticeAudience, setNoticeAudience] = useState<'Todos' | 'Adulto' | 'Kids'>('Todos');
+  const [noticeAudience, setNoticeAudience] = useState<'Individual' | 'Todos' | 'Adulto' | 'Kids'>('Todos');
+  const [selectedRecipientIds, setSelectedRecipientIds] = useState<number[]>([]);
+  const [recipientSearch, setRecipientSearch] = useState('');
   const [isDispatchingNotice, setIsDispatchingNotice] = useState(false);
   const [dispatchSummary, setDispatchSummary] = useState<{
     muralSaved: boolean;
@@ -121,9 +129,9 @@ export const DashboardPage: React.FC = () => {
   const handleApproveStudent = async (student: Aluno) => {
     try {
       await updateStudent(student.id, { status: 'Ativo' });
-      alert(`Aluno(a) "${student.nome}" foi aprovado(a) com sucesso!`);
-    } catch (err: any) {
-      alert(err.message || 'Erro ao aprovar aluno.');
+      toast.success(`${student.nome} foi aprovado(a) e já pode acessar o portal.`);
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, 'Não foi possível aprovar o cadastro do aluno.'));
     }
   };
 
@@ -131,9 +139,9 @@ export const DashboardPage: React.FC = () => {
     if (!confirm(`Deseja alterar o status de "${student.nome}" para Inativo?`)) return;
     try {
       await updateStudent(student.id, { status: 'Inativo' });
-      alert(`Status de "${student.nome}" alterado para Inativo.`);
-    } catch (err: any) {
-      alert(err.message || 'Erro ao alterar status.');
+      toast.info(`Cadastro de ${student.nome} marcado como Inativo.`);
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, 'Não foi possível atualizar o status do aluno.'));
     }
   };
 
@@ -149,8 +157,26 @@ export const DashboardPage: React.FC = () => {
     setSendToEmail(false);
     setSendToWhatsApp(false);
     setNoticeAudience('Todos');
+    setSelectedRecipientIds([]);
+    setRecipientSearch('');
     setDispatchSummary(null);
   };
+
+  const toggleRecipientId = (studentId: number) => {
+    setSelectedRecipientIds((prev) =>
+      prev.includes(studentId) ? prev.filter((id) => id !== studentId) : [...prev, studentId]
+    );
+  };
+
+  const activeStudentsSorted = students
+    .filter(s => s.status === 'Ativo')
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+  const filteredRecipients = activeStudentsSorted.filter(s => {
+    const q = recipientSearch.trim().toLowerCase();
+    if (!q) return true;
+    return s.nome.toLowerCase().includes(q) || (s.turma || '').toLowerCase().includes(q);
+  });
 
   const handleAddNotice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,6 +184,11 @@ export const DashboardPage: React.FC = () => {
 
     if (!sendToMural && !sendToEmail && !sendToWhatsApp) {
       setNoticeError('Selecione pelo menos um canal de envio (Mural de Avisos, E-mail ou WhatsApp).');
+      return;
+    }
+
+    if ((sendToEmail || sendToWhatsApp) && noticeAudience === 'Individual' && selectedRecipientIds.length === 0) {
+      setNoticeError('Selecione pelo menos um aluno destinatário para o envio individual.');
       return;
     }
 
@@ -186,6 +217,9 @@ export const DashboardPage: React.FC = () => {
 
       const targetStudents = students.filter(s => {
         if (s.status !== 'Ativo') return false;
+        if (noticeAudience === 'Individual') {
+          return selectedRecipientIds.includes(s.id);
+        }
         if (noticeAudience !== 'Todos' && s.turma !== noticeAudience) return false;
         return true;
       });
@@ -262,13 +296,22 @@ export const DashboardPage: React.FC = () => {
     setShowAddNotice(false);
   };
 
-  const handleDeleteNotice = async (id: number) => {
-    if (confirm('Tem certeza que deseja remover este comunicado?')) {
-      try {
-        await deleteAnnouncement(id);
-      } catch (err) {
-        console.error('Erro ao deletar comunicado:', err);
-      }
+  const handleDeleteNotice = (id: number) => {
+    setNoticeToDeleteId(id);
+  };
+
+  const handleConfirmDeleteNotice = async () => {
+    if (noticeToDeleteId === null) return;
+    setIsDeletingNotice(true);
+    try {
+      await deleteAnnouncement(noticeToDeleteId);
+      toast.success('Comunicado removido do mural.');
+      setNoticeToDeleteId(null);
+    } catch (err: unknown) {
+      console.error('Erro ao deletar comunicado:', err);
+      toast.error(getErrorMessage(err, 'Não foi possível remover o comunicado.'));
+    } finally {
+      setIsDeletingNotice(false);
     }
   };
 
@@ -346,25 +389,25 @@ export const DashboardPage: React.FC = () => {
                 <Sparkles className="w-3 h-3 text-gold-400" />
                 {loggedUser?.role === 'admin' ? 'Administração Geral' : isTeacher ? 'Corpo Docente' : 'Atleta SFBJJ'}
               </span>
-              <span className="text-xs text-slate-500 font-mono font-medium hidden sm:inline-block">
+              <span className="text-xs text-ink-muted font-mono font-medium hidden sm:inline-block">
                 • {capitalizedDate}
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-100 tracking-tight leading-none">
-              Olá, <span className="text-slate-100">{loggedUser?.nome || 'Professor'}</span> 👋
+            <h1 className="text-2xl sm:text-3xl font-black text-[#F5F5F5] tracking-tight leading-tight">
+              Olá, {loggedUser?.nome || 'Professor'}
             </h1>
 
-            <p className="text-xs sm:text-sm text-slate-400 font-medium max-w-2xl leading-relaxed">
-              Bem-vindo ao centro de controle da <strong className="text-slate-200">Sagrada Família BJJ</strong>. Acompanhe o status dos atletas, comunicados e aniversariantes do mês em tempo real.
+            <p className="text-xs sm:text-sm text-ink-secondary font-medium max-w-2xl leading-relaxed">
+              Acompanhe em tempo real o status dos alunos, comunicados da academia e aniversariantes do mês.
             </p>
           </div>
 
           {/* Total de Alunos Summary Pill */}
           <div className="flex items-center shrink-0 self-start md:self-center">
             <div className="bg-obsidian-950/70 border border-obsidian-800 rounded-2xl px-5 py-3 text-center min-w-[120px]">
-              <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest block">Total de Alunos</span>
-              <span className="text-2xl font-black text-slate-100 font-mono">{totalStudents}</span>
+              <span className="text-[10px] font-bold text-ink-muted uppercase tracking-wider block">Total de Alunos</span>
+              <span className="text-2xl font-black text-[#F5F5F5] font-mono">{totalStudents}</span>
             </div>
           </div>
         </div>
@@ -754,7 +797,7 @@ export const DashboardPage: React.FC = () => {
                                         .sendBirthdayGreeting(s, loggedUser?.nome)
                                         .then((res) => {
                                           if (res.success) {
-                                            alert(`Parabéns enviado com sucesso via WhatsApp para ${s.nome}.`);
+                                            toast.success(`Parabéns enviado via WhatsApp para ${s.nome}.`);
                                           } else {
                                             const errMsg = `Falha ao enviar parabéns para ${s.nome}: ${res.message || 'erro desconhecido.'}`;
                                             if (res.manualUrl && typeof window !== 'undefined') {
@@ -762,7 +805,7 @@ export const DashboardPage: React.FC = () => {
                                                 window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
                                               }
                                             } else {
-                                              alert(errMsg);
+                                              toast.error(errMsg);
                                             }
                                           }
                                         });
@@ -968,18 +1011,28 @@ export const DashboardPage: React.FC = () => {
       {/* Modal para Cadastrar / Editar Aviso */}
       {showAddNotice && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="bg-obsidian-850 border border-obsidian-750 rounded-2xl w-full max-w-lg shadow-2xl animate-scale-up overflow-hidden">
+          <div className="bg-obsidian-850 border border-obsidian-750 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl animate-scale-up overflow-hidden">
             
             {/* Header Modal */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-obsidian-750 bg-obsidian-850 rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-obsidian-750 bg-obsidian-850 rounded-t-2xl shrink-0">
               <h2 className="text-md font-bold text-slate-100 flex items-center gap-2 uppercase tracking-wide">
                 <Megaphone className="w-5 h-5 text-gold-500" />
                 {editingNotice ? 'Editar Comunicado' : 'Novo Comunicado'}
               </h2>
+              <button
+                type="button"
+                onClick={handleCancelNoticeForm}
+                disabled={isDispatchingNotice}
+                className="p-1.5 rounded-lg text-ink-muted hover:text-[#F5F5F5] hover:bg-white/5 transition-colors focus-ring"
+                aria-label="Fechar modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleAddNotice} className="p-6 space-y-4">
+            <form onSubmit={handleAddNotice} className="flex flex-col flex-1 min-h-0">
+              <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {noticeError && (
                 <div className="flex items-start gap-2.5 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -1092,15 +1145,95 @@ export const DashboardPage: React.FC = () => {
                   {(sendToEmail || sendToWhatsApp) && (
                     <select
                       value={noticeAudience}
-                      onChange={(e) => setNoticeAudience(e.target.value as 'Todos' | 'Adulto' | 'Kids')}
-                      className="bg-obsidian-950 border border-obsidian-800 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-200 focus:outline-none"
+                      onChange={(e) => {
+                        const val = e.target.value as 'Individual' | 'Todos' | 'Adulto' | 'Kids';
+                        setNoticeAudience(val);
+                        if (val !== 'Individual') {
+                          setSelectedRecipientIds([]);
+                          setRecipientSearch('');
+                        }
+                      }}
+                      className="bg-obsidian-950 border border-obsidian-800 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-200 focus:outline-none focus:border-gold-500"
                     >
                       <option value="Todos">Todos os Ativos ({totalActive})</option>
                       <option value="Adulto">Somente Adulto ({adultoActiveCount})</option>
                       <option value="Kids">Somente Kids ({kidsActiveCount})</option>
+                      <option value="Individual">Individual (selecionar alunos)</option>
                     </select>
                   )}
                 </div>
+
+                {(sendToEmail || sendToWhatsApp) && noticeAudience === 'Individual' && (
+                  <div className="p-3 rounded-xl bg-obsidian-950/80 border border-obsidian-800 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary">
+                        Destinatários ({selectedRecipientIds.length} selecionado{selectedRecipientIds.length === 1 ? '' : 's'})
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const filteredIds = filteredRecipients.map((s) => s.id);
+                            setSelectedRecipientIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
+                          }}
+                          className="text-[10px] font-bold text-[#D4AF37] hover:underline focus-ring rounded"
+                        >
+                          Marcar filtrados
+                        </button>
+                        {selectedRecipientIds.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedRecipientIds([])}
+                            className="text-[10px] font-bold text-ink-muted hover:text-[#F5F5F5] hover:underline focus-ring rounded"
+                          >
+                            Limpar
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      value={recipientSearch}
+                      onChange={(e) => setRecipientSearch(e.target.value)}
+                      placeholder="Filtrar aluno por nome ou turma..."
+                      className="input-premium w-full text-xs py-2"
+                    />
+                    <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
+                      {filteredRecipients.length === 0 ? (
+                        <p className="text-xs text-ink-muted py-2 text-center">
+                          Nenhum aluno ativo encontrado.
+                        </p>
+                      ) : (
+                        filteredRecipients.map((student) => {
+                          const isChecked = selectedRecipientIds.includes(student.id);
+                          return (
+                            <label
+                              key={student.id}
+                              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${
+                                isChecked
+                                  ? 'bg-[#D4AF37]/12 border-[#D4AF37]/40 text-[#F5F5F5]'
+                                  : 'bg-[#111111]/60 border-obsidian-800/80 text-ink-secondary hover:bg-[#1F1F1F]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => toggleRecipientId(student.id)}
+                                  className="accent-[#D4AF37] rounded cursor-pointer shrink-0"
+                                />
+                                <span className="truncate font-medium">{student.nome}</span>
+                              </div>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted shrink-0">
+                                {student.turma}
+                              </span>
+                            </label>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-3 gap-2">
                   <button
@@ -1183,20 +1316,22 @@ export const DashboardPage: React.FC = () => {
                 </div>
               )}
 
+              </div>
+
               {/* Botões do Rodapé */}
-              <div className="mt-8 pt-4 border-t border-obsidian-750 flex justify-end gap-2.5">
+              <div className="px-6 py-4 border-t border-obsidian-750 bg-obsidian-900 flex justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={handleCancelNoticeForm}
                   disabled={isDispatchingNotice}
-                  className="btn-obsidian px-5 py-2.5 text-xs font-bold disabled:opacity-50"
+                  className="btn-obsidian px-5 py-2.5 text-xs font-bold disabled:opacity-50 focus-ring"
                 >
                   {dispatchSummary ? 'Fechar' : 'Cancelar'}
                 </button>
                 <button
                   type="submit"
                   disabled={isDispatchingNotice}
-                  className="btn-gold px-5 py-2.5 text-xs font-bold flex items-center gap-2 disabled:opacity-50"
+                  className="btn-gold px-5 py-2.5 text-xs font-bold flex items-center gap-2 disabled:opacity-50 focus-ring"
                 >
                   <CalendarCheck className="w-4 h-4 text-obsidian-950" />
                   {isDispatchingNotice
@@ -1210,6 +1345,20 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={noticeToDeleteId !== null}
+        title="Remover comunicado"
+        description="Tem certeza de que deseja remover este comunicado do mural? Esta ação não pode ser desfeita."
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        variant="danger"
+        isLoading={isDeletingNotice}
+        onConfirm={() => {
+          void handleConfirmDeleteNotice();
+        }}
+        onCancel={() => setNoticeToDeleteId(null)}
+      />
     </div>
   );
 };

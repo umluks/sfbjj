@@ -7,9 +7,10 @@ import { SOCIAL_LINKS } from '@/constants/social';
 
 interface ContactPageProps {
   loggedUser?: LoggedUser | null;
+  showMapPrimary?: boolean;
 }
 
-export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser }) => {
+export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPrimary = false }) => {
   const [nome, setNome] = useState(loggedUser?.nome || '');
   const [email, setEmail] = useState('');
   const [assunto, setAssunto] = useState('');
@@ -61,8 +62,29 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Contact info & Form (Left/Center) */}
-        <div className="lg:col-span-2 space-y-6">
+        {/* Coluna Principal: Mapa de Localização (na Landing) ou Formulário de Mensagem */}
+        <div className="lg:col-span-2 flex flex-col">
+          {showMapPrimary ? (
+            <div className="card-premium p-4 sm:p-6 flex-1 flex flex-col">
+              <h2 className="text-lg font-bold text-[#F5F5F5] flex items-center gap-2 border-b border-[#949494]/20 pb-3 mb-4">
+                <MapPin className="w-5 h-5 text-[#D4AF37]" />
+                Mapa de Localização
+              </h2>
+              <div className="rounded-xl overflow-hidden border border-[#949494]/25 flex-1 min-h-[380px]">
+                <iframe
+                  src={location.iframeUrl}
+                  width="100%"
+                  height="100%"
+                  className="w-full h-full min-h-[380px]"
+                  style={{ border: 0 }}
+                  allowFullScreen={true}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Mapa de Localização SFBJJ"
+                ></iframe>
+              </div>
+            </div>
+          ) : (
           <div className="card-premium">
             <h2 className="text-lg font-bold text-[#F5F5F5] flex items-center gap-2 border-b border-[#777777]/20 pb-3 mb-4">
               <Mail className="w-5 h-5 text-[#D4AF37]" />
@@ -134,6 +156,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser }) => {
               </div>
             </form>
           </div>
+          )}
         </div>
 
         {/* Sidebar Info & Support (Right) */}
@@ -194,25 +217,27 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser }) => {
         </div>
       </div>
 
-      {/* Google Maps Location */}
-      <div className="card-premium p-4">
-        <h2 className="text-md font-bold text-[#F5F5F5] flex items-center gap-2 border-b border-[#777777]/20 pb-3 mb-4">
-          <MapPin className="w-4 h-4 text-[#777777]" />
-          Mapa de Localização
-        </h2>
-        <div className="rounded-xl overflow-hidden border border-[#777777]/25">
-          <iframe 
-            src={location.iframeUrl} 
-            width="100%" 
-            height="450" 
-            style={{ border: 0 }} 
-            allowFullScreen={true} 
-            loading="lazy" 
-            referrerPolicy="no-referrer-when-downgrade"
-            title="Mapa de Localização SFBJJ"
-          ></iframe>
+      {/* Google Maps Location (exibido abaixo apenas quando o formulário está na coluna principal) */}
+      {!showMapPrimary && (
+        <div className="card-premium p-4">
+          <h2 className="text-md font-bold text-[#F5F5F5] flex items-center gap-2 border-b border-[#777777]/20 pb-3 mb-4">
+            <MapPin className="w-4 h-4 text-[#777777]" />
+            Mapa de Localização
+          </h2>
+          <div className="rounded-xl overflow-hidden border border-[#777777]/25">
+            <iframe 
+              src={location.iframeUrl} 
+              width="100%" 
+              height="450" 
+              style={{ border: 0 }} 
+              allowFullScreen={true} 
+              loading="lazy" 
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Mapa de Localização SFBJJ"
+            ></iframe>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

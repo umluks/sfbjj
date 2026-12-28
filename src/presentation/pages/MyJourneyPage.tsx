@@ -19,6 +19,7 @@ import type { Frequencia } from '@/domain/models/attendance';
 import { formatDate, getDurationFriendly, parseSafeDate } from '@/utils/formatters';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import { AchievementsList } from '@/presentation/components/profile/AchievementsList';
+import { PageHeader } from '@/presentation/components/ui/PageHeader';
 import { sortGraduacoesDesc } from '@/constants';
 import { getErrorMessage } from '@/utils/errorMessage';
 
@@ -249,7 +250,7 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
       beltBgClass = 'bg-amber-900 shadow-amber-950/20';
     } else if (norm.includes('preta')) {
       beltBgClass = 'bg-zinc-950 border border-zinc-800 shadow-zinc-950/40';
-      barClass = 'bg-red-650'; 
+      barClass = 'bg-red-600'; 
     } else if (norm.includes('cinza')) {
       if (norm.includes('branca')) {
         beltBgClass = 'bg-gradient-to-r from-zinc-400 via-white to-zinc-400 border border-zinc-300';
@@ -327,12 +328,21 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
   if (error || !student) {
     return (
-      <div className="p-6 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl flex items-center gap-3 max-w-xl mx-auto my-12">
-        <AlertCircle className="w-5 h-5 shrink-0" />
-        <div className="flex-1">
-          <p className="font-bold text-sm">Erro ao carregar</p>
-          <p className="text-xs text-red-400/85 mt-0.5">{error || 'Aluno não encontrado no sistema.'}</p>
+      <div className="p-6 bg-red-500/10 border border-red-500/25 text-red-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-xl mx-auto my-12">
+        <div className="flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
+          <div className="flex-1">
+            <p className="font-bold text-sm text-red-200">Não foi possível carregar sua jornada</p>
+            <p className="text-xs text-red-300/90 mt-1">{error || 'Aluno não encontrado no sistema.'}</p>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={loadData}
+          className="btn-obsidian text-xs font-bold uppercase tracking-wider px-4 py-2 shrink-0 focus-ring"
+        >
+          Tentar novamente
+        </button>
       </div>
     );
   }
@@ -340,25 +350,21 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
   return (
     <div className="space-y-8 animate-fade-in pb-12">
       {/* Header da Jornada */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-slate-100 tracking-tight flex items-center gap-3">
-            <Trophy className="w-8 h-8 text-zinc-350" />
-            Minha Jornada
-          </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Acompanhe sua evolução técnica, estatísticas de treinos e graduações.
-          </p>
-        </div>
-
-        <button
-          onClick={loadData}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-obsidian-900 border border-obsidian-800 text-slate-300 hover:text-white transition-all text-xs font-black uppercase tracking-wider self-start sm:self-auto"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          Atualizar dados
-        </button>
-      </div>
+      <PageHeader
+        title="Minha Jornada"
+        subtitle="Acompanhe sua evolução no tatame, frequência de treinos e graduações."
+        icon={Trophy}
+        actions={
+          <button
+            type="button"
+            onClick={loadData}
+            className="btn-obsidian px-3.5 py-2 text-xs font-bold uppercase tracking-wider focus-ring"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Atualizar dados
+          </button>
+        }
+      />
 
       {/* Hero Card da Evolução */}
       <div className="card-premium p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
@@ -366,11 +372,11 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
         
         {/* Lado Esquerdo: Info da Graduação */}
         <div className="flex flex-col sm:flex-row items-center gap-5 z-10 text-center sm:text-left">
-          <div className="w-16 h-16 rounded-full bg-[#111111] border border-[#777777]/30 flex items-center justify-center text-xl font-black text-[#F5F5F5] shrink-0">
+          <div className="w-16 h-16 rounded-full bg-[#111111] border border-[#949494]/30 flex items-center justify-center text-xl font-black text-[#F5F5F5] shrink-0">
             {student.nome.charAt(0).toUpperCase()}
           </div>
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-[#777777] uppercase tracking-widest block">
+            <span className="text-[11px] font-bold text-ink-muted uppercase tracking-widest block">
               Graduação Atual
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-[#F5F5F5] uppercase tracking-wide">
