@@ -69,7 +69,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   return (
     <nav
       aria-label="Navegação Inferior"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-obsidian-950/95 backdrop-blur-xl border-t border-obsidian-850 shadow-2xl transition-all duration-300"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#111111]/95 backdrop-blur-xl border-t border-[#777777]/20 shadow-2xl transition-all duration-300"
       style={{
         paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom, 0px))',
       }}
@@ -88,8 +88,8 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
                 transition-all duration-200 active:scale-95 touch-manipulation select-none
                 ${
                   isActive
-                    ? 'text-zinc-100 font-extrabold'
-                    : 'text-zinc-500 hover:text-zinc-300'
+                    ? 'text-[#D4AF37] font-extrabold'
+                    : 'text-[#777777] hover:text-[#F5F5F5]'
                 }
               `}
               aria-label={item.label}
@@ -97,13 +97,13 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
             >
               {/* Barra superior de destaque para a aba ativa */}
               {isActive && (
-                <span className="absolute top-0 w-8 h-0.5 bg-zinc-200 rounded-full animate-fade-in-up" />
+                <span className="absolute top-0 w-8 h-0.5 bg-[#D4AF37] rounded-full animate-fade-in-up" />
               )}
               
               <Icon
                 className={`
                   w-5 h-5 transition-transform duration-200 mb-0.5
-                  ${isActive ? 'scale-110 text-zinc-100' : 'text-zinc-500'}
+                  ${isActive ? 'scale-110 text-[#D4AF37]' : 'text-[#777777]'}
                 `}
               />
               <span className="text-[10px] tracking-wider uppercase font-bold truncate max-w-full leading-tight">
@@ -121,20 +121,20 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
             transition-all duration-200 active:scale-95 touch-manipulation select-none
             ${
               isMoreActive
-                ? 'text-zinc-100 font-extrabold'
-                : 'text-zinc-500 hover:text-zinc-300'
+                ? 'text-[#D4AF37] font-extrabold'
+                : 'text-[#777777] hover:text-[#F5F5F5]'
             }
           `}
           aria-label="Abrir mais opções do menu"
           aria-expanded={isMoreOpen}
         >
           {isMoreActive && (
-            <span className="absolute top-0 w-8 h-0.5 bg-zinc-200 rounded-full animate-fade-in-up" />
+            <span className="absolute top-0 w-8 h-0.5 bg-[#D4AF37] rounded-full animate-fade-in-up" />
           )}
           <MoreHorizontal
             className={`
               w-5 h-5 transition-transform duration-200 mb-0.5
-              ${isMoreActive ? 'scale-110 text-zinc-100' : 'text-zinc-500'}
+              ${isMoreActive ? 'scale-110 text-[#D4AF37]' : 'text-[#777777]'}
             `}
           />
           <span className="text-[10px] tracking-wider uppercase font-bold truncate max-w-full leading-tight">

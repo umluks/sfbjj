@@ -362,21 +362,21 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
       {/* Hero Card da Evolução */}
       <div className="card-premium p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-zinc-200/5 to-transparent blur-3xl rounded-full pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-[#D4AF37]/8 to-transparent blur-3xl rounded-full pointer-events-none" />
         
         {/* Lado Esquerdo: Info da Graduação */}
         <div className="flex flex-col sm:flex-row items-center gap-5 z-10 text-center sm:text-left">
-          <div className="w-16 h-16 rounded-full bg-zinc-100/5 border border-zinc-200/10 flex items-center justify-center text-xl font-black text-zinc-350 shrink-0">
+          <div className="w-16 h-16 rounded-full bg-[#111111] border border-[#777777]/30 flex items-center justify-center text-xl font-black text-[#F5F5F5] shrink-0">
             {student.nome.charAt(0).toUpperCase()}
           </div>
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">
+            <span className="text-[10px] font-bold text-[#777777] uppercase tracking-widest block">
               Graduação Atual
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-100 uppercase tracking-wide">
+            <h2 className="text-xl sm:text-2xl font-black text-[#F5F5F5] uppercase tracking-wide">
               {student.faixa} • {student.graus} {student.graus === 1 ? 'Grau' : 'Graus'}
             </h2>
-            <p className="text-xs text-slate-400 leading-relaxed max-w-md">
+            <p className="text-xs text-[#777777] leading-relaxed max-w-md">
               A evolução técnica reflete sua dedicação diária nos tatames e a tutoria de seus professores.
             </p>
           </div>
@@ -385,7 +385,7 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
         {/* Lado Direito: Representação Gráfica da Faixa */}
         <div className="flex flex-col items-center gap-2 z-10 select-none">
           {renderBeltVisual(student.faixa, student.graus)}
-          <span className="text-[9.5px] font-black uppercase text-zinc-500 tracking-wider">
+          <span className="text-[9.5px] font-black uppercase text-[#777777] tracking-wider">
             Exibição Digital da sua Faixa
           </span>
         </div>
@@ -397,15 +397,15 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
         {/* Card 1: Frequência Mensal (Destaque - Ocupa 2 Colunas) */}
         <div className="card-premium p-5 flex items-center justify-between relative overflow-hidden group sm:col-span-2 lg:col-span-2">
           <div className="flex items-center gap-4.5">
-            <div className="p-3 bg-zinc-100/5 border border-zinc-200/10 text-zinc-400 rounded-xl">
+            <div className="p-3 bg-[#111111] border border-[#777777]/30 text-[#F5F5F5] rounded-xl">
               <Activity className="w-6 h-6" />
             </div>
             <div className="space-y-0.5">
-              <span className="text-zinc-500 text-[10px] uppercase font-black tracking-widest block">Frequência no Mês</span>
-              <span className="text-xl font-black text-slate-200 block">
+              <span className="text-[#777777] text-[10px] uppercase font-black tracking-widest block">Frequência no Mês</span>
+              <span className="text-xl font-black text-[#F5F5F5] block">
                 {monthlyStats.count} treinos
               </span>
-              <span className="text-[10px] text-zinc-450 font-bold block">
+              <span className="text-[10px] text-[#777777] font-bold block">
                 Meta do mês: {monthlyStats.target} sessões
               </span>
             </div>
@@ -421,7 +421,7 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
                 stroke="currentColor" 
                 strokeWidth="3.5" 
                 fill="transparent" 
-                className="text-obsidian-800"
+                className="text-[#777777]/25"
               />
               <circle 
                 cx="24" 
@@ -432,10 +432,10 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
                 fill="transparent" 
                 strokeDasharray={2 * Math.PI * 18}
                 strokeDashoffset={2 * Math.PI * 18 * (1 - monthlyStats.percentage / 100)}
-                className="text-zinc-300 transition-all duration-1000 ease-out"
+                className="text-[#D4AF37] transition-all duration-1000 ease-out"
               />
             </svg>
-            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-black text-slate-300">
+            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-black text-[#F5F5F5]">
               {monthlyStats.percentage}%
             </span>
           </div>
@@ -443,13 +443,13 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
         {/* Card 2: Tempo de Prática */}
         <div className="card-premium p-5 flex items-center gap-4.5 relative overflow-hidden group">
-          <div className="p-3 bg-zinc-100/5 border border-zinc-200/10 text-zinc-400 rounded-xl">
+          <div className="p-3 bg-[#111111] border border-[#777777]/30 text-[#F5F5F5] rounded-xl">
             <Calendar className="w-6 h-6" />
           </div>
           <div className="space-y-0.5">
-            <span className="text-zinc-500 text-[10px] uppercase font-black tracking-widest block">Tempo de Prática</span>
-            <span className="text-xl font-black text-slate-200 block truncate">{practiceTime}</span>
-            <span className="text-[10px] text-zinc-450 font-bold block">
+            <span className="text-[#777777] text-[10px] uppercase font-black tracking-widest block">Tempo de Prática</span>
+            <span className="text-xl font-black text-[#F5F5F5] block truncate">{practiceTime}</span>
+            <span className="text-[10px] text-[#777777] font-bold block">
               Ingresso: {formatDate(practiceStartDate || student.dataMatricula)}
             </span>
           </div>
@@ -460,17 +460,17 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
           <div className="flex items-center gap-4.5">
             <div className={`p-3 border rounded-xl transition-all duration-300 ${
               currentStreak > 0 
-                ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' 
-                : 'bg-zinc-100/5 border-zinc-200/10 text-zinc-400'
+                ? 'bg-[#D4AF37] text-[#111111] border-[#D4AF37]' 
+                : 'bg-[#111111] border-[#777777]/30 text-[#777777]'
             }`}>
               <Flame className={`w-6 h-6 ${currentStreak > 0 ? 'animate-pulse' : ''}`} />
             </div>
             <div className="space-y-0.5">
-              <span className="text-zinc-500 text-[10px] uppercase font-black tracking-widest block">Sequência Atual (Streak)</span>
-              <span className="text-xl font-black text-slate-200 block">
+              <span className="text-[#777777] text-[10px] uppercase font-black tracking-widest block">Sequência Atual (Streak)</span>
+              <span className="text-xl font-black text-[#F5F5F5] block">
                 {currentStreak} {currentStreak === 1 ? 'dia corrido' : 'dias corridos'}
               </span>
-              <span className="text-[10px] text-zinc-450 font-bold block">
+              <span className="text-[10px] text-[#777777] font-bold block">
                 {currentStreak > 0 ? 'Fogo ativo nos tatames! 🔥' : 'Treine hoje para ativar!'}
               </span>
             </div>
@@ -479,13 +479,13 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
         {/* Card 4: Total de Treinos */}
         <div className="card-premium p-5 flex items-center gap-4.5 relative overflow-hidden group">
-          <div className="p-3 bg-zinc-100/5 border border-zinc-200/10 text-zinc-400 rounded-xl">
+          <div className="p-3 bg-[#111111] border border-[#777777]/30 text-[#F5F5F5] rounded-xl">
             <TrendingUp className="w-6 h-6" />
           </div>
           <div className="space-y-0.5">
-            <span className="text-zinc-500 text-[10px] uppercase font-black tracking-widest block">Total de Treinos</span>
-            <span className="text-xl font-black text-slate-200 block">{attendances.length} treinos</span>
-            <span className="text-[10px] text-zinc-450 font-bold block">
+            <span className="text-[#777777] text-[10px] uppercase font-black tracking-widest block">Total de Treinos</span>
+            <span className="text-xl font-black text-[#F5F5F5] block">{attendances.length} treinos</span>
+            <span className="text-[10px] text-[#777777] font-bold block">
               Registrados desde a matrícula
             </span>
           </div>
@@ -493,13 +493,13 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
         {/* Card 5: Tempo Acumulado */}
         <div className="card-premium p-5 flex items-center gap-4.5 relative overflow-hidden group">
-          <div className="p-3 bg-zinc-100/5 border border-zinc-200/10 text-zinc-400 rounded-xl">
+          <div className="p-3 bg-[#111111] border border-[#777777]/30 text-[#F5F5F5] rounded-xl">
             <Clock className="w-6 h-6" />
           </div>
           <div className="space-y-0.5">
-            <span className="text-zinc-500 text-[10px] uppercase font-black tracking-widest block">Tempo Acumulado</span>
-            <span className="text-xl font-black text-slate-200 block">{totalHoursTrained}</span>
-            <span className="text-[10px] text-zinc-450 font-bold block">
+            <span className="text-[#777777] text-[10px] uppercase font-black tracking-widest block">Tempo Acumulado</span>
+            <span className="text-xl font-black text-[#F5F5F5] block">{totalHoursTrained}</span>
+            <span className="text-[10px] text-[#777777] font-bold block">
               Horas totais dedicadas no tatame
             </span>
           </div>
@@ -511,34 +511,34 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
         
         {/* Coluna 1: Informações da Última Sessão de Treino (1/3) */}
         <div className="space-y-5">
-          <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider flex items-center gap-2 border-b border-obsidian-850 pb-3">
-            <Clock className="w-4 h-4 text-zinc-500" />
+          <h3 className="text-sm font-black text-[#F5F5F5] uppercase tracking-wider flex items-center gap-2 border-b border-[#777777]/20 pb-3">
+            <Clock className="w-4 h-4 text-[#777777]" />
             Último Treino
           </h3>
           
           <div className="card-premium p-6 space-y-5">
             {lastTrainingSession ? (
               <>
-                <div className="flex items-center justify-between border-b border-obsidian-800 pb-3.5">
-                  <span className="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider">Status do Check-in</span>
-                  <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/15 border border-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">
+                <div className="flex items-center justify-between border-b border-[#777777]/20 pb-3.5">
+                  <span className="text-[9.5px] font-bold text-[#777777] uppercase tracking-wider">Status do Check-in</span>
+                  <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 px-2 py-0.5 rounded-full">
                     Confirmado
                   </span>
                 </div>
                 
                 <div className="space-y-4">
                   <div className="space-y-1">
-                    <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest block">Data e Horário</span>
-                    <p className="text-xs font-black text-slate-100 flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                    <span className="text-[9px] font-bold text-[#777777] uppercase tracking-widest block">Data e Horário</span>
+                    <p className="text-xs font-black text-[#F5F5F5] flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#777777]" />
                       {formatDate(lastTrainingSession.data)} às {lastTrainingSession.horario.substring(0, 5)}
                     </p>
                   </div>
                   
                   <div className="space-y-1">
-                    <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest block">Aula / Cronograma</span>
-                    <p className="text-xs font-semibold text-slate-100 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                    <span className="text-[9px] font-bold text-[#777777] uppercase tracking-widest block">Aula / Cronograma</span>
+                    <p className="text-xs font-semibold text-[#F5F5F5] flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#777777]" />
                       {lastTrainingSession.isExterno 
                         ? `Treino em ${lastTrainingSession.localExterno || 'Academia Externa'}` 
                         : (lastTrainingSession.aulaHora || 'Horário avulso')}
@@ -546,11 +546,11 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest block">
+                    <span className="text-[9px] font-bold text-[#777777] uppercase tracking-widest block">
                       {lastTrainingSession.isExterno ? 'Local / Academia' : 'Professor Ministrante'}
                     </span>
-                    <p className="text-xs font-semibold text-slate-150 flex items-center gap-1.5">
-                      <Award className="w-3.5 h-3.5 text-zinc-500" />
+                    <p className="text-xs font-semibold text-[#F5F5F5] flex items-center gap-1.5">
+                      <Award className="w-3.5 h-3.5 text-[#777777]" />
                       {lastTrainingSession.isExterno 
                         ? (lastTrainingSession.localExterno || 'Academia Externa') 
                         : `Prof. ${lastTrainingSession.professorNome || 'Não informado'}`}
@@ -558,13 +558,13 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest block">Turma / Categoria</span>
+                    <span className="text-[9px] font-bold text-[#777777] uppercase tracking-widest block">Turma / Categoria</span>
                     {lastTrainingSession.isExterno ? (
-                      <span className="inline-block text-[9.5px] font-black uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 mt-1 rounded">
+                      <span className="inline-block text-[9.5px] font-black uppercase tracking-wider text-[#D4AF37] bg-[#D4AF37]/15 border border-[#D4AF37]/30 px-2.5 py-0.5 mt-1 rounded">
                         EXTERNO
                       </span>
                     ) : (
-                      <span className="inline-block text-[9.5px] font-black uppercase tracking-wider text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 mt-1">
+                      <span className="inline-block text-[9.5px] font-black uppercase tracking-wider text-[#F5F5F5] bg-[#111111] border border-[#777777]/30 px-2.5 py-0.5 mt-1 rounded">
                         {lastTrainingSession.aulaCategoria || lastTrainingSession.turmaNome || 'Geral'}
                       </span>
                     )}
@@ -572,7 +572,7 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
                 </div>
               </>
             ) : (
-              <div className="text-center py-10 text-slate-500 text-xs italic">
+              <div className="text-center py-10 text-[#777777] text-xs italic">
                 Nenhum treino realizado ainda.
               </div>
             )}
@@ -581,52 +581,52 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
         {/* Coluna 2: Histórico Cronológico de Treinos (2/3) */}
         <div className="lg:col-span-2 space-y-5">
-          <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider flex items-center gap-2 border-b border-obsidian-850 pb-3">
-            <History className="w-4 h-4 text-zinc-500" />
+          <h3 className="text-sm font-black text-[#F5F5F5] uppercase tracking-wider flex items-center gap-2 border-b border-[#777777]/20 pb-3">
+            <History className="w-4 h-4 text-[#777777]" />
             Histórico Recente de Treinos
           </h3>
 
           <div className="card-premium p-6">
             {attendances.length === 0 ? (
-              <div className="text-center py-14 text-slate-550 text-xs italic">
+              <div className="text-center py-14 text-[#777777] text-xs italic">
                 Nenhuma sessão registrada em seu histórico.
               </div>
             ) : (
-              <div className="table-responsive-wrapper overflow-x-auto min-w-0 max-w-full border border-obsidian-850">
+              <div className="table-responsive-wrapper overflow-x-auto min-w-0 max-w-full border border-[#777777]/25 bg-[#111111] rounded-lg">
                 <table className="w-full text-left border-collapse min-w-[500px]">
                   <thead>
-                    <tr className="border-b border-obsidian-850 text-[9.5px] text-zinc-500 font-black uppercase tracking-wider">
-                      <th className="pb-3 px-3">Data</th>
-                      <th className="pb-3 px-3">Entrada</th>
-                      <th className="pb-3 px-3">Aula / Professor / Local</th>
-                      <th className="pb-3 px-3">Turma</th>
+                    <tr className="border-b border-[#777777]/25 bg-[#111111] text-[9.5px] text-[#777777] font-black uppercase tracking-wider">
+                      <th className="py-3 px-3">Data</th>
+                      <th className="py-3 px-3">Entrada</th>
+                      <th className="py-3 px-3">Aula / Professor / Local</th>
+                      <th className="py-3 px-3">Turma</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-obsidian-900/60 text-[11.5px] text-slate-350">
+                  <tbody className="divide-y divide-[#777777]/15 text-[11.5px] text-[#F5F5F5]">
                     {attendances.slice(0, 15).map(att => (
-                      <tr key={att.id} className="hover:bg-obsidian-900/20 transition-colors">
-                        <td className="py-3 px-3 font-bold text-slate-200">
+                      <tr key={att.id} className="hover:bg-[#181818] transition-colors">
+                        <td className="py-3 px-3 font-bold text-[#F5F5F5]">
                           {formatDate(att.data)}
                         </td>
-                        <td className="py-3 px-3 font-semibold text-zinc-450">
+                        <td className="py-3 px-3 font-semibold text-[#777777]">
                           {att.horario.substring(0, 5)}
                         </td>
                         <td className="py-3 px-3 leading-relaxed">
                           {att.isExterno ? (
                             <>
-                              <span className="font-bold text-amber-400 block">
+                              <span className="font-bold text-[#D4AF37] block">
                                 Treino em {att.localExterno || 'Academia Externa'}
                               </span>
                               {att.observacao && (
-                                <span className="text-[9.5px] text-zinc-500 font-medium block mt-0.5">
+                                <span className="text-[9.5px] text-[#777777] font-medium block mt-0.5">
                                   {att.observacao}
                                 </span>
                               )}
                             </>
                           ) : (
                             <>
-                              <span className="font-bold text-slate-200 block">{att.aulaHora}</span>
-                              <span className="text-[9.5px] text-zinc-500 font-medium block mt-0.5">
+                              <span className="font-bold text-[#F5F5F5] block">{att.aulaHora}</span>
+                              <span className="text-[9.5px] text-[#777777] font-medium block mt-0.5">
                                 Prof. {att.professorNome || 'Desconhecido'}
                               </span>
                             </>
@@ -634,11 +634,11 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
                         </td>
                         <td className="py-3 px-3">
                           {att.isExterno ? (
-                            <span className="text-[8.5px] font-black uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
+                            <span className="text-[8.5px] font-black uppercase tracking-wider text-[#D4AF37] bg-[#D4AF37]/15 border border-[#D4AF37]/30 px-2 py-0.5 rounded">
                               EXTERNO
                             </span>
                           ) : (
-                            <span className="text-[8.5px] font-bold uppercase tracking-wider text-blue-400 bg-blue-500/10 border border-blue-500/15 px-2 py-0.5">
+                            <span className="text-[8.5px] font-bold uppercase tracking-wider text-[#F5F5F5] bg-[#181818] border border-[#777777]/25 px-2 py-0.5 rounded">
                               {att.aulaCategoria || att.turmaNome || 'Geral'}
                             </span>
                           )}
@@ -655,18 +655,18 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
       {/* Histórico de Graduações (Timeline) */}
       <div className="space-y-5">
-        <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider flex items-center gap-2 border-b border-obsidian-850 pb-3">
-          <Award className="w-4.5 h-4.5 text-zinc-500" />
+        <h3 className="text-sm font-black text-[#F5F5F5] uppercase tracking-wider flex items-center gap-2 border-b border-[#777777]/20 pb-3">
+          <Award className="w-4.5 h-4.5 text-[#777777]" />
           Trajetória de Graduações
         </h3>
 
         <div className="card-premium p-6 md:p-8">
           {displayHistory.length === 0 ? (
-            <div className="text-center py-10 text-slate-550 text-xs italic">
+            <div className="text-center py-10 text-[#777777] text-xs italic">
               Nenhuma graduação registrada em seu histórico.
             </div>
           ) : (
-            <div className="relative pl-6 border-l-2 border-obsidian-850 space-y-8 py-2">
+            <div className="relative pl-6 border-l-2 border-[#777777]/30 space-y-8 py-2">
               {displayHistory.map((grad, idx) => {
                 const isCurrent = grad.faixa === student.faixa && grad.graus === student.graus;
                 
@@ -680,8 +680,8 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
                     {/* Indicador visual na linha da timeline */}
                     <div className={`absolute -left-[31px] top-1.5 w-4 h-4 rounded-full border-2 transition-all duration-300 ${
                       isCurrent 
-                        ? 'bg-amber-500 border-amber-400 shadow-md shadow-amber-500/20 scale-110' 
-                        : 'bg-obsidian-950 border-obsidian-750 group-hover:border-slate-500'
+                        ? 'bg-[#D4AF37] border-[#111111] shadow-md scale-110' 
+                        : 'bg-[#111111] border-[#777777] group-hover:border-[#D4AF37]'
                     }`} />
                     
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -689,23 +689,23 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
                         <div className="flex flex-wrap items-center gap-2">
                           <BeltBadge faixa={grad.faixa} graus={grad.graus} />
                           {isCurrent && (
-                            <span className="text-[9.5px] uppercase font-black tracking-wider text-amber-500 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full select-none">
+                            <span className="text-[9.5px] uppercase font-black tracking-wider text-[#111111] bg-[#D4AF37] px-2 py-0.5 rounded-full select-none">
                               Graduação Atual
                             </span>
                           )}
                         </div>
                         {grad.avaliador && (
-                          <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mt-1">
+                          <p className="text-[10px] text-[#777777] font-semibold uppercase tracking-wider mt-1">
                             Avaliador: {grad.avaliador}
                           </p>
                         )}
                       </div>
                       
                       <div className="text-left sm:text-right shrink-0">
-                        <span className="text-[10px] font-bold text-slate-350 font-mono block">
+                        <span className="text-[10px] font-bold text-[#F5F5F5] font-mono block">
                           Graduado em: {formatDate(grad.data)}
                         </span>
-                        <span className="text-[9.5px] text-zinc-500 font-semibold block mt-0.5">
+                        <span className="text-[9.5px] text-[#777777] font-semibold block mt-0.5">
                           Permanência na Faixa: {tempoNaFaixa}
                         </span>
                       </div>

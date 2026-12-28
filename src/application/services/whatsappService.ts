@@ -1,6 +1,8 @@
 import { supabase } from '@/infrastructure/lib/supabaseClient';
 import {
   buildWhatsAppUrl,
+  formatWhatsAppDate,
+  formatWhatsAppMonthRef,
   resolveStudentWhatsAppTarget,
   WhatsAppMessageBuilders,
   type WhatsAppTargetStudent,
@@ -230,11 +232,12 @@ export class WhatsAppService {
   }
 
   async sendApprovalNotification(student: WhatsAppStudentInput, enviadoPor?: string) {
+    const target = resolveStudentWhatsAppTarget(student);
     return this.dispatchTemplateEvent(
       student,
       'aprovacao_cadastro',
       [student.nome],
-      WhatsAppMessageBuilders.approval(student.nome),
+      WhatsAppMessageBuilders.approval(student.nome, target),
       enviadoPor
     );
   }
@@ -245,11 +248,13 @@ export class WhatsAppService {
     valorFormatado: string,
     enviadoPor?: string
   ) {
+    const target = resolveStudentWhatsAppTarget(student);
+    const mesFormatado = formatWhatsAppMonthRef(mesReferencia);
     return this.dispatchTemplateEvent(
       student,
       'lembrete_mensalidade',
-      [student.nome, mesReferencia, valorFormatado],
-      WhatsAppMessageBuilders.paymentReminder(student.nome, mesReferencia, valorFormatado),
+      [student.nome, mesFormatado, valorFormatado],
+      WhatsAppMessageBuilders.paymentReminder(student.nome, mesReferencia, valorFormatado, target),
       enviadoPor
     );
   }
@@ -260,11 +265,13 @@ export class WhatsAppService {
     valorFormatado: string,
     enviadoPor?: string
   ) {
+    const target = resolveStudentWhatsAppTarget(student);
+    const mesFormatado = formatWhatsAppMonthRef(mesReferencia);
     return this.dispatchTemplateEvent(
       student,
       'cobranca_atraso',
-      [student.nome, mesReferencia, valorFormatado],
-      WhatsAppMessageBuilders.paymentOverdue(student.nome, mesReferencia, valorFormatado),
+      [student.nome, mesFormatado, valorFormatado],
+      WhatsAppMessageBuilders.paymentOverdue(student.nome, mesReferencia, valorFormatado, target),
       enviadoPor
     );
   }
@@ -276,11 +283,14 @@ export class WhatsAppService {
     dataPagamento: string,
     enviadoPor?: string
   ) {
+    const target = resolveStudentWhatsAppTarget(student);
+    const mesFormatado = formatWhatsAppMonthRef(mesReferencia);
+    const dataFormatada = formatWhatsAppDate(dataPagamento);
     return this.dispatchTemplateEvent(
       student,
       'confirmacao_pagamento',
-      [student.nome, mesReferencia, valorFormatado, dataPagamento],
-      WhatsAppMessageBuilders.paymentConfirmed(student.nome, mesReferencia, valorFormatado, dataPagamento),
+      [student.nome, mesFormatado, valorFormatado, dataFormatada],
+      WhatsAppMessageBuilders.paymentConfirmed(student.nome, mesReferencia, valorFormatado, dataPagamento, target),
       enviadoPor
     );
   }
@@ -291,11 +301,12 @@ export class WhatsAppService {
     graus: number,
     enviadoPor?: string
   ) {
+    const target = resolveStudentWhatsAppTarget(student);
     return this.dispatchTemplateEvent(
       student,
       'aviso_graduacao',
       [student.nome, novaFaixa, String(graus)],
-      WhatsAppMessageBuilders.graduation(student.nome, novaFaixa, graus),
+      WhatsAppMessageBuilders.graduation(student.nome, novaFaixa, graus, target),
       enviadoPor
     );
   }
@@ -305,11 +316,12 @@ export class WhatsAppService {
     diasSemTreinar?: number,
     enviadoPor?: string
   ) {
+    const target = resolveStudentWhatsAppTarget(student);
     return this.dispatchTemplateEvent(
       student,
       'alerta_ausencia',
       [student.nome, String(diasSemTreinar || 7)],
-      WhatsAppMessageBuilders.absenceAlert(student.nome, diasSemTreinar),
+      WhatsAppMessageBuilders.absenceAlert(student.nome, diasSemTreinar, target),
       enviadoPor
     );
   }
@@ -330,11 +342,12 @@ export class WhatsAppService {
   }
 
   async sendBirthdayGreeting(student: WhatsAppStudentInput, enviadoPor?: string) {
+    const target = resolveStudentWhatsAppTarget(student);
     return this.dispatchTemplateEvent(
       student,
       'aniversario',
       [student.nome],
-      WhatsAppMessageBuilders.birthday(student.nome),
+      WhatsAppMessageBuilders.birthday(student.nome, target),
       enviadoPor
     );
   }
@@ -344,11 +357,12 @@ export class WhatsAppService {
     detalhe: string,
     enviadoPor?: string
   ) {
+    const target = resolveStudentWhatsAppTarget(student);
     return this.dispatchTemplateEvent(
       student,
       'alteracao_aula',
       [student.nome, detalhe],
-      WhatsAppMessageBuilders.scheduleChange(student.nome, detalhe),
+      WhatsAppMessageBuilders.scheduleChange(student.nome, detalhe, target),
       enviadoPor
     );
   }

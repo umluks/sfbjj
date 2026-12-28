@@ -266,7 +266,7 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
             href={SOCIAL_LINKS.INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 px-6 py-3 bg-gradient-to-r from-purple-800/80 via-pink-700/80 to-amber-600/80 hover:from-purple-700 hover:via-pink-600 hover:to-amber-500 border border-pink-500/30 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            className="btn-gold inline-flex items-center gap-2.5 px-6 py-3 font-black text-xs uppercase tracking-wider shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
           >
             <InstagramIcon className="w-4 h-4" />
             <span>Ver Todas as Publicações no @sfbjj_oficial</span>

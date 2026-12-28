@@ -458,7 +458,7 @@ export const TechniquesPage: React.FC = () => {
           <span className="text-xs font-bold uppercase tracking-wider">Carregando biblioteca de posições...</span>
         </div>
       ) : filteredTechniques.length === 0 ? (
-        <div className="card-premium p-12 text-center text-slate-500 text-xs italic">
+        <div className="card-premium p-12 text-center text-[#777777] text-xs italic">
           {selectedStatusTab === 'pendente'
             ? 'Nenhuma posição pendente de validação no momento.'
             : selectedStatusTab === 'minhas'
@@ -472,10 +472,10 @@ export const TechniquesPage: React.FC = () => {
             const embedUrl = getYoutubeEmbedUrl(tech.video_url);
 
             return (
-              <div key={tech.id} className="card-premium flex flex-col justify-between overflow-hidden relative">
+              <div key={tech.id} className="card-premium flex flex-col justify-between overflow-hidden relative p-0">
                 {/* Badges de Status de Validação */}
                 {tech.status === 'pendente' && (
-                  <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 flex items-center justify-between text-amber-400 text-[10px] font-black uppercase tracking-wider">
+                  <div className="bg-[#D4AF37]/15 border-b border-[#D4AF37]/30 px-4 py-2 flex items-center justify-between text-[#D4AF37] text-[10px] font-black uppercase tracking-wider">
                     <span className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" />
                       Pendente de Validação pelo ADM
@@ -494,7 +494,7 @@ export const TechniquesPage: React.FC = () => {
                       {tech.validado_por && <span>Avaliado por: {tech.validado_por}</span>}
                     </div>
                     {tech.feedback_admin && (
-                      <p className="normal-case text-[11px] text-red-300/90 font-medium italic mt-0.5">
+                      <p className="normal-case text-[11px] text-red-300 font-medium italic mt-0.5">
                         "{tech.feedback_admin}"
                       </p>
                     )}
@@ -508,18 +508,18 @@ export const TechniquesPage: React.FC = () => {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                           tech.categoria === 'Kids'
-                            ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20'
+                            ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30'
                             : tech.categoria === 'Adulto'
-                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                            : 'bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'
+                            ? 'bg-[#111111] text-[#F5F5F5] border border-[#777777]/30'
+                            : 'bg-[#777777]/15 text-[#F5F5F5] border border-[#777777]/30'
                         }`}>
                           {tech.categoria}
                         </span>
-                        <span className="inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-obsidian-900 text-zinc-400 border border-obsidian-800">
+                        <span className="inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#111111] text-[#777777] border border-[#777777]/25">
                           {tech.classificacao === 'Passagem' ? 'Passagem de Guarda' : tech.classificacao}
                         </span>
                       </div>
-                      <h3 className="text-base font-black text-slate-200 uppercase tracking-wide">
+                      <h3 className="text-base font-black text-[#F5F5F5] uppercase tracking-wide">
                         {tech.titulo}
                       </h3>
                     </div>
@@ -529,14 +529,14 @@ export const TechniquesPage: React.FC = () => {
                         <button
                           onClick={() => handleOpenEditModal(tech)}
                           title="Editar posição"
-                          className="p-1.5 rounded bg-obsidian-900 hover:bg-obsidian-850 border border-obsidian-800 text-zinc-400 hover:text-white transition-colors"
+                          className="p-1.5 rounded bg-[#111111] hover:bg-[#222222] border border-[#777777]/30 text-[#F5F5F5] hover:text-[#D4AF37] transition-colors"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDelete(tech.id)}
                           title="Excluir posição"
-                          className="p-1.5 rounded bg-obsidian-900 hover:bg-red-950/20 border border-obsidian-800 hover:border-red-900/30 text-zinc-400 hover:text-red-400 transition-colors"
+                          className="p-1.5 rounded bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 hover:text-red-300 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -548,7 +548,7 @@ export const TechniquesPage: React.FC = () => {
                   {tech.video_url && (
                     <div className="pt-2">
                       {embedUrl ? (
-                        <div className="relative aspect-video w-full rounded border border-obsidian-800 overflow-hidden bg-obsidian-950">
+                        <div className="relative aspect-video w-full rounded border border-[#777777]/30 overflow-hidden bg-[#111111]">
                           <iframe
                             src={embedUrl}
                             title={`Vídeo demonstrativo: ${tech.titulo}`}
@@ -562,13 +562,13 @@ export const TechniquesPage: React.FC = () => {
                           href={tech.video_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center justify-between p-3.5 bg-obsidian-900 hover:bg-obsidian-850 border border-obsidian-800 rounded text-xs font-semibold text-zinc-350 hover:text-white transition-all group"
+                          className="flex items-center justify-between p-3.5 bg-[#111111] hover:bg-[#222222] border border-[#777777]/30 rounded text-xs font-semibold text-[#F5F5F5] hover:text-[#D4AF37] transition-all group"
                         >
                           <span className="flex items-center gap-2">
-                            <Video className="w-4 h-4 text-zinc-500 group-hover:text-zinc-300 transition-colors" />
+                            <Video className="w-4 h-4 text-[#D4AF37]" />
                             Assistir demonstração da técnica
                           </span>
-                          <ExternalLink className="w-3.5 h-3.5 text-zinc-500" />
+                          <ExternalLink className="w-3.5 h-3.5 text-[#777777] group-hover:text-[#D4AF37]" />
                         </a>
                       )}
                     </div>
@@ -576,11 +576,11 @@ export const TechniquesPage: React.FC = () => {
 
                   {/* Ações de Validação pelo Administrador */}
                   {isEditor && tech.status === 'pendente' && (
-                    <div className="pt-4 border-t border-obsidian-850 flex items-center justify-end gap-3">
+                    <div className="pt-4 border-t border-[#777777]/20 flex items-center justify-end gap-3">
                       <button
                         onClick={() => handleOpenRejectModal(tech)}
                         disabled={validating}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-red-950/30 hover:bg-red-900/40 border border-red-900/50 text-red-300 text-xs font-bold uppercase rounded-none transition-all"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-bold uppercase rounded-lg transition-all"
                       >
                         <XCircle className="w-4 h-4 text-red-400" />
                         Rejeitar Posição
@@ -588,7 +588,7 @@ export const TechniquesPage: React.FC = () => {
                       <button
                         onClick={() => handleApproveTechnique(tech)}
                         disabled={validating}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase rounded-none transition-all shadow-sm"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase rounded-lg transition-all shadow-sm"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         Aprovar & Publicar
@@ -598,7 +598,7 @@ export const TechniquesPage: React.FC = () => {
                 </div>
 
                 {tech.created_at && (
-                  <div className="px-6 py-3 border-t border-obsidian-900 bg-obsidian-950/30 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+                  <div className="px-6 py-3 border-t border-[#777777]/20 bg-[#111111] flex items-center justify-between text-[10px] text-[#777777] font-mono">
                     <span>{tech.aluno_nome ? `Sugerido por ${tech.aluno_nome}` : 'Lançado em'}</span>
                     <span>{new Date(tech.created_at).toLocaleDateString('pt-BR')}</span>
                   </div>
@@ -612,24 +612,24 @@ export const TechniquesPage: React.FC = () => {
       {/* Modal de Cadastro / Edição / Sugestão */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="card-premium w-full max-w-lg overflow-hidden animate-scale-up text-left">
+          <div className="card-premium w-full max-w-lg overflow-hidden animate-scale-up text-left p-0">
             {/* Header Modal */}
-            <div className="flex items-center justify-between p-5 border-b border-obsidian-850">
-              <h2 className="text-sm font-black text-slate-200 uppercase tracking-widest flex items-center gap-2">
-                <BookOpen className="w-4.5 h-4.5 text-zinc-500" />
+            <div className="flex items-center justify-between p-5 border-b border-[#777777]/20 bg-[#111111]">
+              <h2 className="text-sm font-black text-[#F5F5F5] uppercase tracking-widest flex items-center gap-2">
+                <BookOpen className="w-4.5 h-4.5 text-[#D4AF37]" />
                 {editingTechnique ? 'Editar Posição' : isEditor ? 'Cadastrar Posição' : 'Sugerir Nova Posição'}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="text-[#777777] hover:text-[#F5F5F5] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {!isEditor && !editingTechnique && (
-              <div className="bg-sky-950/20 border-b border-sky-900/30 p-4 text-sky-300 text-xs flex items-start gap-2.5">
-                <MessageSquare className="w-4 h-4 shrink-0 mt-0.5 text-sky-400" />
+              <div className="bg-[#D4AF37]/10 border-b border-[#D4AF37]/25 p-4 text-[#F5F5F5] text-xs flex items-start gap-2.5">
+                <MessageSquare className="w-4 h-4 shrink-0 mt-0.5 text-[#D4AF37]" />
                 <p className="leading-relaxed">
                   Sua sugestão de posição será enviada para validação da equipe de instrução. Após a análise, você receberá uma notificação sobre a publicação.
                 </p>
@@ -639,14 +639,14 @@ export const TechniquesPage: React.FC = () => {
             {/* Form Modal */}
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <label className="text-[10px] font-bold text-[#F5F5F5]/80 uppercase tracking-wider">
                   Título da Posição *
                 </label>
                 <input
                   type="text"
                   required
                   placeholder="Ex: Passagem de Guarda Emborrachando"
-                  className="w-full bg-obsidian-950/70 border border-obsidian-750 focus:border-slate-500 rounded px-3 py-2.5 text-xs text-slate-200 focus:outline-none transition-colors"
+                  className="input-premium w-full text-xs"
                   value={formData.titulo}
                   onChange={e => setFormData(prev => ({ ...prev, titulo: e.target.value }))}
                 />
@@ -654,11 +654,11 @@ export const TechniquesPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <label className="text-[10px] font-bold text-[#F5F5F5]/80 uppercase tracking-wider">
                     Categoria/Turma *
                   </label>
                   <select
-                    className="w-full bg-obsidian-950/70 border border-obsidian-750 focus:border-slate-500 rounded px-3 py-2.5 text-xs text-slate-200 focus:outline-none transition-colors"
+                    className="input-premium w-full text-xs"
                     value={formData.categoria}
                     onChange={e =>
                       setFormData(prev => ({
@@ -674,11 +674,11 @@ export const TechniquesPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <label className="text-[10px] font-bold text-[#F5F5F5]/80 uppercase tracking-wider">
                     Classificação da Posição *
                   </label>
                   <select
-                    className="w-full bg-obsidian-950/70 border border-obsidian-750 focus:border-slate-500 rounded px-3 py-2.5 text-xs text-slate-200 focus:outline-none transition-colors"
+                    className="input-premium w-full text-xs"
                     value={formData.classificacao}
                     onChange={e =>
                       setFormData(prev => ({
@@ -699,31 +699,31 @@ export const TechniquesPage: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <label className="text-[10px] font-bold text-[#F5F5F5]/80 uppercase tracking-wider">
                   URL do Vídeo (YouTube/Outro)
                 </label>
                 <input
                   type="url"
                   placeholder="https://www.youtube.com/watch?v=..."
-                  className="w-full bg-obsidian-950/70 border border-obsidian-750 focus:border-slate-500 rounded px-3 py-2.5 text-xs text-slate-200 focus:outline-none transition-colors"
+                  className="input-premium w-full text-xs"
                   value={formData.video_url}
                   onChange={e => setFormData(prev => ({ ...prev, video_url: e.target.value }))}
                 />
               </div>
 
               {/* Botões do Modal */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-obsidian-850 mt-5">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#777777]/20 mt-5">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-obsidian-750 hover:bg-obsidian-900 text-zinc-400 hover:text-white text-xs font-bold uppercase rounded-none transition-all"
+                  className="btn-obsidian px-4 py-2 text-xs font-bold uppercase"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-white text-obsidian-950 text-xs font-black uppercase rounded-none transition-all disabled:opacity-50"
+                  className="btn-gold flex items-center gap-2 px-5 py-2.5 text-xs font-black uppercase"
                 >
                   {submitting ? (
                     <>
@@ -746,54 +746,54 @@ export const TechniquesPage: React.FC = () => {
       {/* Modal de Rejeição de Posição (para ADM) */}
       {rejectModalOpen && techniqueToReject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="card-premium w-full max-w-md overflow-hidden animate-scale-up text-left">
-            <div className="flex items-center justify-between p-5 border-b border-obsidian-850">
+          <div className="card-premium w-full max-w-md overflow-hidden animate-scale-up text-left p-0">
+            <div className="flex items-center justify-between p-5 border-b border-[#777777]/20 bg-[#111111]">
               <h2 className="text-sm font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
                 <XCircle className="w-4.5 h-4.5" />
                 Rejeitar Sugestão de Posição
               </h2>
               <button
                 onClick={() => setRejectModalOpen(false)}
-                className="text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="text-[#777777] hover:text-[#F5F5F5] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleConfirmReject} className="p-5 space-y-4">
-              <div className="p-3 bg-obsidian-950 border border-obsidian-850 rounded text-xs space-y-1">
-                <span className="text-[10px] text-zinc-500 uppercase font-black">Posição Avaliada:</span>
-                <p className="font-bold text-slate-200">{techniqueToReject.titulo}</p>
+              <div className="p-3 bg-[#111111] border border-[#777777]/25 rounded text-xs space-y-1">
+                <span className="text-[10px] text-[#777777] uppercase font-black">Posição Avaliada:</span>
+                <p className="font-bold text-[#F5F5F5]">{techniqueToReject.titulo}</p>
                 {techniqueToReject.aluno_nome && (
-                  <p className="text-[10px] text-zinc-400">Enviada por: {techniqueToReject.aluno_nome}</p>
+                  <p className="text-[10px] text-[#777777]">Enviada por: {techniqueToReject.aluno_nome}</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <label className="text-[10px] font-bold text-[#F5F5F5]/80 uppercase tracking-wider">
                   Motivo da Não Aprovação (Feedback ao Aluno)
                 </label>
                 <textarea
                   rows={3}
                   placeholder="Ex: O vídeo enviado possui baixa resolução ou a técnica já foi cadastrada previamente."
-                  className="w-full bg-obsidian-950/70 border border-obsidian-750 focus:border-slate-500 rounded px-3 py-2 text-xs text-slate-200 focus:outline-none transition-colors"
+                  className="input-premium w-full text-xs"
                   value={rejectionFeedback}
                   onChange={e => setRejectionFeedback(e.target.value)}
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-obsidian-850">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#777777]/20">
                 <button
                   type="button"
                   onClick={() => setRejectModalOpen(false)}
-                  className="px-4 py-2 border border-obsidian-750 hover:bg-obsidian-900 text-zinc-400 hover:text-white text-xs font-bold uppercase rounded-none transition-all"
+                  className="btn-obsidian px-4 py-2 text-xs font-bold uppercase"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={validating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase rounded-none transition-all disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase rounded-lg transition-all disabled:opacity-50"
                 >
                   {validating ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

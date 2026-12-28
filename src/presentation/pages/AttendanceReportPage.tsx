@@ -1,10 +1,27 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Calendar, Search, Users, Award, BarChart2, Filter, Download, RefreshCw } from 'lucide-react';
+import {
+  Calendar,
+  Search,
+  Users,
+  Award,
+  BarChart2,
+  Filter,
+  Download,
+  RefreshCw,
+  MessageCircle,
+  Bell,
+  Check,
+  UserX,
+} from 'lucide-react';
 import { useStudents } from '@/application/contexts/StudentsContext';
 import { attendanceService } from '@/application/services/attendanceService';
+import { whatsappService } from '@/application/services/whatsappService';
+import { notificationService } from '@/application/services/notificationService';
 import type { Frequencia } from '@/domain/models/attendance';
+import type { Aluno } from '@/domain/models/student';
 import { formatDate } from '@/utils/formatters';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { getFirstAndLastName, resolveStudentWhatsAppTarget, WhatsAppMessageBuilders } from '@/utils/whatsapp';
 
 export const AttendanceReportPage: React.FC = () => {
   const { students } = useStudents();
@@ -35,6 +52,10 @@ export const AttendanceReportPage: React.FC = () => {
   const [attendances, setAttendances] = useState<Frequencia[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notifyingId, setNotifyingId] = useState<number | null>(null);
+  const [notifyingBulk, setNotifyingBulk] = useState(false);
+  const [notifiedPortalIds, setNotifiedPortalIds] = useState<Record<number, boolean>>({});
+  const [notifyFeedback, setNotifyFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const fetchReport = useCallback(async () => {
     setLoading(true);
@@ -120,6 +141,124 @@ export const AttendanceReportPage: React.FC = () => {
       bestCategory: bestCategoryCount > 0 ? `${bestCategory} (${bestCategoryCount}x)` : 'Nenhuma'
     };
   }, [attendances]);
+
+  // Alunos ativos sem presença no período filtrado
+  const periodDays = useMemo(() => {
+    if (!startDate || !endDate) return 7;
+    const start = new Date(`${startDate}T00:00:00`);
+    const end = new Date(`${endDate}T00:00:00`);
+    const diff = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    return diff > 0 ? diff : 7;
+  }, [startDate, endDate]);
+
+  const absentStudents = useMemo(() => {
+    const presentIds = new Set(attendances.map(a => a.alunoId));
+    return students.filter(s => {
+      if (s.status !== 'Ativo') return false;
+      if (selectedAlunoId && s.id !== Number(selectedAlunoId)) return false;
+      if ((selectedCategory === 'Adulto' || selectedCategory === 'Kids') && s.turma !== selectedCategory) {
+        return false;
+      }
+      return !presentIds.has(s.id);
+    });
+  }, [students, attendances, selectedAlunoId, selectedCategory]);
+
+  const handleSendWhatsAppAbsence = async (student: Aluno) => {
+    setNotifyFeedback(null);
+    const target = resolveStudentWhatsAppTarget(student);
+    const res = await whatsappService.openManualWhatsApp(
+      student,
+      WhatsAppMessageBuilders.absenceAlert(student.nome, periodDays, target),
+      'alerta_ausencia'
+    );
+    if (!res.success && res.message) {
+      setNotifyFeedback({ type: 'error', text: res.message });
+    }
+  };
+
+  const handleSendWhatsAppAttendance = async (att: Frequencia) => {
+    setNotifyFeedback(null);
+    const student = students.find(s => s.id === att.alunoId);
+    if (!student) {
+      setNotifyFeedback({ type: 'error', text: 'Cadastro completo do aluno não encontrado para abrir o WhatsApp.' });
+      return;
+    }
+    const target = resolveStudentWhatsAppTarget(student);
+    const res = await whatsappService.openManualWhatsApp(
+      student,
+      WhatsAppMessageBuilders.studentContact(student.nome, target),
+      'contato_manual'
+    );
+    if (!res.success && res.message) {
+      setNotifyFeedback({ type: 'error', text: res.message });
+    }
+  };
+
+  const handleSendPortalNotification = async (student: Aluno, mode: 'ausencia' | 'presenca') => {
+    setNotifyingId(student.id);
+    setNotifyFeedback(null);
+    try {
+      const titulo =
+        mode === 'ausencia'
+          ? 'Sentimos sua falta no tatame! 🥋'
+          : 'Parabéns pela frequência nos treinos! 🥋';
+      const displayName = getFirstAndLastName(student.nome);
+      const mensagem =
+        mode === 'ausencia'
+          ? `Oi, ${displayName}! Notamos que você não registrou treinos entre ${formatDate(startDate)} e ${formatDate(endDate)}. Tá tudo bem por aí? Bora voltar pro tatame!`
+          : `Oss, ${displayName}! Seguimos acompanhando sua evolução e presença nos treinos. Continue firme!`;
+
+      await notificationService.createNotification({
+        aluno_id: student.id,
+        titulo,
+        mensagem,
+        tipo: 'info',
+      });
+      setNotifiedPortalIds(prev => ({ ...prev, [student.id]: true }));
+      setNotifyFeedback({
+        type: 'success',
+        text: `Notificação enviada no portal para ${student.nome}.`,
+      });
+    } catch (err: unknown) {
+      setNotifyFeedback({
+        type: 'error',
+        text: getErrorMessage(err, 'Erro ao enviar notificação no portal.'),
+      });
+    } finally {
+      setNotifyingId(null);
+    }
+  };
+
+  const handleNotifyAllAbsentPortal = async () => {
+    if (absentStudents.length === 0) return;
+    setNotifyingBulk(true);
+    setNotifyFeedback(null);
+    let successCount = 0;
+
+    for (const student of absentStudents) {
+      try {
+        await notificationService.createNotification({
+          aluno_id: student.id,
+          titulo: 'Sentimos sua falta no tatame! 🥋',
+          mensagem: `Oi, ${getFirstAndLastName(student.nome)}! Notamos que você não registrou treinos entre ${formatDate(startDate)} e ${formatDate(endDate)}. Bora voltar pro tatame!`,
+          tipo: 'info',
+        });
+        successCount += 1;
+        setNotifiedPortalIds(prev => ({ ...prev, [student.id]: true }));
+      } catch {
+        // segue para os próximos alunos
+      }
+    }
+
+    setNotifyingBulk(false);
+    setNotifyFeedback({
+      type: successCount > 0 ? 'success' : 'error',
+      text:
+        successCount > 0
+          ? `${successCount} de ${absentStudents.length} aluno(s) ausente(s) notificado(s) no portal.`
+          : 'Não foi possível enviar notificações no portal.',
+    });
+  };
 
   // Exportar histórico para CSV
   const handleExportCSV = () => {
@@ -285,6 +424,93 @@ export const AttendanceReportPage: React.FC = () => {
       </div>
 
       {/* Resultados */}
+      {notifyFeedback && (
+        <div
+          className={`p-3.5 rounded-xl border text-xs font-bold ${
+            notifyFeedback.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
+              : 'bg-red-500/10 border-red-500/25 text-red-400'
+          }`}
+        >
+          {notifyFeedback.text}
+        </div>
+      )}
+
+      {/* Alunos Ausentes no Período */}
+      {!loading && absentStudents.length > 0 && (
+        <div className="bg-obsidian-900/30 border border-obsidian-850 rounded-2xl p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-obsidian-850 pb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
+                <UserX className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-xs font-black text-slate-200 uppercase tracking-widest">
+                  Alunos sem presença no período ({absentStudents.length})
+                </h2>
+                <p className="text-[11px] text-zinc-500 mt-0.5">
+                  Envie um lembrete via WhatsApp ou notificação no portal para incentivar o retorno ao tatame.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleNotifyAllAbsentPortal()}
+              disabled={notifyingBulk}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/30 text-gold-400 text-[11px] font-black uppercase tracking-wider transition-all disabled:opacity-50 self-start sm:self-auto"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              {notifyingBulk ? 'Notificando...' : 'Notificar Todos no Portal'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-72 overflow-y-auto pr-1">
+            {absentStudents.map(student => {
+              const isSent = Boolean(notifiedPortalIds[student.id]);
+              return (
+                <div
+                  key={student.id}
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-obsidian-950/70 border border-obsidian-800/90"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-200 truncate">{student.nome}</p>
+                    <p className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">
+                      {student.turma} • {student.faixa}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void handleSendWhatsAppAbsence(student)}
+                      className="p-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
+                      title={student.turma === 'Kids' ? 'Avisar responsável via WhatsApp' : 'Avisar aluno via WhatsApp'}
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleSendPortalNotification(student, 'ausencia')}
+                      disabled={notifyingId === student.id}
+                      className={`p-2 rounded-lg border transition-all disabled:opacity-50 ${
+                        isSent
+                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                          : 'bg-gold-500/10 hover:bg-gold-500/20 border-gold-500/25 text-gold-400'
+                      }`}
+                      title="Enviar notificação no portal do aluno"
+                    >
+                      {isSent ? <Check className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Resultados */}
       <div className="bg-obsidian-900/20 border border-obsidian-850 rounded-2xl p-6">
         {error && (
           <div className="p-4 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl mb-4 text-xs font-bold">
@@ -313,6 +539,7 @@ export const AttendanceReportPage: React.FC = () => {
                   <th className="py-3 px-4">Horário Check-in</th>
                   <th className="py-3 px-4">Aula / Professor / Local</th>
                   <th className="py-3 px-4">Turma / Categoria</th>
+                  <th className="py-3 px-4 text-right">Notificar</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-obsidian-900 text-xs text-slate-350">
@@ -358,6 +585,38 @@ export const AttendanceReportPage: React.FC = () => {
                           {att.aulaCategoria || att.turmaNome || 'Geral'}
                         </span>
                       )}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => void handleSendWhatsAppAttendance(att)}
+                          className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
+                          title="Enviar mensagem via WhatsApp"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        </button>
+                        {(() => {
+                          const student = students.find(s => s.id === att.alunoId);
+                          if (!student) return null;
+                          const isSent = Boolean(notifiedPortalIds[student.id]);
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => void handleSendPortalNotification(student, 'presenca')}
+                              disabled={notifyingId === student.id}
+                              className={`p-1.5 rounded-lg border transition-all disabled:opacity-50 ${
+                                isSent
+                                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                                  : 'bg-gold-500/10 hover:bg-gold-500/20 border-gold-500/25 text-gold-400'
+                              }`}
+                              title="Enviar notificação no portal"
+                            >
+                              {isSent ? <Check className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
+                            </button>
+                          );
+                        })()}
+                      </div>
                     </td>
                   </tr>
                 ))}

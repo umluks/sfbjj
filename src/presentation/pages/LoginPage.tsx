@@ -68,10 +68,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-obsidian-950 px-4 py-12 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-[#111111] px-4 py-12 relative overflow-hidden">
       {/* Backgrounds */}
-      <div className="absolute top-[-25%] left-[-15%] w-[600px] h-[600px] rounded-full bg-slate-500/5 blur-[160px] pointer-events-none" />
-      <div className="absolute bottom-[-25%] right-[-15%] w-[650px] h-[650px] rounded-full bg-slate-500/5 blur-[160px] pointer-events-none" />
+      <div className="absolute top-[-25%] left-[-15%] w-[600px] h-[600px] rounded-full bg-[#D4AF37]/5 blur-[160px] pointer-events-none" />
+      <div className="absolute bottom-[-25%] right-[-15%] w-[650px] h-[650px] rounded-full bg-[#777777]/5 blur-[160px] pointer-events-none" />
 
       {/* Main Container */}
       <div className="w-full max-w-md z-10">
@@ -85,8 +85,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
           type="button"
         >
           <div className="relative mb-4">
-            <div className="absolute -inset-1.5 bg-gradient-to-r from-slate-200/20 to-slate-400/20 rounded-full blur opacity-45 group-hover:opacity-75 transition duration-500" />
-            <div className="relative p-1.5 bg-obsidian-900 border border-obsidian-850 rounded-full flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform duration-300">
+            <div className="absolute -inset-1.5 bg-gradient-to-r from-[#D4AF37]/25 to-[#D4AF37]/10 rounded-full blur opacity-45 group-hover:opacity-80 transition duration-500" />
+            <div className="relative p-1.5 bg-[#111111] border border-[#D4AF37]/40 rounded-full flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform duration-300">
               <img
                 src={logoSFBJJ}
                 alt="Sagrada Família BJJ Logo"
@@ -97,33 +97,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
                   if (fb) fb.classList.remove('hidden');
                 }}
               />
-              <Flame className="w-10 h-10 text-slate-300 fallback-icon hidden" />
+              <Flame className="w-10 h-10 text-[#D4AF37] fallback-icon hidden" />
             </div>
           </div>
-          <h1 className="text-xl font-black tracking-wider text-slate-100 uppercase leading-none group-hover:text-white transition-colors">
-            Sagrada Família <span className="text-gold-550 font-black">BJJ</span>
+          <h1 className="text-xl font-black tracking-wider text-[#F5F5F5] uppercase leading-none group-hover:text-white transition-colors">
+            Sagrada Família <span className="text-[#D4AF37] font-black">BJJ</span>
           </h1>
-          <p className="text-[10px] text-slate-550 font-bold tracking-widest uppercase mt-2 group-hover:text-slate-400 transition-colors">
+          <p className="text-[10px] text-[#777777] font-bold tracking-widest uppercase mt-2 group-hover:text-[#F5F5F5]/80 transition-colors">
             Portal do Aluno & Gestão
           </p>
         </button>
 
-        {/* Glassmorphic Login Card */}
-        <div className="bg-obsidian-800/40 border border-obsidian-750/60 rounded-2xl p-8 shadow-2xl backdrop-blur-lg relative overflow-hidden">
-          <h2 className="text-base font-bold text-slate-250 mb-6 text-center tracking-wide">
+        {/* Card de Login (Dark Carbono Unificado #181818) */}
+        <div className="bg-[#181818] text-[#F5F5F5] border border-[#777777]/20 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
+          <h2 className="text-base font-bold text-[#F5F5F5] mb-6 text-center tracking-wide">
             Acesse sua Conta
           </h2>
 
           {infoMsg && (
             <div className="mb-6 flex items-start gap-2.5 p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-emerald-400 text-xs animate-fade-in">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <span>{infoMsg}</span>
             </div>
           )}
 
           {error && (
             <div className="mb-6 flex items-start gap-2.5 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs animate-shake">
-              <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -131,25 +131,25 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* CPF / E-mail Input */}
             <div>
-              <label htmlFor="identifier" className="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
+              <label htmlFor="identifier" className="block text-[10px] font-black uppercase tracking-wider text-[#F5F5F5]/80 mb-2">
                 CPF (Aluno) ou E-mail (Admin/Professor)
               </label>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 group-focus-within:text-slate-300 transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#777777] group-focus-within:text-[#D4AF37] transition-colors">
                   <User className="w-4.5 h-4.5" />
                 </div>
                 <input
                   id="identifier"
                   type="text"
                   placeholder="CPF do aluno ou e-mail de admin/professor"
-                  className="w-full bg-obsidian-950/70 border border-obsidian-700 hover:border-obsidian-600 focus:border-slate-500 rounded-xl pl-11 pr-4 py-3.5 text-sm text-slate-200 placeholder:text-slate-650 focus:outline-none focus:ring-1 focus:ring-slate-500/25 transition-all"
+                  className="w-full bg-[#111111] border border-[#777777]/30 hover:border-[#777777]/60 focus:border-[#D4AF37] rounded-xl pl-11 pr-4 py-3.5 text-sm text-[#F5F5F5] placeholder:text-[#777777] focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/30 transition-all"
                   value={cpfInput}
                   onChange={(e) => handleIdentifierChange(e.target.value)}
                   disabled={loading}
                   required
                 />
               </div>
-              <p className="text-[10px] text-slate-500 mt-1 font-medium">
+              <p className="text-[10px] text-[#777777] mt-1 font-medium">
                 Alunos acessam o sistema utilizando o CPF. Administradores e Professores entram via e-mail.
               </p>
             </div>
@@ -157,27 +157,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
             {/* Password Input */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label htmlFor="password" className="block text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <label htmlFor="password" className="block text-[10px] font-black uppercase tracking-wider text-[#F5F5F5]/80">
                   Senha
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowForgotPasswordModal(true)}
-                  className="text-[11px] font-bold text-gold-450 hover:text-gold-400 hover:underline transition-colors focus:outline-none"
+                  className="text-[11px] font-bold text-[#777777] hover:text-[#D4AF37] hover:underline transition-colors focus:outline-none"
                   disabled={loading}
                 >
                   Esqueceu sua senha?
                 </button>
               </div>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 group-focus-within:text-slate-300 transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#777777] group-focus-within:text-[#D4AF37] transition-colors">
                   <Lock className="w-4.5 h-4.5" />
                 </div>
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
-                  className="w-full bg-obsidian-950/70 border border-obsidian-700 hover:border-obsidian-600 focus:border-slate-500 rounded-xl pl-11 pr-11 py-3.5 text-sm text-slate-200 placeholder:text-slate-650 focus:outline-none focus:ring-1 focus:ring-slate-500/25 transition-all"
+                  className="w-full bg-[#111111] border border-[#777777]/30 hover:border-[#777777]/60 focus:border-[#D4AF37] rounded-xl pl-11 pr-11 py-3.5 text-sm text-[#F5F5F5] placeholder:text-[#777777] focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/30 transition-all"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
@@ -186,7 +186,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300 focus:outline-none transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#777777] hover:text-[#F5F5F5] focus:outline-none transition-colors"
                   disabled={loading}
                 >
                   {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
@@ -197,12 +197,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-white text-obsidian-950 font-bold py-3.5 px-4 rounded-xl text-sm transition-all duration-300 shadow-lg shadow-white/5 active:scale-[0.98] disabled:opacity-50 disabled:scale-100"
+              className="w-full flex items-center justify-center gap-2 bg-[#D4AF37] hover:bg-[#C29B27] text-[#111111] font-bold py-3.5 px-4 rounded-xl text-sm transition-all duration-200 shadow-lg shadow-black/25 active:scale-[0.98] disabled:opacity-50 disabled:scale-100"
               disabled={loading}
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-obsidian-950" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#111111]" />
                   <span>Autenticando...</span>
                 </>
               ) : (
@@ -212,17 +212,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
           </form>
 
           {/* Divider e Cadastro de Aluno */}
-          <div className="mt-6 pt-5 border-t border-obsidian-750/60 text-center">
-            <p className="text-xs text-slate-400 font-medium mb-3">
+          <div className="mt-6 pt-5 border-t border-[#777777]/20 text-center">
+            <p className="text-xs text-[#777777] font-medium mb-3">
               Não tem uma conta ainda?
             </p>
             <button
               type="button"
               onClick={() => setShowRegisterModal(true)}
-              className="w-full py-2.5 px-4 rounded-xl bg-obsidian-950/80 hover:bg-obsidian-900 border border-gold-500/30 hover:border-gold-500/60 text-gold-450 hover:text-gold-400 font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#111111] hover:bg-[#222222] border border-[#777777]/30 hover:border-[#F5F5F5]/40 text-[#F5F5F5] font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md"
               disabled={loading}
             >
-              <UserPlus className="w-4 h-4" />
+              <UserPlus className="w-4 h-4 text-[#777777]" />
               <span>Criar Conta de Aluno</span>
             </button>
           </div>
@@ -234,7 +234,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
             onBackToLanding();
             window.scrollTo({ top: 0 });
           }}
-          className="mt-6 flex items-center justify-center gap-2 text-xs font-bold text-slate-450 hover:text-slate-350 transition-colors w-full focus:outline-none"
+          className="mt-6 flex items-center justify-center gap-2 text-xs font-bold text-[#777777] hover:text-[#D4AF37] transition-colors w-full focus:outline-none"
           disabled={loading}
         >
           <ArrowLeft className="w-3.5 h-3.5" />

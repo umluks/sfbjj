@@ -20,7 +20,7 @@ export const Footer: React.FC<FooterProps> = ({
   onAccessLogin
 }) => {
   return (
-    <footer className="bg-obsidian-950 border-t border-obsidian-900">
+    <footer className="bg-[#111111] border-t border-[#777777]/20">
       {/* Seção de Destaque da Instalação do PWA */}
       <PWAInstallSection />
 
@@ -35,16 +35,16 @@ export const Footer: React.FC<FooterProps> = ({
             <img
               src={logoSFBJJ}
               alt="Logo SFBJJ"
-              className="w-12 h-12 rounded-full border border-obsidian-800 object-cover group-hover:scale-105 transition-transform duration-300"
+              className="w-12 h-12 rounded-full border border-[#D4AF37]/40 object-cover group-hover:scale-105 transition-transform duration-300"
               loading="lazy"
               width={48}
               height={48}
             />
-            <span className="font-black text-sm tracking-wider text-slate-100 uppercase leading-none">
-              Sagrada Família <span className="text-zinc-400">BJJ</span>
+            <span className="font-black text-sm tracking-wider text-[#F5F5F5] uppercase leading-none">
+              Sagrada Família <span className="text-[#D4AF37]">BJJ</span>
             </span>
           </button>
-          <p className="text-xs text-slate-450 max-w-sm leading-relaxed font-medium">
+          <p className="text-xs text-[#777777] max-w-sm leading-relaxed font-medium">
             Dojo tradicional focado no desenvolvimento marcial de excelência técnica, mentalidade de alta performance e princípios espirituais e morais.
           </p>
           <div className="pt-2">
@@ -52,9 +52,9 @@ export const Footer: React.FC<FooterProps> = ({
               href={SOCIAL_LINKS.INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-3 py-2 bg-obsidian-900 border border-obsidian-850 hover:border-gold-500/40 text-slate-300 hover:text-gold-400 transition-all duration-300 text-xs font-bold uppercase tracking-wider group"
+              className="inline-flex items-center gap-2.5 px-3 py-2 bg-[#181818] border border-[#777777]/30 hover:border-[#D4AF37] text-[#F5F5F5] hover:text-[#D4AF37] transition-all duration-300 text-xs font-bold uppercase tracking-wider group"
             >
-              <InstagramIcon className="w-4 h-4 text-gold-450 group-hover:scale-110 transition-transform" />
+              <InstagramIcon className="w-4 h-4 text-[#D4AF37] group-hover:scale-110 transition-transform" />
               <span>{SOCIAL_LINKS.INSTAGRAM_HANDLE}</span>
             </a>
           </div>
@@ -62,42 +62,42 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* Links Rápidos */}
         <div>
-          <h5 className="font-black text-xs text-slate-200 uppercase tracking-widest mb-5">
+          <h5 className="font-black text-xs text-[#F5F5F5] uppercase tracking-widest mb-5">
             Navegação
           </h5>
-          <ul className="space-y-3 text-xs text-slate-450 font-bold uppercase tracking-wider">
+          <ul className="space-y-3 text-xs text-[#777777] font-bold uppercase tracking-wider">
             {announcements && announcements.length > 0 && (
               <li>
-                <a href="#avisos" className="hover:text-slate-200 transition-colors">Avisos</a>
+                <a href="#avisos" className="hover:text-[#D4AF37] transition-colors">Avisos</a>
               </li>
             )}
             <li>
-              <a href="#valores" className="hover:text-slate-200 transition-colors">Nossos Pilares</a>
+              <a href="#valores" className="hover:text-[#D4AF37] transition-colors">Nossos Pilares</a>
             </li>
             <li>
-              <a href="#regras" className="hover:text-slate-200 transition-colors">Regras do Tatame</a>
+              <a href="#regras" className="hover:text-[#D4AF37] transition-colors">Regras do Tatame</a>
             </li>
             <li>
               <button
                 onClick={() => setShowGraduationModal(true)}
-                className="hover:text-slate-200 transition-colors text-left uppercase font-bold"
+                className="hover:text-[#D4AF37] transition-colors text-left uppercase font-bold"
               >
                 Regras IBJJF
               </button>
             </li>
             <li>
-              <a href="#horarios" className="hover:text-slate-200 transition-colors">Horários</a>
+              <a href="#horarios" className="hover:text-[#D4AF37] transition-colors">Horários</a>
             </li>
             <li>
-              <a href="#instagram" className="hover:text-slate-200 transition-colors">Instagram</a>
+              <a href="#instagram" className="hover:text-[#D4AF37] transition-colors">Instagram</a>
             </li>
             <li>
-              <a href="#contato" className="hover:text-slate-200 transition-colors">Contato</a>
+              <a href="#contato" className="hover:text-[#D4AF37] transition-colors">Contato</a>
             </li>
             <li>
               <button
                 onClick={onAccessLogin}
-                className="hover:text-slate-200 transition-colors text-left font-bold"
+                className="hover:text-[#D4AF37] transition-colors text-left font-bold"
               >
                 Acessar Portal
               </button>
@@ -107,23 +107,23 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* Assinatura / Desenvolvimento */}
         <div>
-          <h5 className="font-black text-xs text-slate-200 uppercase tracking-widest mb-5">
+          <h5 className="font-black text-xs text-[#F5F5F5] uppercase tracking-widest mb-5">
             Plataforma
           </h5>
-          <div className="flex items-start gap-3.5 bg-obsidian-900/35 border border-obsidian-850 p-4">
+          <div className="flex items-start gap-3.5 bg-[#181818] border border-[#777777]/20 p-4">
             <img
               src={logoLucas}
               alt="Logo Lucas dos Anjos"
-              className="w-10 h-10 rounded-full border border-obsidian-800 object-cover mt-0.5"
+              className="w-10 h-10 rounded-full border border-[#777777]/30 object-cover mt-0.5"
               loading="lazy"
               width={40}
               height={40}
             />
             <div className="space-y-2">
-              <p className="text-xs text-slate-450 leading-relaxed font-semibold">
+              <p className="text-xs text-[#777777] leading-relaxed font-semibold">
                 Exclusivo para membros e gestão interna da Sagrada Família BJJ. Desenvolvido por Lucas dos Anjos.
               </p>
-              <p className="text-[10px] text-slate-500 font-mono tracking-wider">
+              <p className="text-[10px] text-[#777777] font-mono tracking-wider">
                 VERSÃO {import.meta.env.VITE_APP_VERSION || '1.0.0'}
               </p>
             </div>
@@ -132,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({
       </div>
 
       {/* Créditos no rodapé final */}
-      <div className="max-w-7xl mx-auto border-t border-obsidian-900/60 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-slate-550 tracking-wider font-bold uppercase">
+      <div className="max-w-7xl mx-auto border-t border-[#777777]/20 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-[#777777] tracking-wider font-bold uppercase">
         <span>
           © 2026 Sagrada Família BJJ. Todos os direitos reservados.
         </span>

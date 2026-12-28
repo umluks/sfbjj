@@ -418,6 +418,321 @@ export class EmailService {
       return { success: false, message: errorMessage };
     }
   }
+
+  /**
+   * Escapa caracteres especiais de HTML para evitar injeção em conteúdos dinâmicos de e-mail.
+   */
+  private escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /**
+   * Gera o template HTML de comunicado geral enviado a partir do Mural de Avisos.
+   */
+  generateAnnouncementEmailHtml(
+    nomeUsuario: string,
+    titulo: string,
+    conteudo: string,
+    platformUrl?: string
+  ): string {
+    const baseUrl =
+      platformUrl ||
+      import.meta.env?.VITE_PLATFORM_URL ||
+      (typeof window !== 'undefined' ? window.location.origin : 'https://sagradafamiliabjj.com.br');
+    const safeNome = this.escapeHtml(nomeUsuario);
+    const safeTitulo = this.escapeHtml(titulo);
+    const safeConteudo = this.escapeHtml(conteudo).replace(/\r?\n/g, '<br />');
+
+    return `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${safeTitulo} - Sagrada Família BJJ</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0b0f17; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+  <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #0b0f17; padding: 40px 10px;">
+    <tr>
+      <td align="center">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #141b27; border-radius: 16px; border: 1px solid #243045; overflow: hidden;">
+          <tr>
+            <td align="center" style="padding: 28px 24px; background-color: #0f172a; border-bottom: 2px solid #d4af37;">
+              <div style="font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: 2px; text-transform: uppercase;">
+                🥋 SAGRADA FAMÍLIA <span style="color: #d4af37;">BJJ</span>
+              </div>
+              <div style="font-size: 11px; color: #94a3b8; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px;">
+                Comunicado Oficial
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 32px; color: #cbd5e1; font-size: 15px; line-height: 1.65;">
+              <p style="margin-top: 0; margin-bottom: 16px; color: #f8fafc; font-weight: 700;">
+                Oss, ${safeNome}! 🥋
+              </p>
+              <div style="background-color: #1e293b; border-left: 4px solid #d4af37; border-radius: 8px; padding: 18px 20px; margin: 18px 0;">
+                <h2 style="margin: 0 0 10px 0; font-size: 17px; color: #f8fafc;">
+                  📢 ${safeTitulo}
+                </h2>
+                <p style="margin: 0; font-size: 14px; color: #cbd5e1; line-height: 1.6;">
+                  ${safeConteudo}
+                </p>
+              </div>
+              <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-top: 28px;">
+                <tr>
+                  <td align="center">
+                    <a href="${baseUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; background-color: #d4af37; color: #0f172a; text-decoration: none; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; border-radius: 10px;">
+                      Acessar Portal SFBJJ
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding: 20px; background-color: #0b0f17; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px;">
+              Sagrada Família Brasília Jiu-Jitsu • Comunicado enviado pelo Portal SFBJJ
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+    `;
+  }
+
+  /**
+   * Envia um comunicado geral por e-mail para um aluno e registra o log de auditoria.
+   */
+  async sendAnnouncementEmail(
+    aluno: { id: number; nome: string; email?: string },
+    titulo: string,
+    conteudo: string,
+    enviadoPor?: string
+  ): Promise<{ success: boolean; message?: string }> {
+    const targetEmail = aluno.email?.trim();
+    const assunto = `📢 Comunicado SFBJJ: ${titulo}`;
+
+    if (!targetEmail || !targetEmail.includes('@')) {
+      const errorMsg = 'Aluno não possui e-mail de contato cadastrado ou e-mail é inválido.';
+      await this.recordLog({
+        aluno_id: aluno.id,
+        email_destino: targetEmail || 'não-cadastrado',
+        nome_usuario: aluno.nome,
+        assunto,
+        status: 'Falha',
+        erro: errorMsg,
+        enviado_por: enviadoPor,
+      });
+      return { success: false, message: errorMsg };
+    }
+
+    const htmlContent = this.generateAnnouncementEmailHtml(aluno.nome, titulo, conteudo);
+
+    try {
+      const result = await this.sendEmail({
+        to: targetEmail,
+        subject: assunto,
+        html: htmlContent,
+      });
+
+      await this.recordLog({
+        aluno_id: aluno.id,
+        email_destino: targetEmail,
+        nome_usuario: aluno.nome,
+        assunto,
+        status: 'Sucesso',
+        enviado_por: enviadoPor,
+      });
+
+      return result;
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      await this.recordLog({
+        aluno_id: aluno.id,
+        email_destino: targetEmail,
+        nome_usuario: aluno.nome,
+        assunto,
+        status: 'Falha',
+        erro: errorMessage,
+        enviado_por: enviadoPor,
+      });
+      return { success: false, message: errorMessage };
+    }
+  }
+
+  /**
+   * Gera o template HTML de cobrança de campanha/produto avulso.
+   */
+  generateCampaignChargeEmailHtml(
+    nomeUsuario: string,
+    tituloCampanha: string,
+    valorFormatado: string,
+    options?: {
+      detalhe?: string | null;
+      chavePix?: string | null;
+      dataLimite?: string | null;
+      platformUrl?: string;
+    }
+  ): string {
+    const baseUrl =
+      options?.platformUrl ||
+      import.meta.env?.VITE_PLATFORM_URL ||
+      (typeof window !== 'undefined' ? window.location.origin : 'https://sagradafamiliabjj.com.br');
+    const safeNome = this.escapeHtml(nomeUsuario);
+    const safeTitulo = this.escapeHtml(tituloCampanha);
+    const safeValor = this.escapeHtml(valorFormatado);
+    const safeDetalhe = options?.detalhe ? this.escapeHtml(options.detalhe) : '';
+    const safePix = options?.chavePix ? this.escapeHtml(options.chavePix) : '';
+    const safePrazo = options?.dataLimite ? this.escapeHtml(options.dataLimite) : '';
+
+    return `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cobrança ${safeTitulo} - Sagrada Família BJJ</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0b0f17; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+  <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #0b0f17; padding: 40px 10px;">
+    <tr>
+      <td align="center">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #141b27; border-radius: 16px; border: 1px solid #243045; overflow: hidden;">
+          <tr>
+            <td align="center" style="padding: 28px 24px; background-color: #0f172a; border-bottom: 2px solid #d4af37;">
+              <div style="font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: 2px; text-transform: uppercase;">
+                🥋 SAGRADA FAMÍLIA <span style="color: #d4af37;">BJJ</span>
+              </div>
+              <div style="font-size: 11px; color: #94a3b8; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px;">
+                Campanha / Produto
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 32px; color: #cbd5e1; font-size: 15px; line-height: 1.65;">
+              <p style="margin-top: 0; margin-bottom: 16px; color: #f8fafc; font-weight: 700;">
+                Oss, ${safeNome}! 🥋
+              </p>
+              <p style="margin-top: 0; margin-bottom: 18px;">
+                Segue o resumo da sua cobrança referente a <strong>${safeTitulo}</strong>:
+              </p>
+              <div style="background-color: #1e293b; border-left: 4px solid #d4af37; border-radius: 8px; padding: 18px 20px; margin: 18px 0;">
+                <p style="margin: 0 0 8px 0; font-size: 15px; color: #f8fafc;">
+                  <strong>Item:</strong> ${safeTitulo}
+                </p>
+                <p style="margin: 0 0 8px 0; font-size: 16px; color: #10b981;">
+                  <strong>Valor:</strong> ${safeValor}
+                </p>
+                ${safeDetalhe ? `<p style="margin: 0 0 8px 0; font-size: 14px; color: #cbd5e1;"><strong>Detalhe:</strong> ${safeDetalhe}</p>` : ''}
+                ${safePrazo ? `<p style="margin: 0 0 8px 0; font-size: 14px; color: #cbd5e1;"><strong>Prazo:</strong> ${safePrazo}</p>` : ''}
+                ${safePix ? `<p style="margin: 8px 0 0 0; font-size: 14px; color: #facc15;"><strong>Chave Pix:</strong> ${safePix}</p>` : ''}
+              </div>
+              <p style="font-size: 13px; color: #94a3b8; margin-bottom: 24px;">
+                Após o pagamento, envie o comprovante para a equipe da academia no WhatsApp ou presencialmente.
+              </p>
+              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                  <td align="center">
+                    <a href="${baseUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; background-color: #d4af37; color: #0f172a; text-decoration: none; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; border-radius: 10px;">
+                      Acessar Portal SFBJJ
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding: 20px; background-color: #0b0f17; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px;">
+              Sagrada Família Brasília Jiu-Jitsu • Cobrança de Campanha
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+    `;
+  }
+
+  /**
+   * Envia cobrança de campanha/produto por e-mail para um aluno e registra auditoria.
+   */
+  async sendCampaignChargeEmail(
+    aluno: { id: number; nome: string; email?: string },
+    tituloCampanha: string,
+    valorFormatado: string,
+    options?: {
+      detalhe?: string | null;
+      chavePix?: string | null;
+      dataLimite?: string | null;
+    },
+    enviadoPor?: string
+  ): Promise<{ success: boolean; message?: string }> {
+    const targetEmail = aluno.email?.trim();
+    const assunto = `🥋 Cobrança ${tituloCampanha} (${valorFormatado}) — SFBJJ`;
+
+    if (!targetEmail || !targetEmail.includes('@')) {
+      const errorMsg = 'Aluno não possui e-mail de contato cadastrado ou e-mail é inválido.';
+      await this.recordLog({
+        aluno_id: aluno.id,
+        email_destino: targetEmail || 'não-cadastrado',
+        nome_usuario: aluno.nome,
+        assunto,
+        status: 'Falha',
+        erro: errorMsg,
+        enviado_por: enviadoPor,
+      });
+      return { success: false, message: errorMsg };
+    }
+
+    const htmlContent = this.generateCampaignChargeEmailHtml(
+      aluno.nome,
+      tituloCampanha,
+      valorFormatado,
+      options
+    );
+
+    try {
+      const result = await this.sendEmail({
+        to: targetEmail,
+        subject: assunto,
+        html: htmlContent,
+      });
+
+      await this.recordLog({
+        aluno_id: aluno.id,
+        email_destino: targetEmail,
+        nome_usuario: aluno.nome,
+        assunto,
+        status: 'Sucesso',
+        enviado_por: enviadoPor,
+      });
+
+      return result;
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      await this.recordLog({
+        aluno_id: aluno.id,
+        email_destino: targetEmail,
+        nome_usuario: aluno.nome,
+        assunto,
+        status: 'Falha',
+        erro: errorMessage,
+        enviado_por: enviadoPor,
+      });
+      return { success: false, message: errorMessage };
+    }
+  }
 }
 
 export const emailService = new EmailService();

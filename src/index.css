@@ -5,6 +5,21 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-primary: #111111;
+    --color-secondary: #F5F5F5;
+    --color-accent: #D4AF37;
+    --color-neutral: #777777;
+
+    --background: var(--color-primary);
+    --surface: #181818;
+    --text-primary: var(--color-secondary);
+    --text-secondary: var(--color-neutral);
+    --text-on-dark: var(--color-secondary);
+    --border: rgba(119, 119, 119, 0.22);
+    --button-primary: var(--color-accent);
+  }
+
   *, ::before, ::after {
     box-sizing: border-box;
   }
@@ -23,7 +38,9 @@
   }
 
   body {
-    @apply bg-obsidian-900 text-slate-100 font-sans antialiased overflow-x-hidden;
+    background-color: var(--background);
+    color: var(--text-on-dark);
+    @apply font-sans antialiased overflow-x-hidden;
     color-scheme: dark;
     position: relative;
   }
@@ -40,37 +57,37 @@
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-obsidian-950;
+    background-color: #111111;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-obsidian-700 rounded-full hover:bg-gold-500 transition-colors;
+    @apply bg-[#2E2E2E] rounded-full hover:bg-[#D4AF37] transition-colors;
   }
 }
 
 @layer components {
   .btn-gold {
-    @apply bg-zinc-100 hover:bg-white text-zinc-950 font-bold px-5 py-2.5 rounded-none transition-all duration-300 shadow-lg shadow-black/20 flex items-center justify-center gap-2 active:scale-[0.97] border border-zinc-200 hover:shadow-gold-glow max-w-full;
+    @apply bg-[#D4AF37] hover:bg-[#C29B27] text-[#111111] font-bold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-lg shadow-black/30 flex items-center justify-center gap-2 active:scale-[0.98] border border-[#D4AF37] hover:shadow-gold-glow disabled:opacity-50 disabled:cursor-not-allowed max-w-full;
   }
 
   .btn-obsidian {
-    @apply bg-obsidian-900/60 border border-obsidian-800 hover:border-obsidian-600 hover:bg-obsidian-850 text-slate-200 px-5 py-2.5 rounded-none transition-all duration-300 flex items-center justify-center gap-2 active:scale-[0.97] backdrop-blur-sm max-w-full;
+    @apply bg-[#181818] border border-[#777777]/30 hover:border-[#F5F5F5]/40 hover:bg-[#222222] text-[#F5F5F5] px-5 py-2.5 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed max-w-full;
   }
 
   .card-premium {
-    @apply bg-obsidian-850/80 border border-obsidian-800 rounded-none p-4 sm:p-6 shadow-2xl backdrop-blur-lg transition-all duration-300 hover:border-zinc-500/20 hover:shadow-gold-glow max-w-full min-w-0;
+    @apply bg-[#181818] text-[#F5F5F5] border border-[#777777]/20 rounded-xl p-4 sm:p-6 shadow-xl transition-all duration-200 hover:border-[#777777]/40 max-w-full min-w-0;
   }
 
   .bg-glass {
-    @apply bg-obsidian-900/50 backdrop-blur-md border border-obsidian-850 max-w-full min-w-0;
+    @apply bg-[#111111]/85 backdrop-blur-md border border-[#777777]/20 max-w-full min-w-0;
   }
 
   .bg-glass-premium {
-    @apply bg-obsidian-850/45 backdrop-blur-xl border border-obsidian-800/60 shadow-2xl max-w-full min-w-0;
+    @apply bg-[#181818]/90 backdrop-blur-xl border border-[#777777]/20 text-[#F5F5F5] shadow-2xl max-w-full min-w-0;
   }
 
   .input-premium {
-    @apply bg-obsidian-950/80 border border-obsidian-800 rounded-none px-4 py-2.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-slate-400 focus:ring-0 transition-all duration-300 max-w-full;
+    @apply bg-[#111111] border border-[#777777]/30 rounded-lg px-4 py-2.5 text-[#F5F5F5] placeholder-[#777777] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/25 transition-all duration-200 max-w-full;
   }
 
   /* Previne overflow de tabelas e flexboxes no container pai */
@@ -191,13 +208,13 @@
 @keyframes soft-blink {
   0%, 100% {
     opacity: 1;
-    color: #fbbf24;
-    text-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+    color: #D4AF37;
+    text-shadow: 0 0 12px rgba(212, 175, 55, 0.55);
   }
   50% {
-    opacity: 0.65;
-    color: #fef08a;
-    text-shadow: 0 0 3px rgba(251, 191, 36, 0.2);
+    opacity: 0.7;
+    color: #EAD695;
+    text-shadow: 0 0 4px rgba(212, 175, 55, 0.25);
   }
 }
 

@@ -50,7 +50,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-screen max-w-full overflow-x-hidden bg-obsidian-950 text-slate-100 font-sans">
+    <div className="flex flex-col min-h-screen max-w-full overflow-x-hidden bg-[#111111] text-[#F5F5F5] font-sans">
       {isOffline && (
         <div className="bg-red-950/90 text-red-200 border-b border-red-800 text-center py-2 px-4 text-xs font-black tracking-widest uppercase z-[9999] flex items-center justify-center gap-2 w-full shrink-0">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
@@ -75,7 +75,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         />
 
         {/* Main Workspace Container */}
-        <main className="flex-1 md:h-screen md:overflow-y-auto relative bg-obsidian-950 min-w-0 w-full max-w-full overflow-x-hidden">
+        <main className="flex-1 md:h-screen md:overflow-y-auto relative bg-[#111111] min-w-0 w-full max-w-full overflow-x-hidden">
           <div className="max-w-[1600px] w-full mx-auto p-3 sm:p-6 md:p-8 pb-24 md:pb-8 max-w-full min-w-0 overflow-x-hidden">
             {children}
           </div>

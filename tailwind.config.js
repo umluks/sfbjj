@@ -7,41 +7,45 @@ export default {
   theme: {
     extend: {
       colors: {
+        carbon: '#111111',
+        surface: '#F5F5F5',
+        'neutral-gray': '#777777',
+        'accent-gold': '#D4AF37',
         gold: {
-          50: '#FAFAFA',
-          100: '#F4F4F5',
-          200: '#E4E4E7',
-          300: '#D4D4D8',
-          400: '#A1A1AA',
-          500: '#F4F4F5', // Premium Silver-White
-          600: '#E4E4E7', // Neutral Gray-Silver
-          700: '#71717A',
-          800: '#52525B',
-          900: '#3F3F46',
-          950: '#18181B',
+          50: '#FBF7E8',
+          100: '#F5EBCA',
+          200: '#EAD695',
+          300: '#DFC164',
+          400: '#DEC05A',
+          500: '#D4AF37', // Dourado oficial (5% destaque)
+          600: '#B89428', // Dourado hover/ativo
+          700: '#94741D',
+          800: '#6E5616',
+          900: '#4A390E',
+          950: '#261D07',
         },
         obsidian: {
-          50: '#F6F6F6',
-          100: '#E7E7E8',
-          200: '#C1C1C4',
-          300: '#9C9CA0',
-          400: '#75757A',
-          500: '#535357',
-          600: '#3D3D40',
-          700: '#2A2A2C',
-          750: '#202022',
-          800: '#18181A', // Card / Sidebar Backgrounds
-          850: '#131315',
-          900: '#0F0F11', // Deep Workspace Background
-          950: '#080809',
+          50: '#F5F5F5',  // Branco oficial (30%)
+          100: '#E8E8E8',
+          200: '#D4D4D4',
+          300: '#B0B0B0',
+          400: '#8E8E8E',
+          500: '#777777', // Cinza oficial (15%)
+          600: '#555555',
+          700: '#3A3A3A',
+          750: '#2A2A2A',
+          800: '#1F1F1F',
+          850: '#181818',
+          900: '#111111', // Preto carbono oficial (50%)
+          950: '#111111', // Preto carbono oficial (50%)
         }
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
       },
       boxShadow: {
-        'gold-glow': '0 0 15px rgba(244, 244, 245, 0.1)',
-        'gold-glow-lg': '0 0 25px rgba(244, 244, 245, 0.15)',
+        'gold-glow': '0 0 18px rgba(212, 175, 55, 0.22)',
+        'gold-glow-lg': '0 0 28px rgba(212, 175, 55, 0.30)',
       }
     },
   },

@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <>
-      <header className={`fixed w-full ${loggedUser ? 'top-9' : 'top-0'} z-50 bg-obsidian-950/70 backdrop-blur-md border-b border-obsidian-800/40 transition-all duration-300`}>
+      <header className={`fixed w-full ${loggedUser ? 'top-9' : 'top-0'} z-50 bg-[#111111]/90 backdrop-blur-md border-b border-[#777777]/20 transition-all duration-300`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <a
             href="#"
@@ -39,39 +39,39 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             className="flex items-center gap-3 group"
           >
-            <div className="relative p-[1px] bg-gradient-to-br from-zinc-200/30 to-transparent rounded-full transition-transform duration-300 group-hover:scale-105">
+            <div className="relative p-[1px] bg-gradient-to-br from-[#D4AF37]/50 to-transparent rounded-full transition-transform duration-300 group-hover:scale-105">
               <img
                 src={logoSFBJJ}
                 alt="Logo SFBJJ"
-                className="w-12 h-12 rounded-full border border-obsidian-800 object-cover"
+                className="w-12 h-12 rounded-full border border-[#777777]/30 object-cover"
                 loading="eager"
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-black text-sm tracking-wider text-slate-100 uppercase transition-colors duration-300 group-hover:text-white leading-none">
-                Sagrada Família <span className="text-zinc-400 font-black">BJJ</span>
+              <span className="font-black text-sm tracking-wider text-[#F5F5F5] uppercase transition-colors duration-300 group-hover:text-white leading-none">
+                Sagrada Família <span className="text-[#D4AF37] font-black">BJJ</span>
               </span>
-              <span className="text-[7.5px] text-slate-500 font-bold uppercase tracking-widest mt-1">Brasília • Asa Sul</span>
+              <span className="text-[7.5px] text-[#777777] font-bold uppercase tracking-widest mt-1">Brasília • Asa Sul</span>
             </div>
           </a>
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-8">
             {announcements && announcements.length > 0 && (
-              <a href="#avisos" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Avisos</a>
+              <a href="#avisos" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Avisos</a>
             )}
-            <a href="#valores" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Nossos Pilares</a>
-            <a href="#regras" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Regras</a>
+            <a href="#valores" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Nossos Pilares</a>
+            <a href="#regras" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Regras</a>
             <button
               onClick={() => setShowGraduationModal(true)}
-              className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors flex items-center gap-1.5"
+              className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors flex items-center gap-1.5"
             >
               <Award className="w-3.5 h-3.5" />
               Regras IBJJF
             </button>
-            <a href="#horarios" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Horários</a>
-            <a href="#instagram" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Instagram</a>
-            <a href="#contato" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-100 transition-colors">Contato</a>
+            <a href="#horarios" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Horários</a>
+            <a href="#instagram" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Instagram</a>
+            <a href="#contato" className="text-[10px] font-bold uppercase tracking-wider text-[#777777] hover:text-[#D4AF37] transition-colors">Contato</a>
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
@@ -114,14 +114,14 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Drawer */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-obsidian-950 flex flex-col p-6 animate-fade-in">
-          <div className="flex items-center justify-between pb-6 border-b border-obsidian-900">
-            <span className="font-black text-sm tracking-wider uppercase text-slate-100">
+        <div className="fixed inset-0 z-50 bg-[#111111] flex flex-col p-6 animate-fade-in">
+          <div className="flex items-center justify-between pb-6 border-b border-[#777777]/20">
+            <span className="font-black text-sm tracking-wider uppercase text-[#F5F5F5]">
               Menu Navegação
             </span>
             <button
               onClick={() => setIsMobileMenuOpen(false)}
-              className="p-2 text-slate-400 hover:text-slate-100 transition-colors"
+              className="p-2 text-[#777777] hover:text-[#D4AF37] transition-colors"
               aria-label="Fechar Menu"
             >
               <X className="w-6 h-6" />
@@ -129,33 +129,33 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
           <nav className="flex-1 flex flex-col justify-center items-center gap-6 py-12">
             {announcements && announcements.length > 0 && (
-              <a href="#avisos" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Avisos</a>
+              <a href="#avisos" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-[#F5F5F5] hover:text-[#D4AF37] transition-colors">Avisos</a>
             )}
-            <a href="#valores" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Nossos Pilares</a>
-            <a href="#regras" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Regras do Tatame</a>
+            <a href="#valores" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-[#F5F5F5] hover:text-[#D4AF37] transition-colors">Nossos Pilares</a>
+            <a href="#regras" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-[#F5F5F5] hover:text-[#D4AF37] transition-colors">Regras do Tatame</a>
             <button
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 setShowGraduationModal(true);
               }}
-              className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white flex items-center gap-2 transition-colors"
+              className="text-base font-bold uppercase tracking-wider text-[#F5F5F5] hover:text-[#D4AF37] flex items-center gap-2 transition-colors"
             >
-              <Award className="w-5 h-5" /> Regras IBJJF
+              <Award className="w-5 h-5 text-[#D4AF37]" /> Regras IBJJF
             </button>
-            <a href="#horarios" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Grade de Treinos</a>
-            <a href="#instagram" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Instagram</a>
-            <a href="#contato" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-colors">Fale Conosco</a>
+            <a href="#horarios" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-[#F5F5F5] hover:text-[#D4AF37] transition-colors">Grade de Treinos</a>
+            <a href="#instagram" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-[#F5F5F5] hover:text-[#D4AF37] transition-colors">Instagram</a>
+            <a href="#contato" onClick={() => setIsMobileMenuOpen(false)} className="text-base font-bold uppercase tracking-wider text-[#F5F5F5] hover:text-[#D4AF37] transition-colors">Fale Conosco</a>
             <a
               href={SOCIAL_LINKS.INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-bold uppercase tracking-wider text-gold-450 hover:text-gold-300 flex items-center gap-2 pt-2 border-t border-obsidian-900"
+              className="text-xs font-bold uppercase tracking-wider text-[#D4AF37] hover:text-[#EAD695] flex items-center gap-2 pt-2 border-t border-[#777777]/20"
             >
               <InstagramIcon className="w-4 h-4" />
               Siga @sfbjj_oficial
             </a>
           </nav>
-          <div className="space-y-3 pt-6 border-t border-obsidian-900">
+          <div className="space-y-3 pt-6 border-t border-[#777777]/20">
             {showInstallButton && (
               <button
                 onClick={() => {

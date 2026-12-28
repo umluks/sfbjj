@@ -95,8 +95,10 @@ describe('WhatsAppService', () => {
       body: expect.objectContaining({
         to: '5561988887777',
         templateName: 'd61_cobranca_atraso',
+        parameters: ['Enzo Kids', 'Dezembro/2026', 'R$ 180,00'],
       }),
     });
+    expect(decodeURIComponent(result.manualUrl || '')).toContain('Responsável');
   });
 
   it('bloqueia disparo automático quando whatsappOptIn é false', async () => {

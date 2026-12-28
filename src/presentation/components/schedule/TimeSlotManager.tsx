@@ -250,36 +250,36 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
           return (
             <div 
               key={aula.id} 
-              className="card-premium p-5 flex flex-col justify-between gap-4 border border-obsidian-850 hover:border-obsidian-750 transition-all duration-300 relative group overflow-hidden"
+              className="card-premium p-5 flex flex-col justify-between gap-4 transition-all duration-200 relative group overflow-hidden"
             >
               {/* Indicador sutil de Categoria por cor lateral */}
               <div className={`absolute top-0 left-0 bottom-0 w-1 ${
-                turma.categoria === 'Kids' ? 'bg-sky-500' : turma.categoria === 'Open Match' ? 'bg-emerald-500' : 'bg-gold-500'
+                turma.categoria === 'Kids' ? 'bg-[#D4AF37]' : turma.categoria === 'Open Match' ? 'bg-emerald-500' : 'bg-[#777777]/40'
               }`} />
 
               <div className="flex-1 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-gold-500 font-black bg-gold-500/10 px-2.5 py-1 rounded-lg text-xs border border-gold-500/10">
+                    <span className="font-mono text-[#F5F5F5] font-black bg-[#111111] px-2.5 py-1 rounded-lg text-xs border border-[#777777]/30">
                       {aula.hora}
                     </span>
-                    <span className="text-sm font-black text-slate-200">{turma.nome}</span>
+                    <span className="text-sm font-black text-[#F5F5F5]">{turma.nome}</span>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border ${
                     turma.categoria === 'Kids' 
-                      ? 'bg-sky-500/10 text-sky-400 border-sky-500/10' 
+                      ? 'bg-[#D4AF37]/15 text-[#D4AF37] border-[#D4AF37]/30' 
                       : turma.categoria === 'Open Match' 
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/10' 
-                        : 'bg-gold-500/10 text-gold-500 border-gold-500/10'
+                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' 
+                        : 'bg-[#111111] text-[#F5F5F5] border-[#777777]/30'
                   }`}>
                     {turma.categoria}
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-400 space-y-1.5 pt-1">
+                <div className="text-xs text-[#777777] space-y-1.5 pt-1">
                   <p className="flex items-center gap-1.5">
-                    <span className="text-slate-500">👨‍🏫 Professor:</span> 
-                    <span className="font-semibold text-slate-300">{prof.nome}</span>
+                    <span className="text-[#777777]">👨‍🏫 Professor:</span> 
+                    <span className="font-semibold text-[#F5F5F5]">{prof.nome}</span>
                   </p>
                   
                   {/* Grid de dias da semana visual */}
@@ -291,8 +291,8 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
                           key={d.id} 
                           className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase transition-all ${
                             isActive 
-                              ? 'bg-slate-200 text-obsidian-950 font-black' 
-                              : 'bg-obsidian-900 text-slate-600 border border-obsidian-850'
+                              ? 'bg-[#F5F5F5] text-[#111111] font-black' 
+                              : 'bg-[#111111] text-[#777777] border border-[#777777]/20'
                           }`}
                         >
                           {d.short}
@@ -303,17 +303,17 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-obsidian-900 pt-3">
+              <div className="flex justify-end gap-2 border-t border-[#777777]/20 pt-3">
                 <button 
                   onClick={() => openModal(aula)} 
-                  className="p-2 bg-obsidian-850 hover:bg-obsidian-800 text-slate-300 hover:text-gold-500 rounded-lg transition-colors border border-obsidian-800"
+                  className="p-2 bg-[#111111] hover:bg-[#222222] text-[#F5F5F5] hover:text-[#D4AF37] rounded-lg transition-colors border border-[#777777]/30"
                   title="Editar Horário"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
                 </button>
                 <button 
                   onClick={() => handleDelete(aula.id)} 
-                  className="p-2 bg-red-500/5 hover:bg-red-500/15 text-red-400 hover:text-red-300 rounded-lg transition-colors border border-red-500/10"
+                  className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg transition-colors border border-red-500/25"
                   title="Excluir Horário"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -324,8 +324,8 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
         })}
 
         {sortedSchedule.length === 0 && (
-          <div className="col-span-full card-premium py-16 text-center text-slate-500 border border-dashed border-obsidian-800">
-            <Calendar className="w-8 h-8 text-slate-600 mx-auto mb-3" />
+          <div className="col-span-full card-premium py-16 text-center text-[#777777] border border-dashed border-[#777777]/30">
+            <Calendar className="w-8 h-8 text-[#777777] mx-auto mb-3" />
             <p className="text-xs font-semibold">Nenhum horário cadastrado para este filtro.</p>
           </div>
         )}

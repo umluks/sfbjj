@@ -85,4 +85,49 @@ describe('EmailService', () => {
     expect(logged.aluno_id).toBe(2);
     expect(logged.status).toBe('Falha');
   });
+
+  it('envia comunicado geral por e-mail escapando HTML e grava log de sucesso', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ success: true, message: 'Enviado' }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await service.sendAnnouncementEmail(
+      { id: 10, nome: 'Lucas', email: 'lucas@exemplo.com' },
+      'Treino de Sábado',
+      'Teremos treino <geral> às 10h!\nNão falte.'
+    );
+
+    expect(res.success).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [, reqInit] = fetchMock.mock.calls[0] as unknown as [string, { body: string }];
+    expect(reqInit.body).toContain('&lt;geral&gt;');
+    expect(reqInit.body).toContain('<br />');
+    const logged = insertMock.mock.calls[0][0] as unknown as Record<string, unknown>;
+    expect(logged.aluno_id).toBe(10);
+    expect(logged.status).toBe('Sucesso');
+  });
+
+  it('envia cobrança de campanha por e-mail com valor e chave Pix', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ success: true, message: 'Enviado' }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await service.sendCampaignChargeEmail(
+      { id: 15, nome: 'Lucas Santiago', email: 'lucas@exemplo.com' },
+      'Rash Guard SFBJJ',
+      'R$ 76,00',
+      { detalhe: 'Tam. G', chavePix: 'pix@sfbjj.com.br', dataLimite: '30/12/2026' }
+    );
+
+    expect(res.success).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [, reqInit] = fetchMock.mock.calls[0] as unknown as [string, { body: string }];
+    expect(reqInit.body).toContain('Rash Guard SFBJJ');
+    expect(reqInit.body).toContain('R$ 76,00');
+    expect(reqInit.body).toContain('pix@sfbjj.com.br');
+  });
 });

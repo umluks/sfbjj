@@ -90,30 +90,30 @@ export const ClassManager: React.FC<ClassManagerProps> = ({
         {turmas.map(t => (
           <div key={t.id} className="card-premium p-4 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between border-b border-obsidian-750 pb-3 mb-3">
+              <div className="flex items-center justify-between border-b border-[#777777]/20 pb-3 mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-obsidian-800 flex items-center justify-center">
-                    <Layers className="w-5 h-5 text-gold-500" />
+                  <div className="w-10 h-10 rounded-full bg-[#111111] border border-[#777777]/30 flex items-center justify-center">
+                    <Layers className="w-5 h-5 text-[#F5F5F5]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-200">{t.nome}</h3>
-                    <span className="text-xs text-slate-400 block font-black uppercase tracking-wider">{t.categoria}</span>
+                    <h3 className="font-bold text-[#F5F5F5]">{t.nome}</h3>
+                    <span className="text-xs text-[#777777] block font-black uppercase tracking-wider">{t.categoria}</span>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-2 border-t border-obsidian-800 pt-3">
-              <button onClick={() => openModal(t)} className="p-2 bg-obsidian-850 hover:bg-obsidian-800 text-slate-300 rounded transition-colors">
+            <div className="flex justify-end gap-2 border-t border-[#777777]/20 pt-3">
+              <button onClick={() => openModal(t)} className="p-2 bg-[#111111] hover:bg-[#222222] text-[#F5F5F5] hover:text-[#D4AF37] border border-[#777777]/30 rounded-lg transition-colors">
                 <Edit2 className="w-3.5 h-3.5" />
               </button>
-              <button onClick={() => handleDelete(t.id)} className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded transition-colors">
+              <button onClick={() => handleDelete(t.id)} className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/25 rounded-lg transition-colors">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
         ))}
         {turmas.length === 0 && (
-          <div className="col-span-full text-center py-12 text-slate-500">
+          <div className="col-span-full text-center py-12 text-[#777777]">
             Nenhuma turma cadastrada ainda.
           </div>
         )}
@@ -121,35 +121,35 @@ export const ClassManager: React.FC<ClassManagerProps> = ({
 
       {showModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <div className="bg-obsidian-850 border border-obsidian-700 rounded-2xl w-full max-w-md shadow-2xl animate-scale-up">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-obsidian-750 bg-obsidian-850 rounded-t-2xl">
-              <h2 className="text-md font-bold text-slate-100 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-gold-500" />
+          <div className="bg-[#181818] text-[#F5F5F5] border border-[#777777]/30 rounded-2xl w-full max-w-md shadow-2xl animate-scale-up overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#777777]/20 bg-[#111111]">
+              <h2 className="text-md font-bold text-[#F5F5F5] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#D4AF37]" />
                 {editingId ? 'Editar Turma' : 'Nova Turma'}
               </h2>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-gold-500 p-1 transition-colors" disabled={submitting}>
+              <button onClick={() => setShowModal(false)} className="text-[#777777] hover:text-[#F5F5F5] p-1 transition-colors" disabled={submitting}>
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleSave} className="p-6 space-y-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-slate-400 font-bold uppercase tracking-wider">Nome da Turma</label>
+                <label className="text-xs text-[#F5F5F5]/80 font-bold uppercase tracking-wider">Nome da Turma</label>
                 <input
                   type="text"
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                   placeholder="Ex: Adulto Terça e Quinta"
-                  className="input-premium w-full bg-obsidian-950"
+                  className="input-premium w-full"
                   required
                   disabled={submitting}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-slate-400 font-bold uppercase tracking-wider">Categoria</label>
+                <label className="text-xs text-[#F5F5F5]/80 font-bold uppercase tracking-wider">Categoria</label>
                 <select
                   value={categoria}
                   onChange={(e) => setCategoria(e.target.value as Turma['categoria'])}
-                  className="input-premium w-full bg-obsidian-950"
+                  className="input-premium w-full"
                   disabled={submitting}
                 >
                   {CATEGORIES.map(c => (

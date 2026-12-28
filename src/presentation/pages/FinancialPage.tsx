@@ -3,10 +3,14 @@ import type { Aluno } from '@/domain/models/student';
 import type { PaymentStatus } from '@/domain/models/payment';
 import { useStudents } from '@/application/contexts/StudentsContext';
 import { paymentService } from '@/application/services/paymentService';
+import { emailService } from '@/application/services/emailService';
 import { whatsappService } from '@/application/services/whatsappService';
-import { WhatsAppMessageBuilders } from '@/utils/whatsapp';
+import { DEFAULT_PIX_KEY } from '@/utils/pix';
+import { buildWhatsAppUrl, resolveStudentWhatsAppTarget, WhatsAppMessageBuilders } from '@/utils/whatsapp';
 import { FinancialSummary } from '@/presentation/components/financial/FinancialSummary';
 import { PaymentHistoryModal } from '@/presentation/components/financial/PaymentHistoryModal';
+import { CampaignsTab } from '@/presentation/components/financial/CampaignsTab';
+import { PixChargeModal, type PixChargeModalData } from '@/presentation/components/financial/PixChargeModal';
 
 import {
   Search,
@@ -15,16 +19,25 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
-  MessageCircle
+  MessageCircle,
+  ShoppingBag,
+  Wallet,
+  QrCode,
+  Mail,
+  ExternalLink
 } from 'lucide-react';
 
 export const FinancialPage: React.FC = () => {
   const { students, setStudents, loadStudents } = useStudents();
+  const [activeTab, setActiveTab] = useState<'mensalidades' | 'campanhas'>('mensalidades');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modais e Estados de histórico
   const [selectedStudent, setSelectedStudent] = useState<Aluno | null>(null);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [pixModalData, setPixModalData] = useState<PixChargeModalData | null>(null);
+  const [bulkChargingChannel, setBulkChargingChannel] = useState<'email' | 'whatsapp' | null>(null);
+  const [bulkFallbackLinks, setBulkFallbackLinks] = useState<Array<{ nome: string; url: string }>>([]);
 
   const ALL_MONTHS = [
     'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -378,6 +391,104 @@ export const FinancialPage: React.FC = () => {
     setShowHistoryModal(true);
   };
 
+  const pendingStudentsForMonth = students.filter((s) => {
+    if (s.status !== 'Ativo') return false;
+    const pay = (s.pagamentos || []).find((p) => p.mesRef === monthFilter);
+    return !pay || pay.status !== 'Pago';
+  });
+
+  const handleIndividualWhatsAppCharge = async (
+    student: Aluno,
+    refMes: string,
+    valorNum: number,
+    isOverdue: boolean
+  ) => {
+    setImportError(null);
+    setPaymentSuccessMsg(null);
+    const valorFmt = `R$ ${valorNum.toFixed(2).replace('.', ',')}`;
+
+    const res = isOverdue
+      ? await whatsappService.sendPaymentOverdueNotice(student, refMes, valorFmt)
+      : await whatsappService.sendPaymentReminder(student, refMes, valorFmt);
+
+    if (res.success) {
+      setPaymentSuccessMsg(`Cobrança enviada diretamente via WhatsApp API para ${student.nome}.`);
+      setTimeout(() => setPaymentSuccessMsg(null), 4000);
+      return;
+    }
+
+    if (res.manualUrl && typeof window !== 'undefined') {
+      window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+      setPaymentSuccessMsg(
+        `API não concluiu o envio para ${student.nome}; WhatsApp manual aberto como fallback.`
+      );
+      setTimeout(() => setPaymentSuccessMsg(null), 5000);
+      return;
+    }
+
+    setImportError(res.message || `Não foi possível enviar cobrança para ${student.nome}.`);
+  };
+
+  const handleBulkChargeMonth = async (channel: 'email' | 'whatsapp') => {
+    if (pendingStudentsForMonth.length === 0) {
+      setPaymentSuccessMsg(`Todos os alunos ativos já estão com ${monthFilter} pago!`);
+      setTimeout(() => setPaymentSuccessMsg(null), 4000);
+      return;
+    }
+
+    setBulkChargingChannel(channel);
+    setBulkFallbackLinks([]);
+    setImportError(null);
+    setPaymentSuccessMsg(null);
+
+    let okCount = 0;
+    let failCount = 0;
+    const fallbacks: Array<{ nome: string; url: string }> = [];
+
+    for (const student of pendingStudentsForMonth) {
+      const pay = (student.pagamentos || []).find((p) => p.mesRef === monthFilter);
+      const valorNum = pay?.valor || VALOR_MENSALIDADE;
+      const valorFmt = `R$ ${valorNum.toFixed(2).replace('.', ',')}`;
+
+      if (channel === 'email') {
+        const res = await emailService.sendCampaignChargeEmail(
+          student,
+          `Mensalidade ${monthFilter}`,
+          valorFmt,
+          { chavePix: DEFAULT_PIX_KEY }
+        );
+        if (res.success) okCount += 1;
+        else failCount += 1;
+      } else {
+        const res = await whatsappService.sendPaymentReminder(student, monthFilter, valorFmt);
+        if (res.success) {
+          okCount += 1;
+        } else {
+          failCount += 1;
+          const target = resolveStudentWhatsAppTarget(student);
+          if (target.phone) {
+            const msg =
+              pay?.status === 'Atrasado'
+                ? WhatsAppMessageBuilders.paymentOverdue(student.nome, monthFilter, valorFmt, target)
+                : WhatsAppMessageBuilders.paymentReminder(student.nome, monthFilter, valorFmt, target);
+            fallbacks.push({
+              nome: student.nome,
+              url: buildWhatsAppUrl(target.phone, msg),
+            });
+          }
+        }
+      }
+    }
+
+    setBulkFallbackLinks(fallbacks);
+    setBulkChargingChannel(null);
+    setPaymentSuccessMsg(
+      channel === 'email'
+        ? `Cobrança de ${monthFilter} por E-mail: ${okCount} enviado(s), ${failCount} falha(s)/sem e-mail.`
+        : `Cobrança de ${monthFilter} por WhatsApp (API): ${okCount} enviado(s), ${failCount} pendente(s) para envio manual.`
+    );
+  };
+
   return (
     <div className="space-y-8 animate-fade-in text-left">
       {/* Header */}
@@ -392,32 +503,123 @@ export const FinancialPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
-          <button
-            onClick={handleExportCSV}
-            className="btn-obsidian text-[10px] uppercase font-black tracking-widest px-4 py-2"
-            title={`Exportar registros de ${monthFilter} para CSV`}
-            type="button"
-          >
-            Exportar CSV
-          </button>
+          {activeTab === 'mensalidades' && (
+            <>
+              <button
+                onClick={handleExportCSV}
+                className="btn-obsidian text-[10px] uppercase font-black tracking-widest px-4 py-2"
+                title={`Exportar registros de ${monthFilter} para CSV`}
+                type="button"
+              >
+                Exportar CSV
+              </button>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".csv"
-            className="hidden"
-            onChange={handleImportCSV}
-          />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv"
+                className="hidden"
+                onChange={handleImportCSV}
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="btn-gold text-[10px] uppercase font-black tracking-widest px-4 py-2"
+                title="Importar registros em lote de faturas"
+                type="button"
+              >
+                Importar CSV
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Seletor de Abas */}
+      <div className="flex items-center gap-2 border-b border-obsidian-850 pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('mensalidades')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+            activeTab === 'mensalidades'
+              ? 'bg-gold-500 text-obsidian-950 shadow-md'
+              : 'bg-obsidian-900/60 text-slate-400 hover:text-slate-200 border border-obsidian-800'
+          }`}
+        >
+          <Wallet className="w-3.5 h-3.5" />
+          Mensalidades
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('campanhas')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+            activeTab === 'campanhas'
+              ? 'bg-gold-500 text-obsidian-950 shadow-md'
+              : 'bg-obsidian-900/60 text-slate-400 hover:text-slate-200 border border-obsidian-800'
+          }`}
+        >
+          <ShoppingBag className="w-3.5 h-3.5" />
+          Campanhas & Vendas
+        </button>
+      </div>
+
+      {activeTab === 'campanhas' ? (
+        <CampaignsTab students={students} />
+      ) : (
+        <>
+
+      {/* Barra de Cobrança em Lote do Mês */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-obsidian-900/50 border border-obsidian-850">
+        <div className="text-xs">
+          <span className="font-black uppercase tracking-wider text-slate-200">
+            Cobrança em Lote ({monthFilter})
+          </span>
+          <p className="text-[11px] text-slate-400 mt-0.5">
+            {pendingStudentsForMonth.length} aluno(s) ativo(s) com pagamento pendente ou sem fatura neste mês.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={() => fileInputRef.current?.click()}
-            className="btn-gold text-[10px] uppercase font-black tracking-widest px-4 py-2"
-            title="Importar registros em lote de faturas"
             type="button"
+            onClick={() => void handleBulkChargeMonth('email')}
+            disabled={bulkChargingChannel !== null || pendingStudentsForMonth.length === 0}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-300 text-[10px] font-black uppercase tracking-wider disabled:opacity-50"
           >
-            Importar CSV
+            <Mail className="w-3.5 h-3.5" />
+            {bulkChargingChannel === 'email' ? 'Enviando...' : 'Cobrar Pendentes (E-mail)'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleBulkChargeMonth('whatsapp')}
+            disabled={bulkChargingChannel !== null || pendingStudentsForMonth.length === 0}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[10px] font-black uppercase tracking-wider disabled:opacity-50"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            {bulkChargingChannel === 'whatsapp' ? 'Enviando...' : 'Cobrar Pendentes (WPP)'}
           </button>
         </div>
       </div>
+
+      {bulkFallbackLinks.length > 0 && (
+        <div className="p-4 rounded-xl bg-obsidian-900/70 border border-amber-500/30 space-y-2">
+          <p className="text-xs font-bold text-amber-400">
+            Links manuais do WhatsApp para mensalidades pendentes ({bulkFallbackLinks.length}):
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-44 overflow-y-auto">
+            {bulkFallbackLinks.map((item, idx) => (
+              <a
+                key={`${item.nome}-${idx}`}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 text-xs font-semibold"
+              >
+                <span className="truncate">{item.nome}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 ml-2" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {paymentSuccessMsg && (
         <div className="flex items-start gap-2.5 p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-emerald-450 text-xs animate-fade-in">
@@ -581,20 +783,35 @@ export const FinancialPage: React.FC = () => {
                               <>
                                 <button
                                   type="button"
-                                  onClick={() => void whatsappService.openManualWhatsApp(
+                                  onClick={() => {
+                                    const target = resolveStudentWhatsAppTarget(student);
+                                    const valorNum = pay.valor || VALOR_MENSALIDADE;
+                                    const valorFmt = `R$ ${valorNum.toFixed(2).replace('.', ',')}`;
+                                    const refMes = pay.mesRef || monthFilter;
+                                    const msg = pay.status === 'Atrasado'
+                                      ? WhatsAppMessageBuilders.paymentOverdue(student.nome, refMes, valorFmt, target)
+                                      : WhatsAppMessageBuilders.paymentReminder(student.nome, refMes, valorFmt, target);
+                                    setPixModalData({
+                                      student,
+                                      titulo: `Mensalidade ${refMes}`,
+                                      valor: valorNum,
+                                      valorFormatado: valorFmt,
+                                      whatsappMessage: msg,
+                                      whatsappEventType: pay.status === 'Atrasado' ? 'cobranca_atraso' : 'lembrete_mensalidade',
+                                    });
+                                  }}
+                                  className="p-2 rounded bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/25 text-gold-400 transition-all"
+                                  title="Gerar QR Code Pix e cobrar"
+                                >
+                                  <QrCode className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleIndividualWhatsAppCharge(
                                     student,
+                                    pay.mesRef || monthFilter,
+                                    pay.valor || VALOR_MENSALIDADE,
                                     pay.status === 'Atrasado'
-                                      ? WhatsAppMessageBuilders.paymentOverdue(
-                                          student.nome,
-                                          pay.mesRef || monthFilter,
-                                          `R$ ${(pay.valor || VALOR_MENSALIDADE).toFixed(2).replace('.', ',')}`
-                                        )
-                                      : WhatsAppMessageBuilders.paymentReminder(
-                                          student.nome,
-                                          pay.mesRef || monthFilter,
-                                          `R$ ${(pay.valor || VALOR_MENSALIDADE).toFixed(2).replace('.', ',')}`
-                                        ),
-                                    pay.status === 'Atrasado' ? 'cobranca_atraso' : 'lembrete_mensalidade'
                                   )}
                                   className="p-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
                                   title={student.turma === 'Kids' ? 'Cobrar responsável via WhatsApp' : 'Enviar cobrança via WhatsApp'}
@@ -626,14 +843,34 @@ export const FinancialPage: React.FC = () => {
                             <>
                               <button
                                 type="button"
-                                onClick={() => void whatsappService.openManualWhatsApp(
+                                onClick={() => {
+                                  const valorFmt = `R$ ${VALOR_MENSALIDADE.toFixed(2).replace('.', ',')}`;
+                                  setPixModalData({
+                                    student,
+                                    titulo: `Mensalidade ${monthFilter}`,
+                                    valor: VALOR_MENSALIDADE,
+                                    valorFormatado: valorFmt,
+                                    whatsappMessage: WhatsAppMessageBuilders.paymentReminder(
+                                      student.nome,
+                                      monthFilter,
+                                      valorFmt,
+                                      resolveStudentWhatsAppTarget(student)
+                                    ),
+                                    whatsappEventType: 'lembrete_mensalidade',
+                                  });
+                                }}
+                                className="p-2 rounded bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/25 text-gold-400 transition-all"
+                                title="Gerar QR Code Pix e cobrar"
+                              >
+                                <QrCode className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleIndividualWhatsAppCharge(
                                   student,
-                                  WhatsAppMessageBuilders.paymentReminder(
-                                    student.nome,
-                                    monthFilter,
-                                    `R$ ${VALOR_MENSALIDADE.toFixed(2).replace('.', ',')}`
-                                  ),
-                                  'lembrete_mensalidade'
+                                  monthFilter,
+                                  VALOR_MENSALIDADE,
+                                  false
                                 )}
                                 className="p-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
                                 title={student.turma === 'Kids' ? 'Cobrar responsável via WhatsApp' : 'Enviar lembrete via WhatsApp'}
@@ -699,6 +936,10 @@ export const FinancialPage: React.FC = () => {
           VALOR_MENSALIDADE={VALOR_MENSALIDADE}
         />
       )}
+        </>
+      )}
+
+      <PixChargeModal data={pixModalData} onClose={() => setPixModalData(null)} />
     </div>
   );
 };

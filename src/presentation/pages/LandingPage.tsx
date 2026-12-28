@@ -84,7 +84,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
   }, []);
 
   return (
-    <div className="bg-obsidian-950 text-slate-100 min-h-screen font-sans selection:bg-slate-200/25 selection:text-white overflow-x-hidden">
+    <div className="bg-[#111111] text-[#F5F5F5] min-h-screen font-sans selection:bg-[#D4AF37]/30 selection:text-white overflow-x-hidden">
       {/* 1. Header & Navigation */}
       <Header
         announcements={announcements}
@@ -123,7 +123,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
 
 
         {/* 9. Seção de Contato */}
-        <section id="contato" className="py-24 px-4 max-w-7xl mx-auto border-t border-obsidian-900 scroll-mt-20">
+        <section id="contato" className="py-24 px-4 max-w-7xl mx-auto border-t border-[#777777]/20 scroll-mt-20">
           <ContactPage />
         </section>
       </main>
@@ -139,11 +139,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
 
       {/* MODAL SISTEMA DE GRADUAÇÃO IBJJF */}
       {showGraduationModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-obsidian-950/95 backdrop-blur-md overflow-y-auto">
-          <div className="relative w-full max-w-7xl bg-obsidian-900 border border-obsidian-800 p-6 md:p-8 shadow-2xl my-8">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111111]/95 backdrop-blur-md overflow-y-auto">
+          <div className="relative w-full max-w-7xl bg-[#111111] border border-[#777777]/30 p-6 md:p-8 shadow-2xl my-8">
             <button
               onClick={() => setShowGraduationModal(false)}
-              className="absolute right-4 top-4 text-slate-400 hover:text-white transition-colors p-2 bg-obsidian-950 border border-obsidian-800 rounded-none z-10"
+              className="absolute right-4 top-4 text-[#777777] hover:text-[#D4AF37] transition-colors p-2 bg-[#111111] border border-[#777777]/30 rounded-none z-10"
               aria-label="Fechar modal"
             >
               <X className="w-5 h-5" />

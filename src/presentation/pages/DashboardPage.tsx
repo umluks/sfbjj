@@ -4,6 +4,10 @@ import type { Aluno } from '@/domain/models/student';
 import { useAuth } from '@/application/hooks/useAuth';
 import { useStudents } from '@/application/contexts/StudentsContext';
 import { useAnnouncements } from '@/application/hooks/useAnnouncements';
+import { emailService } from '@/application/services/emailService';
+import { whatsappService } from '@/application/services/whatsappService';
+import { DEFAULT_PIX_KEY } from '@/utils/pix';
+import { resolveStudentWhatsAppTarget, WhatsAppMessageBuilders } from '@/utils/whatsapp';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import {
   UserCheck,
@@ -24,7 +28,10 @@ import {
   ShieldCheck,
   Sparkles,
   X,
-  CheckCircle2
+  CheckCircle2,
+  Mail,
+  MessageCircle,
+  ExternalLink
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -48,6 +55,19 @@ export const DashboardPage: React.FC = () => {
   const [editingNotice, setEditingNotice] = useState<Aviso | null>(null);
   const [noticeError, setNoticeError] = useState<string | null>(null);
   const [noticeSearch, setNoticeSearch] = useState('');
+  const [sendToMural, setSendToMural] = useState(true);
+  const [sendToEmail, setSendToEmail] = useState(false);
+  const [sendToWhatsApp, setSendToWhatsApp] = useState(false);
+  const [noticeAudience, setNoticeAudience] = useState<'Todos' | 'Adulto' | 'Kids'>('Todos');
+  const [isDispatchingNotice, setIsDispatchingNotice] = useState(false);
+  const [dispatchSummary, setDispatchSummary] = useState<{
+    muralSaved: boolean;
+    emailSent: number;
+    emailFailed: number;
+    wppSent: number;
+    wppFailed: number;
+    wppFallbackLinks: { nome: string; url: string }[];
+  } | null>(null);
 
   // Cálculo de estatísticas de alunos
   const totalStudents = students.length;
@@ -119,39 +139,117 @@ export const DashboardPage: React.FC = () => {
   };
 
   // Manipulação de Comunicados
+  const resetNoticeModalState = () => {
+    setNewNoticeTitle('');
+    setNewNoticeContent('');
+    setNewNoticeDate('');
+    setNewNoticePinned(false);
+    setEditingNotice(null);
+    setNoticeError(null);
+    setSendToMural(true);
+    setSendToEmail(false);
+    setSendToWhatsApp(false);
+    setNoticeAudience('Todos');
+    setDispatchSummary(null);
+  };
+
   const handleAddNotice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newNoticeTitle.trim() || !newNoticeContent.trim()) return;
 
+    if (!sendToMural && !sendToEmail && !sendToWhatsApp) {
+      setNoticeError('Selecione pelo menos um canal de envio (Mural de Avisos, E-mail ou WhatsApp).');
+      return;
+    }
+
     setNoticeError(null);
+    setDispatchSummary(null);
+    setIsDispatchingNotice(true);
     const selectedDate = newNoticeDate || new Date().toISOString().split('T')[0];
+    const titulo = newNoticeTitle.trim();
+    const conteudo = newNoticeContent.trim();
 
     try {
-      const payload = {
-        titulo: newNoticeTitle.trim(),
-        conteudo: newNoticeContent.trim(),
-        data: selectedDate,
-        fixado: newNoticePinned
-      };
+      if (sendToMural) {
+        const payload = {
+          titulo,
+          conteudo,
+          data: selectedDate,
+          fixado: newNoticePinned
+        };
 
-      if (editingNotice) {
-        await updateAnnouncement(editingNotice.id, payload);
-      } else {
-        await createAnnouncement(payload);
+        if (editingNotice) {
+          await updateAnnouncement(editingNotice.id, payload);
+        } else {
+          await createAnnouncement(payload);
+        }
       }
 
-      setNewNoticeTitle('');
-      setNewNoticeContent('');
-      setNewNoticeDate('');
-      setNewNoticePinned(false);
-      setEditingNotice(null);
-      setShowAddNotice(false);
+      const targetStudents = students.filter(s => {
+        if (s.status !== 'Ativo') return false;
+        if (noticeAudience !== 'Todos' && s.turma !== noticeAudience) return false;
+        return true;
+      });
+
+      let emailSent = 0;
+      let emailFailed = 0;
+      let wppSent = 0;
+      let wppFailed = 0;
+      const wppFallbackLinks: { nome: string; url: string }[] = [];
+
+      if (sendToEmail) {
+        const emailResults = await Promise.all(
+          targetStudents.map(student =>
+            emailService.sendAnnouncementEmail(student, titulo, conteudo, loggedUser?.nome)
+          )
+        );
+        emailResults.forEach(res => {
+          if (res.success) emailSent += 1;
+          else emailFailed += 1;
+        });
+      }
+
+      if (sendToWhatsApp) {
+        const wppResults = await Promise.all(
+          targetStudents.map(async student => ({
+            student,
+            res: await whatsappService.sendAnnouncement(student, titulo, conteudo, loggedUser?.nome),
+          }))
+        );
+        wppResults.forEach(({ student, res }) => {
+          if (res.success) {
+            wppSent += 1;
+          } else {
+            wppFailed += 1;
+            if (res.manualUrl) {
+              wppFallbackLinks.push({ nome: student.nome, url: res.manualUrl });
+            }
+          }
+        });
+      }
+
+      if (sendToEmail || sendToWhatsApp) {
+        setDispatchSummary({
+          muralSaved: sendToMural,
+          emailSent,
+          emailFailed,
+          wppSent,
+          wppFailed,
+          wppFallbackLinks,
+        });
+      } else {
+        resetNoticeModalState();
+        setShowAddNotice(false);
+      }
     } catch (err: any) {
-      setNoticeError(err.message || 'Erro ao salvar comunicado.');
+      setNoticeError(err.message || 'Erro ao salvar ou encaminhar comunicado.');
+    } finally {
+      setIsDispatchingNotice(false);
     }
   };
 
   const handleEditNoticeClick = (ann: Aviso) => {
+    resetNoticeModalState();
     setEditingNotice(ann);
     setNewNoticeTitle(ann.titulo);
     setNewNoticeContent(ann.conteudo);
@@ -161,12 +259,7 @@ export const DashboardPage: React.FC = () => {
   };
 
   const handleCancelNoticeForm = () => {
-    setNewNoticeTitle('');
-    setNewNoticeContent('');
-    setNewNoticeDate('');
-    setNewNoticePinned(false);
-    setEditingNotice(null);
-    setNoticeError(null);
+    resetNoticeModalState();
     setShowAddNotice(false);
   };
 
@@ -473,11 +566,7 @@ export const DashboardPage: React.FC = () => {
               {isAdmin && (
                 <button
                   onClick={() => {
-                    setEditingNotice(null);
-                    setNewNoticeTitle('');
-                    setNewNoticeContent('');
-                    setNewNoticeDate('');
-                    setNewNoticePinned(false);
+                    resetNoticeModalState();
                     setShowAddNotice(true);
                   }}
                   className="btn-gold px-3.5 py-1.5 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shrink-0 shadow-md"
@@ -657,9 +746,35 @@ export const DashboardPage: React.FC = () => {
 
                           <div className="text-right shrink-0 flex items-center gap-1.5">
                             {isToday && (
-                              <span className="text-[9px] font-black uppercase tracking-wider bg-yellow-500 text-obsidian-950 px-1.5 py-0.5 rounded shadow-sm">
-                                Hoje! 🎉
-                              </span>
+                              <>
+                                {(loggedUser?.role === 'admin' || loggedUser?.role === 'teacher') && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const target = resolveStudentWhatsAppTarget(s);
+                                      void whatsappService
+                                        .openManualWhatsApp(
+                                          s,
+                                          WhatsAppMessageBuilders.birthday(s.nome, target),
+                                          'aniversario',
+                                          loggedUser?.nome
+                                        )
+                                        .then((res) => {
+                                          if (!res.success && res.message) {
+                                            alert(res.message);
+                                          }
+                                        });
+                                    }}
+                                    className="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 transition-all"
+                                    title={s.turma === 'Kids' ? 'Enviar parabéns ao responsável via WhatsApp' : 'Enviar parabéns via WhatsApp'}
+                                  >
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                                <span className="text-[9px] font-black uppercase tracking-wider bg-yellow-500 text-obsidian-950 px-1.5 py-0.5 rounded shadow-sm">
+                                  Hoje! 🎉
+                                </span>
+                              </>
                             )}
                             <span className="text-xs font-mono font-bold text-slate-400 bg-obsidian-900 border border-obsidian-800 px-2 py-1 rounded-lg">
                               Dia {day}
@@ -871,6 +986,53 @@ export const DashboardPage: React.FC = () => {
               )}
 
               <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+                  Modelos Prontos (1 clique)
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    {
+                      label: 'Mensalidade',
+                      titulo: 'Lembrete de Mensalidade SFBJJ',
+                      conteudo: `Oss, pessoal! 🥋\nPassando pra lembrar da mensalidade deste mês na Sagrada Família BJJ.\n\nChave Pix: ${DEFAULT_PIX_KEY}\n\nQuem já pagou pode desconsiderar ou mandar o comprovante no WhatsApp da academia. Valeu!`,
+                    },
+                    {
+                      label: 'Graduação',
+                      titulo: 'Cerimônia de Graduação e Exame de Faixa',
+                      conteudo: 'Oss, família! 🎉🥋\nEstamos nos preparando para a nossa próxima graduação na Sagrada Família BJJ.\n\nMantenham a frequência em dia no tatame e fiquem atentos à lista de elegíveis no Portal SFBJJ!',
+                    },
+                    {
+                      label: 'Treino Geral',
+                      titulo: 'Treino Geral / Open Mat de Sábado',
+                      conteudo: 'Oss, equipe! 🥋\nNeste sábado teremos Treino Geral reunindo toda a família SFBJJ no tatame.\n\nHorário: 09h30\nTragam seu kimono limpo e muita energia. Esperamos todos lá!',
+                    },
+                    {
+                      label: 'Feriado / Horário',
+                      titulo: 'Aviso de Feriado e Grade de Treinos',
+                      conteudo: 'Oss, pessoal! 🗓️\nInformamos que devido ao feriado não haverá aulas regulares nesta data.\n\nRetornamos normalmente no próximo dia útil. Bom descanso a todos!',
+                    },
+                    {
+                      label: 'Campanha / Produto',
+                      titulo: 'Nova Campanha Oficial SFBJJ',
+                      conteudo: `Oss, família! 🥋\nEstamos com encomenda aberta de novo material oficial da Sagrada Família BJJ.\n\nChave Pix para reserva: ${DEFAULT_PIX_KEY}\nGaranta o seu com a equipe na recepção ou pelo WhatsApp!`,
+                    },
+                  ].map((tpl) => (
+                    <button
+                      key={tpl.label}
+                      type="button"
+                      onClick={() => {
+                        setNewNoticeTitle(tpl.titulo);
+                        setNewNoticeContent(tpl.conteudo);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-obsidian-800 hover:border-gold-500/40 text-[11px] font-bold text-slate-300 hover:text-gold-400 transition-all"
+                    >
+                      {tpl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
                 <label className="text-xs text-slate-400 font-bold uppercase tracking-wider">Título do Comunicado</label>
                 <input
                   type="text"
@@ -919,21 +1081,127 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* Canais de Envio e Público */}
+              <div className="pt-2 border-t border-obsidian-800 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs text-slate-400 font-bold uppercase tracking-wider">
+                    Canais de Envio
+                  </label>
+                  {(sendToEmail || sendToWhatsApp) && (
+                    <select
+                      value={noticeAudience}
+                      onChange={(e) => setNoticeAudience(e.target.value as 'Todos' | 'Adulto' | 'Kids')}
+                      className="bg-obsidian-950 border border-obsidian-800 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-200 focus:outline-none"
+                    >
+                      <option value="Todos">Todos os Ativos ({totalActive})</option>
+                      <option value="Adulto">Somente Adulto ({adultoActiveCount})</option>
+                      <option value="Kids">Somente Kids ({kidsActiveCount})</option>
+                    </select>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSendToMural(v => !v)}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
+                      sendToMural
+                        ? 'bg-gold-500/15 border-gold-500/40 text-gold-400'
+                        : 'bg-obsidian-950 border-obsidian-800 text-slate-400 hover:border-obsidian-700'
+                    }`}
+                  >
+                    <Megaphone className="w-3.5 h-3.5" />
+                    Mural
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSendToEmail(v => !v)}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
+                      sendToEmail
+                        ? 'bg-blue-500/15 border-blue-500/40 text-blue-400'
+                        : 'bg-obsidian-950 border-obsidian-800 text-slate-400 hover:border-obsidian-700'
+                    }`}
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    E-mail
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSendToWhatsApp(v => !v)}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
+                      sendToWhatsApp
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                        : 'bg-obsidian-950 border-obsidian-800 text-slate-400 hover:border-obsidian-700'
+                    }`}
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    WhatsApp
+                  </button>
+                </div>
+              </div>
+
+              {dispatchSummary && (
+                <div className="p-3.5 rounded-xl bg-obsidian-950 border border-obsidian-750 space-y-2 text-xs">
+                  <div className="flex items-center gap-2 font-bold text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Envio concluído!</span>
+                  </div>
+                  <div className="text-slate-300 space-y-1 text-[11px]">
+                    {dispatchSummary.muralSaved && <p>• Mural de Avisos: publicado.</p>}
+                    {sendToEmail && (
+                      <p>• E-mail: {dispatchSummary.emailSent} enviado(s), {dispatchSummary.emailFailed} falha(s)/sem e-mail.</p>
+                    )}
+                    {sendToWhatsApp && (
+                      <p>• WhatsApp (API): {dispatchSummary.wppSent} enviado(s), {dispatchSummary.wppFailed} pendente(s)/falha(s).</p>
+                    )}
+                  </div>
+                  {dispatchSummary.wppFallbackLinks.length > 0 && (
+                    <div className="pt-2 border-t border-obsidian-800 space-y-1.5">
+                      <p className="text-[11px] font-bold text-amber-400">
+                        Envio manual via WhatsApp Web ({dispatchSummary.wppFallbackLinks.length}):
+                      </p>
+                      <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
+                        {dispatchSummary.wppFallbackLinks.map((item, idx) => (
+                          <a
+                            key={`${item.nome}-${idx}`}
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 text-[11px] font-semibold"
+                          >
+                            <span className="truncate">{item.nome}</span>
+                            <ExternalLink className="w-3 h-3 shrink-0 ml-2" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Botões do Rodapé */}
               <div className="mt-8 pt-4 border-t border-obsidian-750 flex justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={handleCancelNoticeForm}
-                  className="btn-obsidian px-5 py-2.5 text-xs font-bold"
+                  disabled={isDispatchingNotice}
+                  className="btn-obsidian px-5 py-2.5 text-xs font-bold disabled:opacity-50"
                 >
-                  Cancelar
+                  {dispatchSummary ? 'Fechar' : 'Cancelar'}
                 </button>
                 <button
                   type="submit"
-                  className="btn-gold px-5 py-2.5 text-xs font-bold flex items-center gap-2"
+                  disabled={isDispatchingNotice}
+                  className="btn-gold px-5 py-2.5 text-xs font-bold flex items-center gap-2 disabled:opacity-50"
                 >
                   <CalendarCheck className="w-4 h-4 text-obsidian-950" />
-                  {editingNotice ? 'Salvar Edição' : 'Publicar Aviso'}
+                  {isDispatchingNotice
+                    ? 'Enviando...'
+                    : editingNotice
+                      ? 'Salvar / Encaminhar'
+                      : 'Publicar / Enviar'}
                 </button>
               </div>
             </form>

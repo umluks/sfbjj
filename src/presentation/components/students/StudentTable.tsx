@@ -3,6 +3,7 @@ import type { Aluno } from '@/domain/models/student';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import { formatDate, formatPhone, formatMonthYear } from '@/utils/formatters';
 import { whatsappService } from '@/application/services/whatsappService';
+import { resolveStudentWhatsAppTarget, WhatsAppMessageBuilders } from '@/utils/whatsapp';
 import {
   Calendar,
   Phone,
@@ -45,9 +46,10 @@ export const StudentTable: React.FC<StudentTableProps> = ({
   const isAllSelected = students.length > 0 && students.every(s => selectedIds.includes(s.id));
 
   const handleOpenWhatsApp = async (student: Aluno) => {
+    const target = resolveStudentWhatsAppTarget(student);
     const res = await whatsappService.openManualWhatsApp(
       student,
-      `Oss, ${student.nome}! Aqui é da equipe Sagrada Família BJJ.`,
+      WhatsAppMessageBuilders.studentContact(student.nome, target),
       'contato_manual'
     );
     if (!res.success && res.message) {

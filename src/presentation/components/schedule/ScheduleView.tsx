@@ -24,13 +24,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, turmas, pr
   const getCategoryStyles = (category: string) => {
     switch (category) {
       case 'Kids':
-        return 'bg-amber-500/10 text-amber-400 border border-amber-500/25';
+        return 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30';
       case 'Adulto':
-        return 'bg-blue-650/15 text-blue-400 border border-blue-500/25';
+        return 'bg-[#F5F5F5]/10 text-[#F5F5F5] border border-[#F5F5F5]/20';
       case 'Open Match':
-        return 'bg-gold-500/10 text-gold-400 border border-gold-500/25';
+        return 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
       default:
-        return 'bg-slate-700/10 text-slate-400 border border-slate-750';
+        return 'bg-[#777777]/15 text-[#777777] border border-[#777777]/30';
     }
   };
 
@@ -69,33 +69,33 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, turmas, pr
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-100 tracking-tight">
+          <h1 className="text-3xl font-extrabold text-[#F5F5F5] tracking-tight">
             Grade de Horários
           </h1>
-          <p className="text-slate-400 text-sm mt-1">
+          <p className="text-[#777777] text-sm mt-1">
             Grade completa de treinos e turmas da Sagrada Família BJJ.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-obsidian-850 p-2 rounded-xl border border-obsidian-800/80 self-start sm:self-auto">
-          <Layers className="w-4 h-4 text-slate-400 ml-1.5" />
+        <div className="flex items-center gap-2 bg-[#181818] p-2 rounded-xl border border-[#777777]/30 self-start sm:self-auto">
+          <Layers className="w-4 h-4 text-[#D4AF37] ml-1.5" />
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-transparent text-xs text-slate-300 font-semibold focus:outline-none pr-6 cursor-pointer"
+            className="bg-transparent text-xs text-[#F5F5F5] font-semibold focus:outline-none pr-6 cursor-pointer"
           >
-            <option value="Todos" className="bg-obsidian-950">Todas as Categorias</option>
-            <option value="Kids" className="bg-obsidian-950">Kids</option>
-            <option value="Adulto" className="bg-obsidian-950">Adulto</option>
-            <option value="Open Match" className="bg-obsidian-950">Open Match</option>
+            <option value="Todos" className="bg-[#111111]">Todas as Categorias</option>
+            <option value="Kids" className="bg-[#111111]">Kids</option>
+            <option value="Adulto" className="bg-[#111111]">Adulto</option>
+            <option value="Open Match" className="bg-[#111111]">Open Match</option>
           </select>
         </div>
       </div>
 
-      <div className="bg-obsidian-850/60 border border-obsidian-750/80 p-4 rounded-xl flex gap-3 text-slate-400 text-xs leading-relaxed max-w-2xl">
-        <Info className="w-5 h-5 text-gold-500 shrink-0 mt-0.5" />
+      <div className="bg-[#181818] border border-[#777777]/25 p-4 rounded-xl flex gap-3 text-[#777777] text-xs leading-relaxed max-w-2xl">
+        <Info className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
         <div>
-          <span className="font-bold text-slate-350 block mb-0.5">Observações da Grade:</span>
+          <span className="font-bold text-[#F5F5F5] block mb-0.5">Observações da Grade:</span>
           Aulas de Kimono tradicional acontecem na maioria das turmas.
           As turmas de No-Gi exigem bermuda de Lycra/Boardshorts e Rashguard oficial.
         </div>
@@ -108,42 +108,42 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, turmas, pr
           return (
             <div
               key={day.id}
-              className="card-premium flex flex-col bg-obsidian-800/50 hover:bg-obsidian-800/80 transition-all border border-obsidian-800/90 shadow-xl"
+              className="card-premium flex flex-col transition-all shadow-xl"
             >
-              <div className="flex items-center gap-2 border-b border-obsidian-750 pb-3 mb-4">
-                <Calendar className="w-4 h-4 text-gold-500" />
-                <span className="font-extrabold text-sm uppercase tracking-wider text-slate-200">
+              <div className="flex items-center gap-2 border-b border-[#777777]/20 pb-3 mb-4">
+                <Calendar className="w-4 h-4 text-[#D4AF37]" />
+                <span className="font-extrabold text-sm uppercase tracking-wider text-[#F5F5F5]">
                   {day.name}
                 </span>
-                <span className="text-[10px] text-slate-550 font-medium ml-auto">
+                <span className="text-[10px] text-[#777777] font-medium ml-auto">
                   {dayClasses.length} aula(s)
                 </span>
               </div>
 
               <div className="flex-1 space-y-3.5">
                 {dayClasses.length === 0 ? (
-                  <div className="text-center py-8 text-slate-600 text-xs italic">
+                  <div className="text-center py-8 text-[#777777] text-xs italic">
                     Sem aulas agendadas
                   </div>
                 ) : (
                   dayClasses.map((c) => (
                     <div
                       key={c.id}
-                      className="p-3.5 rounded-xl bg-obsidian-900 border border-obsidian-800 flex flex-col gap-2 hover:border-gold-500/10 transition-colors"
+                      className="p-3.5 rounded-xl bg-[#111111] border border-[#777777]/25 flex flex-col gap-2 hover:border-[#777777]/50 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${getCategoryStyles(resolveCategoria(c))}`}>
                           {resolveCategoria(c)}
                         </span>
 
-                        <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1 font-mono">
-                          <Clock className="w-3 h-3 text-slate-500" />
+                        <span className="text-[10px] font-bold text-[#F5F5F5] flex items-center gap-1 font-mono">
+                          <Clock className="w-3 h-3 text-[#777777]" />
                           {c.hora}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 mt-1 text-xs text-slate-350">
-                        <User className="w-3.5 h-3.5 text-slate-500" />
+                      <div className="flex items-center gap-1.5 mt-1 text-xs text-[#777777]">
+                        <User className="w-3.5 h-3.5 text-[#777777]" />
                         <span>Prof: {resolveProfessorName(c)}</span>
                       </div>
                     </div>
