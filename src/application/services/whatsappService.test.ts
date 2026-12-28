@@ -100,7 +100,6 @@ describe('WhatsAppService', () => {
           'Dezembro/2026',
           'R$ 180,00',
           '61981580353',
-          expect.stringMatching(/^000201/),
           expect.stringContaining('?pix=000201'),
         ],
       }),

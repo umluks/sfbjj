@@ -364,7 +364,7 @@ export class WhatsAppService {
     chavePix: string = DEFAULT_PIX_KEY
   ) {
     const target = resolveStudentWhatsAppTarget(student);
-    const { mesFormatado, effectivePix, pixCode, qrCodeUrl } = this.buildPixTemplateData(
+    const { mesFormatado, effectivePix, qrCodeUrl } = this.buildPixTemplateData(
       mesReferencia,
       valorFormatado,
       chavePix
@@ -372,7 +372,7 @@ export class WhatsAppService {
     return this.dispatchTemplateEvent(
       student,
       'lembrete_mensalidade',
-      [student.nome, mesFormatado, valorFormatado, effectivePix, pixCode, qrCodeUrl],
+      [student.nome, mesFormatado, valorFormatado, effectivePix, qrCodeUrl],
       WhatsAppMessageBuilders.paymentReminder(student.nome, mesReferencia, valorFormatado, target, effectivePix),
       enviadoPor
     );
@@ -386,7 +386,7 @@ export class WhatsAppService {
     chavePix: string = DEFAULT_PIX_KEY
   ) {
     const target = resolveStudentWhatsAppTarget(student);
-    const { mesFormatado, effectivePix, pixCode, qrCodeUrl } = this.buildPixTemplateData(
+    const { mesFormatado, effectivePix, qrCodeUrl } = this.buildPixTemplateData(
       mesReferencia,
       valorFormatado,
       chavePix
@@ -394,7 +394,7 @@ export class WhatsAppService {
     return this.dispatchTemplateEvent(
       student,
       'cobranca_atraso',
-      [student.nome, mesFormatado, valorFormatado, effectivePix, pixCode, qrCodeUrl],
+      [student.nome, mesFormatado, valorFormatado, effectivePix, qrCodeUrl],
       WhatsAppMessageBuilders.paymentOverdue(student.nome, mesReferencia, valorFormatado, target, effectivePix),
       enviadoPor
     );
