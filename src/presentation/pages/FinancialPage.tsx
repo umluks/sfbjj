@@ -293,7 +293,7 @@ export const FinancialPage: React.FC = () => {
       const targetStudent = students.find(s => s.id === alunoId);
       if (targetStudent) {
         const payRef = targetStudent.pagamentos?.find(p => p.id === paymentId)?.mesRef || monthFilter;
-        void whatsappService.sendPaymentConfirmation(
+        await notifyPaymentConfirmation(
           targetStudent,
           payRef,
           `R$ ${VALOR_MENSALIDADE.toFixed(2).replace('.', ',')}`,
@@ -302,6 +302,37 @@ export const FinancialPage: React.FC = () => {
       }
     } catch (err: any) {
       alert(err.message || 'Erro ao registrar pagamento.');
+    }
+  };
+
+  const notifyPaymentConfirmation = async (
+    targetStudent: Aluno,
+    refLabel: string,
+    valorFmt: string,
+    dateStr: string
+  ) => {
+    const res = await whatsappService.sendPaymentConfirmation(
+      targetStudent,
+      refLabel,
+      valorFmt,
+      dateStr
+    );
+
+    if (res.success) {
+      const okMsg = `Pagamento registrado e confirmação enviada via WhatsApp para ${targetStudent.nome}.`;
+      setPaymentSuccessMsg(okMsg);
+      alert(okMsg);
+      setTimeout(() => setPaymentSuccessMsg(null), 4000);
+      return;
+    }
+
+    const errMsg = `Pagamento registrado, mas falhou o envio via WhatsApp API para ${targetStudent.nome}: ${res.message || 'erro desconhecido.'}`;
+    if (res.manualUrl && typeof window !== 'undefined') {
+      if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar o comprovante manualmente?`)) {
+        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+      }
+    } else {
+      alert(errMsg);
     }
   };
 
@@ -327,7 +358,7 @@ export const FinancialPage: React.FC = () => {
 
       const targetStudent = students.find(s => s.id === alunoId);
       if (targetStudent) {
-        void whatsappService.sendPaymentConfirmation(
+        await notifyPaymentConfirmation(
           targetStudent,
           monthFilter,
           `R$ ${VALOR_MENSALIDADE.toFixed(2).replace('.', ',')}`,
@@ -412,21 +443,22 @@ export const FinancialPage: React.FC = () => {
       : await whatsappService.sendPaymentReminder(student, refMes, valorFmt);
 
     if (res.success) {
-      setPaymentSuccessMsg(`Cobrança enviada diretamente via WhatsApp API para ${student.nome}.`);
+      const okMsg = `Mensagem enviada com sucesso via WhatsApp para ${student.nome}.`;
+      setPaymentSuccessMsg(okMsg);
+      alert(okMsg);
       setTimeout(() => setPaymentSuccessMsg(null), 4000);
       return;
     }
 
+    const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
+    setImportError(errMsg);
     if (res.manualUrl && typeof window !== 'undefined') {
-      window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
-      setPaymentSuccessMsg(
-        `API não concluiu o envio para ${student.nome}; WhatsApp manual aberto como fallback.`
-      );
-      setTimeout(() => setPaymentSuccessMsg(null), 5000);
-      return;
+      if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
+        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+      }
+    } else {
+      alert(errMsg);
     }
-
-    setImportError(res.message || `Não foi possível enviar cobrança para ${student.nome}.`);
   };
 
   const handleBulkChargeMonth = async (channel: 'email' | 'whatsapp') => {

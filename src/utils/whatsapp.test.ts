@@ -89,12 +89,16 @@ describe('whatsapp utils', () => {
       expect(reminder).toContain('Referente a *Dezembro/2026*');
       expect(reminder).toContain('R$ 200,00');
       expect(reminder).toContain('61981580353');
+      expect(reminder).toContain('QR Code Pix:');
+      expect(reminder).toContain('?pix=000201');
       expect(reminder).toContain('000201');
 
       const overdue = WhatsAppMessageBuilders.paymentOverdue('Lucas Santiago', '2026-12', 'R$ 200,00');
       expect(overdue).toContain('Dezembro/2026');
       expect(overdue).toContain('ainda está em aberto');
       expect(overdue).toContain('61981580353');
+      expect(overdue).toContain('QR Code Pix:');
+      expect(overdue).toContain('?pix=000201');
       expect(overdue).toContain('000201');
 
       const confirmed = WhatsAppMessageBuilders.paymentConfirmed('Lucas Santiago', '2026-12', 'R$ 200,00', '2026-12-28');
@@ -126,7 +130,7 @@ describe('whatsapp utils', () => {
 
       const birthdayFemale = WhatsAppMessageBuilders.birthday('Ana Kids', guardianFemale);
       expect(birthdayFemale).toBe(
-        'Parabéns, *Ana Kids*!\nA família *Sagrada Família BJJ* te deseja muita saúde, paz e muitos anos de tatame com a gente. Aproveita muito o seu dia! Oss!'
+        'Parabéns, *Ana Kids*!\nA família *Distrito 61 BJJ* te deseja muita saúde, paz e muitos anos de tatame com a gente. Aproveita muito o seu dia! Oss!'
       );
       expect(birthdayFemale).not.toContain('Carlos Silva');
       expect(birthdayFemale).not.toContain('(a)');
@@ -147,6 +151,8 @@ describe('whatsapp utils', () => {
       expect(chargeAdult).toContain('Tam. G');
       expect(chargeAdult).toContain('30/12/2026');
       expect(chargeAdult).toContain('pix@sfbjj.com.br');
+      expect(chargeAdult).toContain('QR Code Pix:');
+      expect(chargeAdult).toContain('?pix=000201');
 
       const chargeKids = WhatsAppMessageBuilders.campaignCharge(
         'Enzo Kids',

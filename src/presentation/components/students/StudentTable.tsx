@@ -47,13 +47,23 @@ export const StudentTable: React.FC<StudentTableProps> = ({
 
   const handleOpenWhatsApp = async (student: Aluno) => {
     const target = resolveStudentWhatsAppTarget(student);
-    const res = await whatsappService.openManualWhatsApp(
+    const res = await whatsappService.sendTextNotification(
       student,
       WhatsAppMessageBuilders.studentContact(student.nome, target),
       'contato_manual'
     );
-    if (!res.success && res.message) {
-      alert(res.message);
+    if (res.success) {
+      alert(`Mensagem enviada com sucesso via WhatsApp para ${student.nome}.`);
+      return;
+    }
+
+    const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
+    if (res.manualUrl && typeof window !== 'undefined') {
+      if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
+        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+      }
+    } else {
+      alert(errMsg);
     }
   };
 

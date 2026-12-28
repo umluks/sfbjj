@@ -7,7 +7,6 @@ import { useAnnouncements } from '@/application/hooks/useAnnouncements';
 import { emailService } from '@/application/services/emailService';
 import { whatsappService } from '@/application/services/whatsappService';
 import { DEFAULT_PIX_KEY } from '@/utils/pix';
-import { resolveStudentWhatsAppTarget, WhatsAppMessageBuilders } from '@/utils/whatsapp';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import {
   UserCheck,
@@ -751,17 +750,20 @@ export const DashboardPage: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      const target = resolveStudentWhatsAppTarget(s);
                                       void whatsappService
-                                        .openManualWhatsApp(
-                                          s,
-                                          WhatsAppMessageBuilders.birthday(s.nome, target),
-                                          'aniversario',
-                                          loggedUser?.nome
-                                        )
+                                        .sendBirthdayGreeting(s, loggedUser?.nome)
                                         .then((res) => {
-                                          if (!res.success && res.message) {
-                                            alert(res.message);
+                                          if (res.success) {
+                                            alert(`Parabéns enviado com sucesso via WhatsApp para ${s.nome}.`);
+                                          } else {
+                                            const errMsg = `Falha ao enviar parabéns para ${s.nome}: ${res.message || 'erro desconhecido.'}`;
+                                            if (res.manualUrl && typeof window !== 'undefined') {
+                                              if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
+                                                window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+                                              }
+                                            } else {
+                                              alert(errMsg);
+                                            }
                                           }
                                         });
                                     }}

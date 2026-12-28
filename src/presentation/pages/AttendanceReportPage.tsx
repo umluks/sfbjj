@@ -165,14 +165,21 @@ export const AttendanceReportPage: React.FC = () => {
 
   const handleSendWhatsAppAbsence = async (student: Aluno) => {
     setNotifyFeedback(null);
-    const target = resolveStudentWhatsAppTarget(student);
-    const res = await whatsappService.openManualWhatsApp(
-      student,
-      WhatsAppMessageBuilders.absenceAlert(student.nome, periodDays, target),
-      'alerta_ausencia'
-    );
-    if (!res.success && res.message) {
-      setNotifyFeedback({ type: 'error', text: res.message });
+    const res = await whatsappService.sendAbsenceAlert(student, periodDays);
+    if (res.success) {
+      const okMsg = `Mensagem de ausência enviada com sucesso via WhatsApp para ${student.nome}.`;
+      setNotifyFeedback({ type: 'success', text: okMsg });
+      alert(okMsg);
+    } else {
+      const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
+      setNotifyFeedback({ type: 'error', text: errMsg });
+      if (res.manualUrl && typeof window !== 'undefined') {
+        if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
+          window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+        }
+      } else {
+        alert(errMsg);
+      }
     }
   };
 
@@ -180,17 +187,31 @@ export const AttendanceReportPage: React.FC = () => {
     setNotifyFeedback(null);
     const student = students.find(s => s.id === att.alunoId);
     if (!student) {
-      setNotifyFeedback({ type: 'error', text: 'Cadastro completo do aluno não encontrado para abrir o WhatsApp.' });
+      const msg = 'Cadastro completo do aluno não encontrado para abrir o WhatsApp.';
+      setNotifyFeedback({ type: 'error', text: msg });
+      alert(msg);
       return;
     }
     const target = resolveStudentWhatsAppTarget(student);
-    const res = await whatsappService.openManualWhatsApp(
+    const res = await whatsappService.sendTextNotification(
       student,
       WhatsAppMessageBuilders.studentContact(student.nome, target),
       'contato_manual'
     );
-    if (!res.success && res.message) {
-      setNotifyFeedback({ type: 'error', text: res.message });
+    if (res.success) {
+      const okMsg = `Mensagem enviada com sucesso via WhatsApp para ${student.nome}.`;
+      setNotifyFeedback({ type: 'success', text: okMsg });
+      alert(okMsg);
+    } else {
+      const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
+      setNotifyFeedback({ type: 'error', text: errMsg });
+      if (res.manualUrl && typeof window !== 'undefined') {
+        if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
+          window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+        }
+      } else {
+        alert(errMsg);
+      }
     }
   };
 

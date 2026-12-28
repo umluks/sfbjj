@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, Download, MessageCircle, QrCode, X } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, MessageCircle, QrCode, X } from 'lucide-react';
 import type { Aluno } from '@/domain/models/student';
 import { DEFAULT_PIX_KEY, generatePixBrCode } from '@/utils/pix';
 import { whatsappService, type WhatsAppEventType } from '@/application/services/whatsappService';
@@ -97,6 +97,38 @@ export const PixChargeModal: React.FC<PixChargeModalProps> = ({ data, onClose })
   };
 
   const handleSendWhatsApp = async () => {
+    const res =
+      data.whatsappEventType === 'cobranca_atraso'
+        ? await whatsappService.sendPaymentOverdueNotice(
+            data.student,
+            data.titulo,
+            data.valorFormatado,
+            undefined,
+            effectivePixKey
+          )
+        : await whatsappService.sendPaymentReminder(
+            data.student,
+            data.titulo,
+            data.valorFormatado,
+            undefined,
+            effectivePixKey
+          );
+
+    if (res.success) {
+      alert(`Mensagem enviada com sucesso via WhatsApp para ${data.student.nome}.`);
+    } else {
+      const errMsg = `Falha ao enviar WhatsApp para ${data.student.nome}: ${res.message || 'erro desconhecido.'}`;
+      if (res.manualUrl && typeof window !== 'undefined') {
+        if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
+          window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+        }
+      } else {
+        alert(errMsg);
+      }
+    }
+  };
+
+  const handleOpenManualWhatsApp = async () => {
     const res = await whatsappService.openManualWhatsApp(
       data.student,
       data.whatsappMessage,
@@ -189,14 +221,24 @@ export const PixChargeModal: React.FC<PixChargeModalProps> = ({ data, onClose })
             />
           </div>
 
-          <button
-            type="button"
-            onClick={() => void handleSendWhatsApp()}
-            className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
-          >
-            <MessageCircle className="w-4 h-4" />
-            Enviar Mensagem + Pix no WhatsApp
-          </button>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => void handleSendWhatsApp()}
+              className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Enviar Direto pela API (WhatsApp)
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleOpenManualWhatsApp()}
+              className="w-full py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-obsidian-800 text-slate-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Abrir manualmente (wa.me)
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -107,3 +107,46 @@ export function parseCurrencyValue(formatted: string): number | null {
   const num = Number(cleaned);
   return !Number.isNaN(num) && num > 0 ? num : null;
 }
+
+export const DEFAULT_PUBLIC_APP_URL = 'https://sfbjj.com.br';
+
+/**
+ * Resolve a URL base pública do aplicativo para links compartilháveis (WhatsApp/E-mail).
+ */
+export function getPublicAppBaseUrl(): string {
+  const envUrl =
+    typeof import.meta !== 'undefined' && import.meta.env?.VITE_APP_URL
+      ? String(import.meta.env.VITE_APP_URL).trim()
+      : '';
+
+  if (envUrl) {
+    return envUrl.replace(/\/+$/, '');
+  }
+
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin.replace(/\/+$/, '');
+  }
+
+  return DEFAULT_PUBLIC_APP_URL;
+}
+
+export interface BuildPixQrPageUrlParams {
+  pixCode: string;
+  titulo?: string;
+  valor?: string;
+  chavePix?: string;
+  baseUrl?: string;
+}
+
+/**
+ * Constrói link público no SFBJJ para o aluno abrir o QR Code Pix e copiar o código.
+ */
+export function buildPixQrPageUrl(params: BuildPixQrPageUrlParams): string {
+  const base = (params.baseUrl || getPublicAppBaseUrl()).replace(/\/+$/, '');
+  const query = new URLSearchParams();
+  query.set('pix', params.pixCode);
+  if (params.titulo?.trim()) query.set('titulo', params.titulo.trim());
+  if (params.valor?.trim()) query.set('valor', params.valor.trim());
+  if (params.chavePix?.trim()) query.set('chave', params.chavePix.trim());
+  return `${base}/?${query.toString()}`;
+}

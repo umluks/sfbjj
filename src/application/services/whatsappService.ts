@@ -1,5 +1,11 @@
 import { supabase } from '@/infrastructure/lib/supabaseClient';
 import {
+  buildPixQrPageUrl,
+  DEFAULT_PIX_KEY,
+  generatePixBrCode,
+  parseCurrencyValue,
+} from '@/utils/pix';
+import {
   buildWhatsAppUrl,
   formatWhatsAppDate,
   formatWhatsAppMonthRef,
@@ -104,7 +110,19 @@ export class WhatsAppService {
     });
 
     if (error || (data && !data.success)) {
-      throw new Error(error?.message || data?.error || 'Falha ao enviar mensagem via WhatsApp Cloud API');
+      let detailedError: string | undefined;
+      const errWithContext = error as { context?: { json?: () => Promise<{ error?: string }> } } | null;
+      if (errWithContext?.context && typeof errWithContext.context.json === 'function') {
+        try {
+          const body = await errWithContext.context.json();
+          if (body?.error) detailedError = body.error;
+        } catch {
+          // ignora se o corpo não for JSON
+        }
+      }
+      throw new Error(
+        detailedError || data?.error || error?.message || 'Falha ao enviar mensagem via WhatsApp Cloud API'
+      );
     }
 
     return {
@@ -231,6 +249,75 @@ export class WhatsAppService {
     }
   }
 
+  /**
+   * Tenta enviar mensagem de texto livre pela Meta Cloud API e retorna manualUrl (wa.me) como fallback.
+   */
+  async sendTextNotification(
+    student: WhatsAppStudentInput,
+    text: string,
+    tipoEvento: WhatsAppEventType = 'contato_manual',
+    enviadoPor?: string
+  ): Promise<WhatsAppDispatchResult> {
+    if (student.whatsappOptIn === false) {
+      return {
+        success: false,
+        message: 'Aluno optou por não receber notificações automáticas via WhatsApp (LGPD opt-out).',
+      };
+    }
+
+    const target = resolveStudentWhatsAppTarget(student);
+    if (!target.phone) {
+      const errorMsg = 'Aluno (ou responsável) não possui telefone WhatsApp válido cadastrado.';
+      await this.recordLog({
+        aluno_id: student.id,
+        telefone_destino: 'não-cadastrado',
+        nome_usuario: student.nome,
+        tipo_evento: tipoEvento,
+        modo: 'api',
+        status: 'Falha',
+        erro: errorMsg,
+        enviado_por: enviadoPor,
+      });
+      return { success: false, message: errorMsg };
+    }
+
+    const manualUrl = buildWhatsAppUrl(target.phone, text);
+
+    try {
+      const res = await this.sendViaApi({
+        to: target.phone,
+        type: 'text',
+        text,
+      });
+
+      await this.recordLog({
+        aluno_id: student.id,
+        telefone_destino: target.phone,
+        nome_usuario: student.nome,
+        tipo_evento: tipoEvento,
+        modo: 'api',
+        status: 'Sucesso',
+        message_id: res.messageId,
+        enviado_por: enviadoPor,
+      });
+
+      return { success: true, messageId: res.messageId, message: res.message, manualUrl };
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      await this.recordLog({
+        aluno_id: student.id,
+        telefone_destino: target.phone,
+        nome_usuario: student.nome,
+        tipo_evento: tipoEvento,
+        modo: 'api',
+        status: 'Falha',
+        erro: errorMsg,
+        enviado_por: enviadoPor,
+      });
+      return { success: false, message: errorMsg, manualUrl };
+    }
+  }
+
   async sendApprovalNotification(student: WhatsAppStudentInput, enviadoPor?: string) {
     const target = resolveStudentWhatsAppTarget(student);
     return this.dispatchTemplateEvent(
@@ -242,19 +329,51 @@ export class WhatsAppService {
     );
   }
 
+  private buildPixTemplateData(
+    mesReferencia: string,
+    valorFormatado: string,
+    chavePix: string = DEFAULT_PIX_KEY
+  ) {
+    const mesFormatado = formatWhatsAppMonthRef(mesReferencia);
+    const effectivePix = chavePix.trim() || DEFAULT_PIX_KEY;
+    const pixCode = generatePixBrCode({
+      chavePix: effectivePix,
+      valor: parseCurrencyValue(valorFormatado),
+      txId: `SFBJJ${mesReferencia.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12)}`,
+    });
+    const qrCodeUrl = buildPixQrPageUrl({
+      pixCode,
+      titulo: `Cobrança ${mesFormatado}`,
+      valor: valorFormatado,
+      chavePix: effectivePix,
+    });
+
+    return {
+      mesFormatado,
+      effectivePix,
+      pixCode,
+      qrCodeUrl,
+    };
+  }
+
   async sendPaymentReminder(
     student: WhatsAppStudentInput,
     mesReferencia: string,
     valorFormatado: string,
-    enviadoPor?: string
+    enviadoPor?: string,
+    chavePix: string = DEFAULT_PIX_KEY
   ) {
     const target = resolveStudentWhatsAppTarget(student);
-    const mesFormatado = formatWhatsAppMonthRef(mesReferencia);
+    const { mesFormatado, effectivePix, pixCode, qrCodeUrl } = this.buildPixTemplateData(
+      mesReferencia,
+      valorFormatado,
+      chavePix
+    );
     return this.dispatchTemplateEvent(
       student,
       'lembrete_mensalidade',
-      [student.nome, mesFormatado, valorFormatado],
-      WhatsAppMessageBuilders.paymentReminder(student.nome, mesReferencia, valorFormatado, target),
+      [student.nome, mesFormatado, valorFormatado, effectivePix, pixCode, qrCodeUrl],
+      WhatsAppMessageBuilders.paymentReminder(student.nome, mesReferencia, valorFormatado, target, effectivePix),
       enviadoPor
     );
   }
@@ -263,15 +382,20 @@ export class WhatsAppService {
     student: WhatsAppStudentInput,
     mesReferencia: string,
     valorFormatado: string,
-    enviadoPor?: string
+    enviadoPor?: string,
+    chavePix: string = DEFAULT_PIX_KEY
   ) {
     const target = resolveStudentWhatsAppTarget(student);
-    const mesFormatado = formatWhatsAppMonthRef(mesReferencia);
+    const { mesFormatado, effectivePix, pixCode, qrCodeUrl } = this.buildPixTemplateData(
+      mesReferencia,
+      valorFormatado,
+      chavePix
+    );
     return this.dispatchTemplateEvent(
       student,
       'cobranca_atraso',
-      [student.nome, mesFormatado, valorFormatado],
-      WhatsAppMessageBuilders.paymentOverdue(student.nome, mesReferencia, valorFormatado, target),
+      [student.nome, mesFormatado, valorFormatado, effectivePix, pixCode, qrCodeUrl],
+      WhatsAppMessageBuilders.paymentOverdue(student.nome, mesReferencia, valorFormatado, target, effectivePix),
       enviadoPor
     );
   }

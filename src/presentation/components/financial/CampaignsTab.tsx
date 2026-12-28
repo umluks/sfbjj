@@ -21,6 +21,7 @@ import { emailService } from '@/application/services/emailService';
 import { whatsappService } from '@/application/services/whatsappService';
 import { getErrorMessage } from '@/utils/errorMessage';
 import {
+  buildWhatsAppUrl,
   formatWhatsAppDate,
   resolveStudentWhatsAppTarget,
   WhatsAppMessageBuilders,
@@ -237,12 +238,36 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
       if (nextStatus === 'Pago' && dateStr) {
         const student = students.find((s) => s.id === order.alunoId);
         if (student) {
-          void whatsappService.sendPaymentConfirmation(
+          const valorFmt = formatBRL(order.valorTotal);
+          const res = await whatsappService.sendPaymentConfirmation(
             student,
             selectedCampaign.titulo,
-            formatBRL(order.valorTotal),
+            valorFmt,
             dateStr
           );
+          if (res.success) {
+            const okMsg = `Pagamento registrado e confirmação enviada via WhatsApp para ${student.nome}.`;
+            setFeedback({ type: 'success', text: okMsg });
+            alert(okMsg);
+          } else {
+            const errMsg = `Pagamento registrado, mas falhou o envio via WhatsApp API para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
+            setFeedback({ type: 'error', text: errMsg });
+            const target = resolveStudentWhatsAppTarget(student);
+            if (target.phone && typeof window !== 'undefined') {
+              const msg = WhatsAppMessageBuilders.campaignPaymentConfirmed(
+                student.nome,
+                selectedCampaign.titulo,
+                valorFmt,
+                dateStr,
+                target
+              );
+              if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar o comprovante manualmente?`)) {
+                window.open(buildWhatsAppUrl(target.phone, msg), '_blank', 'noopener,noreferrer');
+              }
+            } else {
+              alert(errMsg);
+            }
+          }
         }
       }
     } catch (err: unknown) {
@@ -265,26 +290,33 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
     setFeedback(null);
     const student = students.find((s) => s.id === order.alunoId);
     if (!student) {
-      setFeedback({ type: 'error', text: 'Aluno não encontrado.' });
+      const msg = 'Aluno não encontrado.';
+      setFeedback({ type: 'error', text: msg });
+      alert(msg);
       return;
     }
 
-    const target = resolveStudentWhatsAppTarget(student);
-    const msg = WhatsAppMessageBuilders.campaignCharge(
-      student.nome,
+    const res = await whatsappService.sendPaymentReminder(
+      student,
       selectedCampaign.titulo,
       formatBRL(order.valorTotal),
-      {
-        detalhe: order.detalhe,
-        chavePix: selectedCampaign.chavePix,
-        dataLimite: selectedCampaign.dataLimite,
-        recipient: target,
-      }
+      undefined,
+      selectedCampaign.chavePix || undefined
     );
-
-    const res = await whatsappService.openManualWhatsApp(student, msg, 'lembrete_mensalidade');
-    if (!res.success && res.message) {
-      setFeedback({ type: 'error', text: res.message });
+    if (res.success) {
+      const okMsg = `Mensagem enviada com sucesso via WhatsApp para ${student.nome}.`;
+      setFeedback({ type: 'success', text: okMsg });
+      alert(okMsg);
+    } else {
+      const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
+      setFeedback({ type: 'error', text: errMsg });
+      if (res.manualUrl && typeof window !== 'undefined') {
+        if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
+          window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+        }
+      } else {
+        alert(errMsg);
+      }
     }
   };
 
@@ -353,7 +385,9 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
         const res = await whatsappService.sendPaymentReminder(
           student,
           selectedCampaign.titulo,
-          formatBRL(order.valorTotal)
+          formatBRL(order.valorTotal),
+          undefined,
+          selectedCampaign.chavePix || undefined
         );
         if (res.success) {
           okCount += 1;
