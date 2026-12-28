@@ -125,42 +125,42 @@ export class DiplomaService {
       doc.circle(W / 2, H / 2, 60, 'D');
     }
 
-    // --- 4. Título Principal (SAGRADA FAMÍLIA) ---
+    // --- 4. Título Principal (DISTRITO 61) ---
     if (!bgTemplate || keepTitles) {
-      doc.setTextColor(30, 30, 30);
+      doc.setTextColor(17, 17, 17);
       doc.setFont('times', 'bold');
       doc.setFontSize(32);
-      doc.text('SAGRADA FAMÍLIA', W / 2, 36, { align: 'center' });
+      doc.text('DISTRITO 61', W / 2, 36, { align: 'center' });
 
-      // Sub-título JIU-JITSU
-      doc.setTextColor(230, 80, 40);
+      // Sub-título BRAZILIAN JIU-JITSU
+      doc.setTextColor(212, 175, 55);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(16);
-      doc.text('— JIU-JITSU —', W / 2, 45, { align: 'center' });
+      doc.setFontSize(14);
+      doc.text('— BRAZILIAN JIU-JITSU —', W / 2, 45, { align: 'center' });
 
       // --- 5. Emblema Circular Central ---
       const badgeX = W / 2;
       const badgeY = 74;
       const badgeR = 15;
-      doc.setFillColor(30, 30, 30);
+      doc.setFillColor(17, 17, 17);
       doc.circle(badgeX, badgeY, badgeR, 'F');
-      doc.setDrawColor(230, 80, 40);
+      doc.setDrawColor(212, 175, 55);
       doc.setLineWidth(0.8);
       doc.circle(badgeX, badgeY, badgeR - 1.5, 'D');
-      doc.setTextColor(255, 255, 255);
+      doc.setTextColor(245, 245, 245);
       doc.setFont('times', 'bold');
-      doc.setFontSize(14);
-      doc.text('SF', badgeX, badgeY + 2.5, { align: 'center' });
+      doc.setFontSize(13);
+      doc.text('D61', badgeX, badgeY + 2.5, { align: 'center' });
       doc.setFontSize(5);
       doc.text('LUCAS DOS ANJOS', badgeX, badgeY - 8, { align: 'center' });
       doc.text('BJJ BRASÍLIA', badgeX, badgeY + 9, { align: 'center' });
     }
 
     // --- 6. Conteúdo Textual do Diploma ---
-    doc.setTextColor(80, 80, 80);
+    doc.setTextColor(85, 85, 85);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(12);
-    const line1Text = options?.textoLinha1 ?? 'A SAGRADA FAMILIA BRASÍLIA JIU-JITSU CONFERE A GRADUAÇÃO DE';
+    const line1Text = options?.textoLinha1 ?? 'A DISTRITO 61 BRAZILIAN JIU-JITSU CONFERE A GRADUAÇÃO DE';
     doc.text(line1Text, W / 2, 103, { align: 'center' });
 
     // Graduação de Faixa e Graus

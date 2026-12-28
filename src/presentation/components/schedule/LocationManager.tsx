@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { MapPin, Info, Edit3, Check, X, Navigation, Eye, HelpCircle } from 'lucide-react';
 import { locationService } from '@/application/services/locationService';
 import type { Localizacao } from '@/application/services/locationService';
@@ -144,7 +144,7 @@ export const LocationManager: React.FC<LocationManagerProps> = ({ isAdmin }) => 
             </h3>
 
             {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs font-medium animate-shake">
+              <div className="p-3 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-xs font-medium animate-shake">
                 {error}
               </div>
             )}
@@ -155,7 +155,7 @@ export const LocationManager: React.FC<LocationManagerProps> = ({ isAdmin }) => 
                 type="text"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
-                placeholder="Ex: Sagrada Família Brasília Jiu-Jitsu"
+                placeholder="Ex: Distrito 61 — Brazilian Jiu-Jitsu"
                 className="input-premium w-full"
                 required
               />
@@ -370,7 +370,7 @@ export const LocationManager: React.FC<LocationManagerProps> = ({ isAdmin }) => 
                   allowFullScreen={true}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="Localização do Tatame SFBJJ"
+                  title="Localização do Tatame Distrito 61"
                 ></iframe>
               </div>
             </div>

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Clock, Plus, Trash2, Edit2, X, Check, AlertCircle, Calendar, Filter } from 'lucide-react';
 import type { Aula, Turma } from '@/domain/models/class';
 import type { Professor } from '@/domain/models/teacher';
+import { ConfirmDialog, useToast } from '@/presentation/components/ui';
 
 interface TimeSlotManagerProps {
   schedule: Aula[];
@@ -30,6 +31,8 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
   onUpdate, 
   onDelete 
 }) => {
+  const toast = useToast();
+  const [slotToDeleteId, setSlotToDeleteId] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   
@@ -156,13 +159,19 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (confirm('Tem certeza que deseja remover este horário?')) {
-      try {
-        await onDelete(id);
-      } catch (err) {
-        console.error('Erro ao deletar horário:', err);
-      }
+  const handleDelete = (id: number) => {
+    setSlotToDeleteId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (slotToDeleteId === null) return;
+    try {
+      await onDelete(slotToDeleteId);
+      toast.success('Horário removido.');
+      setSlotToDeleteId(null);
+    } catch (err) {
+      console.error('Erro ao deletar horário:', err);
+      toast.error('Não foi possível remover o horário.');
     }
   };
 
@@ -313,7 +322,7 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
                 </button>
                 <button 
                   onClick={() => handleDelete(aula.id)} 
-                  className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg transition-colors border border-red-500/25"
+                  className="p-2 bg-[#222222] hover:bg-[#222222] text-[#F5F5F5] hover:text-[#F5F5F5] rounded-lg transition-colors border border-[#F5F5F5]/35"
                   title="Excluir Horário"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -355,8 +364,8 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
             <form onSubmit={handleSave} className="p-6 space-y-5">
               
               {error && (
-                <div className="flex items-start gap-2.5 p-3 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs animate-shake font-medium">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+                <div className="flex items-start gap-2.5 p-3 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-xs animate-shake font-medium">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-[#F5F5F5] mt-0.5" />
                   <span>{error}</span>
                 </div>
               )}
@@ -479,6 +488,16 @@ export const TimeSlotManager: React.FC<TimeSlotManagerProps> = ({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={slotToDeleteId !== null}
+        title="Remover horário?"
+        description="Este horário será removido da grade de treinos."
+        confirmLabel="Remover Horário"
+        variant="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setSlotToDeleteId(null)}
+      />
     </div>
   );
 };

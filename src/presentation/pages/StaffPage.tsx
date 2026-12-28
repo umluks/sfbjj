@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import { teacherService } from '@/application/services/teacherService';
 import { adminService } from '@/application/services/adminService';
 import type { Professor } from '@/domain/models/teacher';
@@ -380,7 +380,7 @@ export const StaffPage: React.FC = () => {
                         </button>
                         <button
                           onClick={() => setTeacherToDelete(t)}
-                          className="p-2 rounded bg-obsidian-950/80 hover:bg-red-500/10 border border-obsidian-900 hover:border-red-500/20 text-slate-400 hover:text-red-400 transition-all"
+                          className="p-2 rounded bg-obsidian-950/80 hover:bg-[#222222] border border-obsidian-900 hover:border-[#F5F5F5]/35 text-slate-400 hover:text-[#F5F5F5] transition-all"
                           title="Excluir"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -460,7 +460,7 @@ export const StaffPage: React.FC = () => {
                             </button>
                             <button
                               onClick={() => setAdminToDelete(a)}
-                              className={`p-2 rounded bg-obsidian-950/80 hover:bg-red-500/10 border border-obsidian-900 hover:border-red-500/20 text-slate-400 hover:text-red-400 transition-all ${
+                              className={`p-2 rounded bg-obsidian-950/80 hover:bg-[#222222] border border-obsidian-900 hover:border-[#F5F5F5]/35 text-slate-400 hover:text-[#F5F5F5] transition-all ${
                                 isSelf ? 'opacity-40 cursor-not-allowed' : ''
                               }`}
                               title={isSelf ? 'Você não pode se excluir' : 'Excluir'}
@@ -609,7 +609,7 @@ export const StaffPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setTeacherAssinatura('')}
-                        className="text-[9px] text-red-400 hover:underline block mt-1 font-semibold"
+                        className="text-[9px] text-[#F5F5F5] hover:underline block mt-1 font-semibold"
                       >
                         Remover Assinatura
                       </button>
@@ -714,7 +714,7 @@ export const StaffPage: React.FC = () => {
             <p className="text-xs text-slate-400 mt-2">Deseja remover o professor <span className="text-gold-550 font-bold">{teacherToDelete.nome}</span>? Esta ação é irreversível.</p>
             <div className="flex justify-end gap-2 mt-6">
               <button onClick={() => setTeacherToDelete(null)} className="btn-obsidian text-[10px] uppercase font-black tracking-widest px-4 py-2">Cancelar</button>
-              <button onClick={handleDeleteTeacher} className="bg-red-650 hover:bg-red-500 text-white text-[10px] uppercase font-black tracking-widest px-4 py-2 rounded-lg">Excluir</button>
+              <button onClick={handleDeleteTeacher} className="bg-[#222222] hover:bg-[#2A2A2A] text-white text-[10px] uppercase font-black tracking-widest px-4 py-2 rounded-lg">Excluir</button>
             </div>
           </div>
         </div>
@@ -728,7 +728,7 @@ export const StaffPage: React.FC = () => {
             <p className="text-xs text-slate-400 mt-2">Deseja remover o administrador <span className="text-gold-550 font-bold">{adminToDelete.nome}</span>? Esta ação é irreversível.</p>
             <div className="flex justify-end gap-2 mt-6">
               <button onClick={() => setAdminToDelete(null)} className="btn-obsidian text-[10px] uppercase font-black tracking-widest px-4 py-2">Cancelar</button>
-              <button onClick={handleDeleteAdmin} className="bg-red-650 hover:bg-red-500 text-white text-[10px] uppercase font-black tracking-widest px-4 py-2 rounded-lg">Excluir</button>
+              <button onClick={handleDeleteAdmin} className="bg-[#222222] hover:bg-[#2A2A2A] text-white text-[10px] uppercase font-black tracking-widest px-4 py-2 rounded-lg">Excluir</button>
             </div>
           </div>
         </div>

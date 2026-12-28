@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { 
   Calendar, 
   Clock, 
@@ -250,7 +250,7 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
       beltBgClass = 'bg-amber-900 shadow-amber-950/20';
     } else if (norm.includes('preta')) {
       beltBgClass = 'bg-zinc-950 border border-zinc-800 shadow-zinc-950/40';
-      barClass = 'bg-red-600'; 
+      barClass = 'bg-[#222222]'; 
     } else if (norm.includes('cinza')) {
       if (norm.includes('branca')) {
         beltBgClass = 'bg-gradient-to-r from-zinc-400 via-white to-zinc-400 border border-zinc-300';
@@ -289,7 +289,7 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
       } else if (norm.includes('branca')) {
         beltBgClass = 'bg-gradient-to-r from-red-600 via-white to-red-600';
       } else {
-        beltBgClass = 'bg-red-600';
+        beltBgClass = 'bg-[#222222]';
         barClass = 'bg-white';
       }
     }
@@ -328,12 +328,12 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
   if (error || !student) {
     return (
-      <div className="p-6 bg-red-500/10 border border-red-500/25 text-red-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-xl mx-auto my-12">
+      <div className="p-6 bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-xl mx-auto my-12">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-[#F5F5F5]" />
           <div className="flex-1">
             <p className="font-bold text-sm text-red-200">Não foi possível carregar sua jornada</p>
-            <p className="text-xs text-red-300/90 mt-1">{error || 'Aluno não encontrado no sistema.'}</p>
+            <p className="text-xs text-[#F5F5F5]/90 mt-1">{error || 'Aluno não encontrado no sistema.'}</p>
           </div>
         </div>
         <button
@@ -368,7 +368,7 @@ export const MyJourneyPage: React.FC<MyJourneyPageProps> = ({ alunoId }) => {
 
       {/* Hero Card da Evolução */}
       <div className="card-premium p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-[#D4AF37]/8 to-transparent blur-3xl rounded-full pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 hidden" />
         
         {/* Lado Esquerdo: Info da Graduação */}
         <div className="flex flex-col sm:flex-row items-center gap-5 z-10 text-center sm:text-left">

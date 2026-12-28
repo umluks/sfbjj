@@ -30,29 +30,24 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="space-y-4">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-3 group text-left focus:outline-none"
+            className="flex items-center gap-3 group text-left focus-ring rounded-lg p-1"
           >
             <img
               src={logoSFBJJ}
-              alt="Logo SFBJJ"
-              className="w-12 h-12 rounded-full border border-[#D4AF37]/40 object-cover group-hover:scale-105 transition-transform duration-300"
+              alt="Distrito 61 — Brazilian Jiu-Jitsu"
+              className="h-12 w-auto object-contain group-hover:scale-[1.02] transition-transform duration-200"
               loading="lazy"
-              width={48}
-              height={48}
             />
-            <span className="font-black text-sm tracking-wider text-[#F5F5F5] uppercase leading-none">
-              Sagrada Família <span className="text-[#D4AF37]">BJJ</span>
-            </span>
           </button>
-          <p className="text-xs text-ink-secondary max-w-sm leading-relaxed font-medium">
-            Dojo tradicional focado no desenvolvimento marcial de excelência técnica, mentalidade de alta performance e princípios espirituais e morais.
+          <p className="text-xs text-[#B8B8B8] max-w-sm leading-relaxed font-medium">
+            Distrito 61 — Lucas dos Anjos Team. Academia focada em excelência técnica, disciplina marcial e formação de caráter dentro e fora do tatame.
           </p>
           <div className="pt-2">
             <a
               href={SOCIAL_LINKS.INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-3 py-2 bg-[#181818] border border-[#777777]/30 hover:border-[#D4AF37] text-[#F5F5F5] hover:text-[#D4AF37] transition-all duration-300 text-xs font-bold uppercase tracking-wider group"
+              className="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#181818] border border-[#777777]/30 hover:border-[#D4AF37] text-[#F5F5F5] hover:text-[#D4AF37] transition-all duration-200 text-xs font-bold uppercase tracking-wider group focus-ring"
             >
               <InstagramIcon className="w-4 h-4 text-[#D4AF37] group-hover:scale-110 transition-transform" />
               <span>{SOCIAL_LINKS.INSTAGRAM_HANDLE}</span>
@@ -110,18 +105,18 @@ export const Footer: React.FC<FooterProps> = ({
           <h5 className="font-black text-xs text-[#F5F5F5] uppercase tracking-widest mb-5">
             Plataforma
           </h5>
-          <div className="flex items-start gap-3.5 bg-[#181818] border border-[#777777]/20 p-4">
+          <div className="flex items-start gap-3.5 bg-[#181818] border border-[#777777]/20 rounded-xl p-4">
             <img
               src={logoLucas}
               alt="Logo Lucas dos Anjos"
-              className="w-10 h-10 rounded-full border border-[#777777]/30 object-cover mt-0.5"
+              className="w-10 h-10 rounded-lg border border-[#777777]/30 object-contain mt-0.5 bg-[#111111] p-0.5"
               loading="lazy"
               width={40}
               height={40}
             />
             <div className="space-y-2">
-              <p className="text-xs text-[#777777] leading-relaxed font-semibold">
-                Exclusivo para membros e gestão interna da Sagrada Família BJJ. Desenvolvido por Lucas dos Anjos.
+              <p className="text-xs text-[#B8B8B8] leading-relaxed font-medium">
+                Plataforma exclusiva para membros e gestão interna da Distrito 61 — Lucas dos Anjos Team.
               </p>
               <p className="text-[10px] text-[#777777] font-mono tracking-wider">
                 VERSÃO {import.meta.env.VITE_APP_VERSION || '1.0.0'}
@@ -134,10 +129,10 @@ export const Footer: React.FC<FooterProps> = ({
       {/* Créditos no rodapé final */}
       <div className="max-w-7xl mx-auto border-t border-[#777777]/20 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-[#777777] tracking-wider font-bold uppercase">
         <span>
-          © 2026 Sagrada Família BJJ. Todos os direitos reservados.
+          © 2026 Distrito 61 — Brazilian Jiu-Jitsu. Todos os direitos reservados.
         </span>
         <span className="tracking-widest">
-          Brasília, DF • Orgulho e Tradição • #myfaithismyshield
+          Brasília, DF • Lucas dos Anjos Team
         </span>
       </div>
       </div>

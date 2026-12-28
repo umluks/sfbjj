@@ -1,5 +1,5 @@
 export const DEFAULT_PIX_KEY = '61981580353';
-export const DEFAULT_PIX_RECEIVER = 'SAGRADA FAMILIA BJJ';
+export const DEFAULT_PIX_RECEIVER = 'DISTRITO61 BJJ';
 export const DEFAULT_PIX_CITY = 'BRASILIA';
 
 function formatEmvField(id: string, value: string): string {

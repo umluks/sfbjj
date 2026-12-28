@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import type { Aluno, Belt, Degree } from '@/domain/models/student';
 import type { GraduationHistoryEvent } from '@/domain/models/graduation';
 import { BELT_RANKS } from '@/constants';
@@ -88,7 +88,7 @@ export const GraduationFormModal: React.FC<GraduationFormModalProps> = ({
         </h3>
 
         {formError && (
-          <div className="mb-4 flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs">
+          <div className="mb-4 flex items-center gap-2 p-3 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-xs">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{formError}</span>
           </div>

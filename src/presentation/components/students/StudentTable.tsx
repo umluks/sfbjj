@@ -1,6 +1,7 @@
-import React from 'react';
+﻿import React from 'react';
 import type { Aluno } from '@/domain/models/student';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 import { formatDate, formatPhone, formatMonthYear } from '@/utils/formatters';
 import { whatsappService } from '@/application/services/whatsappService';
 import { resolveStudentWhatsAppTarget, WhatsAppMessageBuilders } from '@/utils/whatsapp';
@@ -43,6 +44,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
   isTeacher,
   isAdmin
 }) => {
+  const toast = useToast();
   const isAllSelected = students.length > 0 && students.every(s => selectedIds.includes(s.id));
 
   const handleOpenWhatsApp = async (student: Aluno) => {
@@ -53,17 +55,16 @@ export const StudentTable: React.FC<StudentTableProps> = ({
       'contato_manual'
     );
     if (res.success) {
-      alert(`Mensagem enviada com sucesso via WhatsApp para ${student.nome}.`);
+      toast.success(`Mensagem enviada via WhatsApp para ${student.nome}.`);
       return;
     }
 
     const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
     if (res.manualUrl && typeof window !== 'undefined') {
-      if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
-        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
-      }
+      window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+      toast.info('Abrindo WhatsApp Web para envio manual.');
     } else {
-      alert(errMsg);
+      toast.error(errMsg);
     }
   };
 
@@ -135,7 +136,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                       ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse'
                       : (student.status as string) === 'Pendente' || (student.status as string) === 'Aguardando' || (student.status as string) === 'Aguardando Aprovação'
                       ? 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.6)] animate-pulse'
-                      : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]'
+                      : 'bg-[#777777]'
                   }`}
                   title={`Status: ${student.status}`}
                 />
@@ -245,7 +246,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                 {!isTeacher && (
                   <button
                     onClick={() => onDelete(student)}
-                    className="py-2 px-3 rounded-lg bg-obsidian-950/80 hover:bg-red-500/10 border border-obsidian-800 hover:border-red-500/20 text-slate-455 hover:text-red-400 flex items-center justify-center transition-colors"
+                    className="py-2 px-3 rounded-lg bg-obsidian-950/80 hover:bg-[#222222] border border-obsidian-800 hover:border-[#F5F5F5]/35 text-slate-455 hover:text-[#F5F5F5] flex items-center justify-center transition-colors"
                     title="Excluir Aluno"
                     type="button"
                   >
@@ -444,7 +445,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                       {!isTeacher && (
                         <button
                           onClick={() => onDelete(student)}
-                          className="p-2 rounded bg-obsidian-950/80 hover:bg-red-500/10 border border-obsidian-900 hover:border-red-500/20 text-slate-400 hover:text-red-400 transition-all"
+                          className="p-2 rounded bg-obsidian-950/80 hover:bg-[#222222] border border-obsidian-900 hover:border-[#F5F5F5]/35 text-slate-400 hover:text-[#F5F5F5] transition-all"
                           title="Excluir Aluno"
                           type="button"
                         >
@@ -459,7 +460,7 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                             ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse'
                             : (student.status as string) === 'Pendente' || (student.status as string) === 'Aguardando' || (student.status as string) === 'Aguardando Aprovação'
                             ? 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.6)] animate-pulse'
-                            : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]'
+                            : 'bg-[#777777]'
                         }`}
                         title={`Status: ${student.status}`}
                       />

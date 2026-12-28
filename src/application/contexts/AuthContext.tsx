@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import type { LoggedUser } from '@/domain/models/auth';
 import { authService } from '@/application/services/authService';
 import { tokenService } from '@/infrastructure/auth/tokenService';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 
 interface AuthContextType {
   loggedUser: LoggedUser | null;
@@ -19,6 +20,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const toast = useToast();
   const [loggedUser, setLoggedUser] = useState<LoggedUser | null>(null);
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -103,11 +105,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       authService.checkStudentActive(loggedUser.alunoId).then((isActive) => {
         if (!isActive) {
           logout();
-          alert('Sua matrícula está inativa. O acesso ao sistema foi encerrado. Entre em contato com a administração.');
+          toast.warning('Sua matrícula está inativa. O acesso ao sistema foi encerrado. Entre em contato com a administração.');
         }
       });
     }
-  }, [loggedUser, logout]);
+  }, [loggedUser, logout, toast]);
 
   return (
     <AuthContext.Provider

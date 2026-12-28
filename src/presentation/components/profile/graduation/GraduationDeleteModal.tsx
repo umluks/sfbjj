@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { GraduationHistoryEvent } from '@/domain/models/graduation';
 
 interface GraduationDeleteModalProps {
@@ -39,7 +39,7 @@ export const GraduationDeleteModal: React.FC<GraduationDeleteModalProps> = ({
           <button
             type="button"
             onClick={onConfirm}
-            className="btn-gold px-4 py-2 text-xs bg-red-650 hover:bg-red-600 border border-red-500/20 text-white"
+            className="btn-gold px-4 py-2 text-xs bg-[#222222] hover:bg-[#222222] border border-[#F5F5F5]/35 text-white"
             disabled={submitting}
           >
             {submitting ? 'Excluindo...' : 'Confirmar Exclusão'}

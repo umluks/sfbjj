@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+﻿import React, { useMemo } from 'react';
 import {
   Compass,
   Flame,
@@ -69,7 +69,7 @@ export const AchievementsList: React.FC<AchievementsListProps> = ({
         description: 'Manteve um streak de 3+ dias de treino.',
         icon: Zap,
         unlocked: streak >= 3,
-        colorClass: 'from-red-500/20 to-pink-500/20 border-red-500/30 text-red-400'
+        colorClass: 'from-[#222222] to-[#181818] border-[#F5F5F5]/35 text-[#F5F5F5]'
       },
       {
         id: 'time_loyalty',
@@ -116,7 +116,7 @@ export const AchievementsList: React.FC<AchievementsListProps> = ({
               key={badge.id}
               className={`relative flex flex-col items-center justify-center p-5 text-center border transition-all duration-300 group select-none ${
                 badge.unlocked
-                  ? `bg-gradient-to-b ${badge.colorClass} shadow-md`
+                  ? `bg-[#222222] ${badge.colorClass}`
                   : 'bg-obsidian-950/40 border-obsidian-850/50 text-slate-600'
               }`}
             >

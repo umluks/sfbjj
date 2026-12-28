@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Shield, Eye, EyeOff, CheckCircle2, AlertCircle, Laptop, LogOut, Lock } from 'lucide-react';
 import { useAuth } from '@/application/hooks/useAuth';
+import { ConfirmDialog } from '@/presentation/components/ui';
 
 interface SecurityCardProps {
   onSavePassword: (currentPass: string, newPass: string) => Promise<void>;
@@ -24,6 +25,7 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
   const [passError, setPassError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [loggingOutAll, setLoggingOutAll] = useState(false);
+  const [confirmLogoutAllOpen, setConfirmLogoutAllOpen] = useState(false);
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,13 +56,15 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
     }
   };
 
-  const handleLogoutAllDevices = async () => {
-    if (!window.confirm('Tem certeza de que deseja encerrar a sessão em todos os dispositivos?')) {
-      return;
-    }
+  const handleLogoutAllDevices = () => {
+    setConfirmLogoutAllOpen(true);
+  };
+
+  const confirmLogoutAllDevices = async () => {
     setLoggingOutAll(true);
     try {
       await logout();
+      setConfirmLogoutAllOpen(false);
     } catch (err) {
       console.error('Erro ao desconectar dispositivos:', err);
     } finally {
@@ -93,8 +97,28 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
           <p className="text-slate-400 text-xs mt-0.5">
             Gerencie sua senha de acesso e sessões ativas no sistema.
           </p>
-        </div>
-      </div>
+          <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
+        <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
 
       {/* Seção 1: Formulário de Alteração de Senha */}
       <div className="space-y-4">
@@ -107,14 +131,34 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
           <div className="flex items-center gap-2.5 p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-emerald-400 text-sm">
             <CheckCircle2 className="w-5 h-5 shrink-0" />
             <span>{passSuccess}</span>
-          </div>
+            <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
         )}
 
         {passError && (
-          <div className="flex items-center gap-2.5 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-sm">
+          <div className="flex items-center gap-2.5 p-3.5 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-sm">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <span>{passError}</span>
-          </div>
+            <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
         )}
 
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
@@ -144,8 +188,28 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
                   >
                     {showCurrentPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
-                </div>
-              </div>
+                  <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
+                <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
             )}
 
             <div className="flex flex-col gap-1.5 col-span-1">
@@ -172,8 +236,28 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
                 >
                   {showNewPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
-              </div>
-            </div>
+                <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
+              <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
 
             <div className="flex flex-col gap-1.5 col-span-1">
               <label htmlFor="confirm-pass" className="text-xs text-slate-300 font-bold uppercase tracking-wider">
@@ -198,10 +282,40 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
                 >
                   {showConfirmPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
-              </div>
-            </div>
+                <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
+              <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
 
-          </div>
+            <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
 
           <div className="flex justify-end pt-2">
             <button
@@ -211,9 +325,29 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
             >
               {submitting ? 'Atualizando...' : 'Atualizar Senha'}
             </button>
-          </div>
+            <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
         </form>
-      </div>
+        <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
 
       {/* Seção 2: Sessões Ativas & Logout de Dispositivos */}
       <div className="pt-4 border-t border-obsidian-850 space-y-4">
@@ -226,28 +360,88 @@ export const SecurityCard: React.FC<SecurityCardProps> = ({
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-obsidian-900 border border-obsidian-800 flex items-center justify-center text-gold-450 shrink-0">
               <Laptop className="w-5 h-5" />
-            </div>
+              <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
             <div>
               <span className="text-sm font-bold text-slate-100 block">{browserName} no {osName}</span>
               <span className="text-xs text-emerald-400 font-semibold block flex items-center gap-1 mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
                 Sessão Ativa Agora
               </span>
-            </div>
-          </div>
+              <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
+            <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
 
           <button
             type="button"
             onClick={handleLogoutAllDevices}
             disabled={loggingOutAll}
-            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all active:scale-98"
+            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-[#222222] hover:bg-[#222222] text-[#F5F5F5] border border-[#F5F5F5]/35 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all active:scale-98"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>{loggingOutAll ? 'Saindo...' : 'Desconectar Dispositivos'}</span>
           </button>
-        </div>
-      </div>
+          <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
+        <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+    </div>
 
+      <ConfirmDialog
+        isOpen={confirmLogoutAllOpen}
+        title="Encerrar sessão em todos os dispositivos?"
+        description="Você precisará fazer login novamente neste e nos demais dispositivos."
+        confirmLabel="Desconectar Tudo"
+        variant="danger"
+        isLoading={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
     </div>
   );
 };

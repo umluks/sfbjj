@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { Aluno } from '@/domain/models/student';
 import { Award, Edit3, ShieldCheck, UserCheck } from 'lucide-react';
 
@@ -22,10 +22,10 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   const status = student?.status || 'Ativo';
 
   return (
-    <div className="bg-gradient-to-br from-obsidian-900 via-obsidian-900 to-obsidian-950 border border-obsidian-850 rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden w-full max-w-full min-w-0">
+    <div className="bg-[#181818] border border-obsidian-850 rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden w-full max-w-full min-w-0">
       {/* Glow decorativo de fundo */}
       <div 
-        className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-gold-550/10 via-amber-500/5 to-transparent blur-3xl rounded-full pointer-events-none" 
+        className="absolute top-0 right-0 w-64 h-64 hidden" 
         aria-hidden="true"
       />
 

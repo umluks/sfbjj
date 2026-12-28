@@ -28,7 +28,7 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
       id: 'post-1',
       type: 'image',
       mediaUrl: imgTeam,
-      caption: 'Cerimônia de graduação e entrega de faixas na Sagrada Família BJJ! Parabéns a todos os guerreiros pela constância no tatame. Oss! 🥋',
+      caption: 'Cerimônia de graduação e entrega de faixas na Distrito61 BJJ! Parabéns a todos os guerreiros pela constância no tatame. Oss! 🥋',
       permalink: SOCIAL_LINKS.INSTAGRAM_URL,
       likes: 142,
       comments: 18,
@@ -141,23 +141,19 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
 
   return (
     <section id="instagram" className="py-24 px-4 max-w-7xl mx-auto scroll-mt-20 relative">
-      {/* Background glow suave */}
-      <div className="absolute top-[20%] left-[-5%] w-[320px] h-[320px] rounded-full bg-gold-500/5 blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[10%] right-[-5%] w-[320px] h-[320px] rounded-full bg-purple-500/5 blur-[140px] pointer-events-none" />
-
       <div className="space-y-12 relative z-10">
         {/* Cabeçalho da Seção com Card de Perfil */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-4 border-b border-obsidian-900">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-4 border-b border-[#777777]/20">
           <div className="text-center md:text-left space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-gold-450 border border-obsidian-800 px-3 py-1 bg-obsidian-950/60">
-              <Sparkles className="w-3 h-3 text-gold-400" />
+            <div className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-[#D4AF37] border border-[#777777]/30 rounded-full px-3 py-1 bg-[#181818]">
+              <Sparkles className="w-3 h-3 text-[#D4AF37]" />
               Rotina & Destaques
             </div>
-            <h2 className="text-2xl md:text-3xl font-black text-slate-100 uppercase tracking-wider flex items-center justify-center md:justify-start gap-3">
-              <span>Siga a SFBJJ no Instagram</span>
+            <h2 className="text-2xl md:text-3xl font-black text-[#F5F5F5] uppercase tracking-wider flex items-center justify-center md:justify-start gap-3">
+              <span>Siga a Distrito 61 no Instagram</span>
             </h2>
-            <p className="text-xs text-slate-400 max-w-xl">
-              Fique por dentro das últimas notícias, fotos dos treinos, horários especiais e bastidores do dojo em Brasília.
+            <p className="text-xs text-[#B8B8B8] max-w-xl">
+              Fique por dentro das últimas notícias, fotos dos treinos, horários especiais e bastidores do tatame em Brasília.
             </p>
           </div>
 
@@ -166,29 +162,29 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
             href={SOCIAL_LINKS.INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3.5 bg-obsidian-900/80 hover:bg-obsidian-850 border border-obsidian-800 hover:border-gold-500/40 p-3.5 transition-all duration-300 group shadow-lg"
+            className="flex items-center gap-3.5 bg-[#181818] hover:bg-[#222222] border border-[#777777]/25 hover:border-[#D4AF37]/50 rounded-xl p-3.5 transition-all duration-200 group focus-ring"
           >
             <div className="relative">
               <img
                 src={profilePic}
-                alt="Sagrada Família BJJ"
-                className="w-12 h-12 rounded-full border border-gold-500/40 object-cover group-hover:scale-105 transition-transform duration-300"
+                alt="Distrito 61 — Brazilian Jiu-Jitsu"
+                className="w-12 h-12 rounded-lg border border-[#777777]/30 object-contain bg-[#111111] p-1 group-hover:scale-105 transition-transform duration-200"
               />
-              <span className="absolute -bottom-1 -right-1 bg-gradient-to-tr from-purple-600 to-pink-500 p-1 rounded-full text-white shadow-md">
+              <span className="absolute -bottom-1 -right-1 bg-[#D4AF37] p-1 rounded-full text-[#111111]">
                 <InstagramIcon className="w-2.5 h-2.5" />
               </span>
             </div>
             <div className="flex flex-col text-left">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-100 group-hover:text-gold-300 transition-colors">
+                <span className="text-xs font-black uppercase tracking-wider text-[#F5F5F5] group-hover:text-[#D4AF37] transition-colors">
                   {SOCIAL_LINKS.INSTAGRAM_HANDLE}
                 </span>
-                <ShieldCheck className="w-3.5 h-3.5 text-gold-400" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF37]" />
               </div>
-              <span className="text-[10px] text-slate-450 font-medium">
+              <span className="text-[10px] text-[#777777] font-medium">
                 {followers ? `${followers} seguidores • Brasília, DF` : 'Perfil Oficial • Brasília, DF'}
               </span>
-              <span className="text-[9.5px] font-bold text-gold-450 flex items-center gap-1 mt-0.5">
+              <span className="text-[9.5px] font-bold text-[#D4AF37] flex items-center gap-1 mt-0.5">
                 Acompanhar no Instagram <ExternalLink className="w-2.5 h-2.5" />
               </span>
             </div>

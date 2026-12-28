@@ -235,7 +235,7 @@ export const StudentsPage: React.FC = () => {
       {/* Header */}
       <PageHeader
         title="Alunos"
-        subtitle="Cadastre, pesquise, edite e acompanhe os alunos da Sagrada Família BJJ."
+        subtitle="Cadastre, pesquise, edite e acompanhe os alunos da Distrito 61."
         icon={Users}
         badge={`${filteredStudents.length} ${filteredStudents.length === 1 ? 'aluno' : 'alunos'}`}
         actions={

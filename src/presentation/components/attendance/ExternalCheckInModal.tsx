@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { X, MapPin, Calendar, Clock, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface ExternalCheckInModalProps {
@@ -90,7 +90,7 @@ export const ExternalCheckInModal: React.FC<ExternalCheckInModalProps> = ({
 
         {/* Error message */}
         {error && (
-          <div className="p-3.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl flex items-center gap-2.5 text-xs font-semibold">
+          <div className="p-3.5 bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] rounded-xl flex items-center gap-2.5 text-xs font-semibold">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <p>{error}</p>
           </div>

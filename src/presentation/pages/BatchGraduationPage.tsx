@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+﻿import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import type { Aluno, Belt, Degree } from '@/domain/models/student';
 import type { Professor } from '@/domain/models/teacher';
 import { BELT_RANKS } from '@/constants';
@@ -6,7 +6,7 @@ import { useAuth } from '@/application/hooks/useAuth';
 import { useStudents } from '@/application/contexts/StudentsContext';
 import { diplomaService, getBeltsByAge, getBjjAge } from '@/application/services/diplomaService';
 import { getErrorMessage } from '@/utils/errorMessage';
-import { studentService } from '@/application/services/studentService';
+import { promoteStudentUseCase } from '@/application/useCases/PromoteStudentUseCase';
 import { teacherService } from '@/application/services/teacherService';
 import { diplomaConfigService } from '@/application/services/diplomaConfigService';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
@@ -33,7 +33,7 @@ export const BatchGraduationPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-[50vh]">
         <div className="text-center bg-obsidian-900/60 p-8 rounded-2xl border border-obsidian-850 max-w-md backdrop-blur-md">
-          <h2 className="text-xl font-bold text-red-400">Acesso Restrito</h2>
+          <h2 className="text-xl font-bold text-[#F5F5F5]">Acesso Restrito</h2>
           <p className="text-slate-400 text-xs mt-2 leading-relaxed">
             Apenas administradores do sistema têm permissão para acessar a área de Graduação & Diplomas e emitir certificados.
           </p>
@@ -96,7 +96,7 @@ const BatchGraduationContent: React.FC = () => {
   const [bgTemplate, setBgTemplate] = useState<string | null>(null);
   const [keepDefaultTitles, setKeepDefaultTitles] = useState<boolean>(true);
   const [keepDefaultDecoration, setKeepDefaultDecoration] = useState<boolean>(false);
-  const [textoLinha1, setTextoLinha1] = useState<string>('A SAGRADA FAMILIA BRASÍLIA JIU-JITSU CONFERE A GRADUAÇÃO DE');
+  const [textoLinha1, setTextoLinha1] = useState<string>('A DISTRITO 61 BRAZILIAN JIU-JITSU CONFERE A GRADUAÇÃO DE');
   const [textoLinha3, setTextoLinha3] = useState<string>('AO ALUNO');
   const [textoDataPrefix, setTextoDataPrefix] = useState<string>('em graduação presencial realizada em');
 
@@ -113,7 +113,7 @@ const BatchGraduationContent: React.FC = () => {
         setBgTemplate(config.backgroundTemplate || null);
         setKeepDefaultTitles(config.keepDefaultTitles);
         setKeepDefaultDecoration(config.keepDefaultDecor);
-        setTextoLinha1(config.textoLinha1 || 'A SAGRADA FAMILIA BRASÍLIA JIU-JITSU CONFERE A GRADUAÇÃO DE');
+        setTextoLinha1(config.textoLinha1 || 'A DISTRITO 61 BRAZILIAN JIU-JITSU CONFERE A GRADUAÇÃO DE');
         setTextoLinha3(config.textoLinha3 || 'AO ALUNO');
         setTextoDataPrefix(config.textoDataPrefix || 'em graduação presencial realizada em');
 
@@ -362,24 +362,16 @@ const BatchGraduationContent: React.FC = () => {
     setStudentSuccess((prev) => ({ ...prev, [student.id]: null }));
 
     try {
-      // 1. Inserir no histórico de graduações e atualizar o registro de alunos
       const avaliador = loggedUser?.nome || 'Professor';
-      await studentService.addGraduation(student.id, {
-        faixa: config.faixa,
-        graus: config.graus,
-        data_graduacao: config.data,
-        avaliador
+      await promoteStudentUseCase.execute({
+        student,
+        novaFaixa: config.faixa,
+        novoGrau: config.graus as Degree,
+        dataGraduacao: config.data,
+        professorNome: avaliador,
+        usuarioLancamento: avaliador,
       });
 
-      // 2. Atualiza ficha do aluno
-      await studentService.updateStudent(student.id, {
-        faixa: config.faixa,
-        graus: config.graus,
-        dataUltimaGraduacao: config.data,
-        status: 'Ativo'
-      });
-
-      // 3. Atualizar contexto geral de alunos
       await loadStudents();
 
       setConfirmedStudentIds((prev) => [...prev, student.id]);
@@ -457,7 +449,7 @@ const BatchGraduationContent: React.FC = () => {
       textoDataPrefix,
       signatories
     });
-    doc.save(`diplomas_lote_sfbjj_${new Date().toISOString().split('T')[0]}.pdf`);
+    doc.save(`diplomas_lote_distrito61_${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   return (
@@ -465,14 +457,14 @@ const BatchGraduationContent: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400 tracking-tight flex items-center gap-3">
-            <div className="p-2.5 bg-gradient-to-br from-gold-500/20 to-gold-700/10 rounded-xl border border-gold-500/20 shadow-lg shadow-gold-500/5">
+          <h1 className="text-3xl font-black text-[#F5F5F5] tracking-tight flex items-center gap-3">
+            <div className="p-2.5 bg-[#D4AF37]/15 rounded-xl border border-gold-500/20 shadow-lg shadow-gold-500/5">
               <Award className="w-7 h-7 text-gold-450" />
             </div>
             Graduação & Diplomas
           </h1>
-          <p className="text-slate-400 text-sm mt-2 max-w-2xl leading-relaxed">
-            Gerencie a promoção de faixas de forma individualizada para cada aluno e emita diplomas oficiais da SFBJJ com templates personalizados e assinaturas digitais.
+          <p className="text-[#B8B8B8] text-sm mt-2 max-w-2xl leading-relaxed">
+            Gerencie a promoção de faixas de forma individualizada para cada aluno e emita diplomas oficiais da Distrito 61 com templates personalizados e assinaturas digitais.
           </p>
         </div>
         <button
@@ -497,7 +489,7 @@ const BatchGraduationContent: React.FC = () => {
       >
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 pb-2">
           {/* Signatário / Professor Assinante */}
-          <div className="bg-gradient-to-b from-obsidian-900/80 to-obsidian-900/40 border border-obsidian-800/80 p-5 rounded-2xl backdrop-blur-xl shadow-xl flex flex-col justify-between group hover:border-gold-500/30 transition-colors duration-300">
+          <div className="bg-[#181818] border border-obsidian-800/80 p-5 rounded-2xl backdrop-blur-xl shadow-xl flex flex-col justify-between group hover:border-gold-500/30 transition-colors duration-300">
             <div>
               <h2 className="text-sm font-black text-slate-100 flex items-center gap-2.5 uppercase tracking-wide">
                 <PenTool className="w-4 h-4 text-gold-500" />
@@ -536,7 +528,7 @@ const BatchGraduationContent: React.FC = () => {
           </div>
 
           {/* Template de Fundo */}
-          <div className="lg:col-span-2 bg-gradient-to-b from-obsidian-900/80 to-obsidian-900/40 border border-obsidian-800/80 p-5 rounded-2xl backdrop-blur-xl shadow-xl flex flex-col gap-5 group hover:border-gold-500/30 transition-colors duration-300">
+          <div className="lg:col-span-2 bg-[#181818] border border-obsidian-800/80 p-5 rounded-2xl backdrop-blur-xl shadow-xl flex flex-col gap-5 group hover:border-gold-500/30 transition-colors duration-300">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div>
                 <h2 className="text-sm font-black text-slate-100 flex items-center gap-2.5 uppercase tracking-wide">
@@ -555,10 +547,10 @@ const BatchGraduationContent: React.FC = () => {
                   <div className="relative group/img w-28 h-20 rounded-lg border border-obsidian-700 overflow-hidden shadow-md bg-white">
                     <img src={bgTemplate} alt="Preview do Template" className="w-full h-full object-cover" />
                     {loggedUser?.role === 'admin' && (
-                      <div className="absolute inset-0 bg-red-950/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-200">
+                      <div className="absolute inset-0 bg-[#222222] backdrop-blur-sm flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-200">
                         <button
                           onClick={handleClearTemplate}
-                          className="text-red-400 text-[10px] uppercase font-black tracking-wider hover:text-white transition-colors"
+                          className="text-[#F5F5F5] text-[10px] uppercase font-black tracking-wider hover:text-white transition-colors"
                           type="button"
                         >
                           Remover
@@ -576,7 +568,7 @@ const BatchGraduationContent: React.FC = () => {
                 </div>
               ) : (
                 loggedUser?.role === 'admin' ? (
-                  <label className="flex items-center gap-2 bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-obsidian-950 text-xs font-black uppercase tracking-wider py-3 px-5 rounded-xl cursor-pointer transition-all duration-300 shadow-lg shadow-gold-500/20 active:scale-95 shrink-0">
+                  <label className="flex items-center gap-2 bg-[#D4AF37] hover:bg-[#B89428] text-obsidian-950 text-xs font-black uppercase tracking-wider py-3 px-5 rounded-xl cursor-pointer transition-all duration-300 shadow-lg shadow-gold-500/20 active:scale-95 shrink-0">
                     <Upload className="w-4 h-4" />
                     Upload Imagem
                     <input
@@ -587,7 +579,7 @@ const BatchGraduationContent: React.FC = () => {
                     />
                   </label>
                 ) : (
-                  <div className="text-xs text-slate-400 font-medium italic bg-obsidian-950 px-4 py-2 rounded-xl border border-obsidian-850">Design Padrão SFBJJ</div>
+                  <div className="text-xs text-[#B8B8B8] font-medium italic bg-[#111111] px-4 py-2 rounded-xl border border-[#777777]/25">Design Padrão Distrito 61</div>
                 )
               )}
             </div>
@@ -605,7 +597,7 @@ const BatchGraduationContent: React.FC = () => {
                     />
                     <Check className="w-3.5 h-3.5 text-obsidian-950 absolute opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" strokeWidth={3} />
                   </div>
-                  Títulos Originais (SFBJJ)
+                  Títulos Originais (Distrito 61)
                 </label>
                 <label className="flex items-center gap-3 text-xs font-medium text-slate-300 cursor-pointer select-none hover:text-white transition-colors group/check">
                   <div className="relative flex items-center justify-center">
@@ -680,7 +672,7 @@ const BatchGraduationContent: React.FC = () => {
       </div>
 
       {/* Tabela Interativa de Alunos */}
-      <div className="bg-gradient-to-b from-obsidian-900/60 to-obsidian-900/30 border border-obsidian-800/80 rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden flex flex-col">
+      <div className="bg-[#181818] border border-obsidian-800/80 rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden flex flex-col">
         {/* Toolbar Superior (Busca e Filtros) */}
         <div className="p-4 border-b border-obsidian-800/50 bg-obsidian-950/40 flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="relative w-full md:w-96 group">
@@ -927,7 +919,7 @@ const BatchGraduationContent: React.FC = () => {
                               </span>
                             )}
                             {error && (
-                              <span className="text-[11px] text-red-400 font-bold uppercase tracking-widest animate-shake mr-1 max-w-[120px] truncate block lg:inline" title={error}>
+                              <span className="text-[11px] text-[#F5F5F5] font-bold uppercase tracking-widest animate-shake mr-1 max-w-[120px] truncate block lg:inline" title={error}>
                                 {error}
                               </span>
                             )}
@@ -983,7 +975,7 @@ const BatchGraduationContent: React.FC = () => {
             {selectedStudentIds.length > 0 ? (
               <button
                 onClick={handleDownloadConsolidatedPDF}
-                className="flex items-center gap-2 bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-obsidian-950 font-black text-[10px] uppercase tracking-widest py-2.5 px-5 rounded-xl transition-all shadow-lg shadow-gold-500/20 active:scale-95"
+                className="flex items-center gap-2 bg-[#D4AF37] hover:bg-[#B89428] text-obsidian-950 font-black text-[10px] uppercase tracking-widest py-2.5 px-5 rounded-xl transition-all shadow-lg shadow-gold-500/20 active:scale-95"
                 type="button"
               >
                 <Award className="w-4 h-4" />

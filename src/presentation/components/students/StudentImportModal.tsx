@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import type { Belt, Degree, Gender } from '@/domain/models/student';
 import { getTurmaByAge } from '@/application/services/diplomaService';
 import { formatDate } from '@/utils/formatters';
@@ -297,7 +297,7 @@ export const StudentImportModal: React.FC<StudentImportModalProps> = ({
           </div>
 
           {(importError || localError) && (
-            <div className="p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-sm">
+            <div className="p-3.5 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-sm">
               {importError || localError}
             </div>
           )}

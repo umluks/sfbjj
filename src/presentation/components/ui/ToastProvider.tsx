@@ -23,24 +23,24 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 const VARIANT_STYLES: Record<ToastVariant, { container: string; icon: React.ElementType; iconClass: string }> = {
   success: {
-    container: 'bg-[#181818]/95 border-emerald-500/40 text-emerald-100',
+    container: 'bg-[#181818]/95 border-[#D4AF37]/45 text-[#F5F5F5]',
     icon: CheckCircle2,
-    iconClass: 'text-emerald-400',
+    iconClass: 'text-[#D4AF37]',
   },
   error: {
-    container: 'bg-[#181818]/95 border-red-500/40 text-red-100',
+    container: 'bg-[#181818]/95 border-[#F5F5F5]/45 text-[#F5F5F5]',
     icon: AlertCircle,
-    iconClass: 'text-red-400',
+    iconClass: 'text-[#F5F5F5]',
   },
   warning: {
-    container: 'bg-[#181818]/95 border-amber-500/40 text-amber-100',
+    container: 'bg-[#181818]/95 border-[#D4AF37]/35 text-[#F5F5F5]',
     icon: AlertTriangle,
-    iconClass: 'text-amber-400',
+    iconClass: 'text-[#D4AF37]',
   },
   info: {
-    container: 'bg-[#181818]/95 border-[#D4AF37]/40 text-[#F5F5F5]',
+    container: 'bg-[#181818]/95 border-[#777777]/45 text-[#F5F5F5]',
     icon: Info,
-    iconClass: 'text-[#D4AF37]',
+    iconClass: 'text-[#B8B8B8]',
   },
 };
 

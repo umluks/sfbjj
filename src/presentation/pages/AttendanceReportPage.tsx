@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Calendar,
   Search,
@@ -176,9 +176,8 @@ export const AttendanceReportPage: React.FC = () => {
       const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
       setNotifyFeedback({ type: 'error', text: errMsg });
       if (res.manualUrl && typeof window !== 'undefined') {
-        if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
-          window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
-        }
+        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+        toast.info(`Abrindo WhatsApp Web para envio manual para ${student.nome}.`);
       } else {
         toast.error(errMsg);
       }
@@ -208,9 +207,8 @@ export const AttendanceReportPage: React.FC = () => {
       const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
       setNotifyFeedback({ type: 'error', text: errMsg });
       if (res.manualUrl && typeof window !== 'undefined') {
-        if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
-          window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
-        }
+        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+        toast.info(`Abrindo WhatsApp Web para envio manual para ${student.nome}.`);
       } else {
         toast.error(errMsg);
       }
@@ -305,7 +303,7 @@ export const AttendanceReportPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `frequencia_sfbjj_${startDate}_a_${endDate}.csv`);
+    link.setAttribute('download', `frequencia_distrito61_${startDate}_a_${endDate}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -338,7 +336,7 @@ export const AttendanceReportPage: React.FC = () => {
       {/* Estatísticas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-obsidian-900/40 border border-obsidian-850 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="p-3 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-xl">
             <Users className="w-6 h-6" />
           </div>
@@ -349,7 +347,7 @@ export const AttendanceReportPage: React.FC = () => {
         </div>
 
         <div className="bg-obsidian-900/40 border border-obsidian-850 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="p-3 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl">
             <Award className="w-6 h-6" />
           </div>
@@ -362,7 +360,7 @@ export const AttendanceReportPage: React.FC = () => {
         </div>
 
         <div className="bg-obsidian-900/40 border border-obsidian-850 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="p-3 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-xl">
             <BarChart2 className="w-6 h-6" />
           </div>
@@ -452,7 +450,7 @@ export const AttendanceReportPage: React.FC = () => {
           className={`p-3.5 rounded-xl border text-xs font-bold ${
             notifyFeedback.type === 'success'
               ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
-              : 'bg-red-500/10 border-red-500/25 text-red-400'
+              : 'bg-[#222222] border-[#F5F5F5]/35 text-[#F5F5F5]'
           }`}
         >
           {notifyFeedback.text}
@@ -536,7 +534,7 @@ export const AttendanceReportPage: React.FC = () => {
       {/* Resultados */}
       <div className="bg-obsidian-900/20 border border-obsidian-850 rounded-2xl p-6">
         {error && (
-          <div className="p-4 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl mb-4 text-xs font-bold">
+          <div className="p-4 bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] rounded-xl mb-4 text-xs font-bold">
             {error}
           </div>
         )}

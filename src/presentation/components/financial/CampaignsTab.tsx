@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Check,
   ExternalLink,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_PIX_KEY } from '@/utils/pix';
 import { PixChargeModal, type PixChargeModalData } from '@/presentation/components/financial/PixChargeModal';
+import { ConfirmDialog, useToast } from '@/presentation/components/ui';
 import type { Aluno } from '@/domain/models/student';
 import type { CampanhaPedido, CampanhaTipo, CampanhaVenda } from '@/domain/models/campaign';
 import { campaignService } from '@/application/services/campaignService';
@@ -36,6 +37,9 @@ function formatBRL(value: number): string {
 }
 
 export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
+  const toast = useToast();
+  const [campaignToDelete, setCampaignToDelete] = useState<CampanhaVenda | null>(null);
+  const [orderToDeleteId, setOrderToDeleteId] = useState<number | null>(null);
   const [campaigns, setCampaigns] = useState<CampanhaVenda[]>([]);
   const [selectedCampaignId, setSelectedCampaignId] = useState<number | null>(null);
   const [orders, setOrders] = useState<CampanhaPedido[]>([]);
@@ -178,15 +182,22 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
     }
   };
 
-  const handleDeleteCampaign = async (campanha: CampanhaVenda) => {
-    if (!window.confirm(`Deseja excluir a campanha "${campanha.titulo}" e seus pedidos?`)) return;
+  const handleDeleteCampaign = (campanha: CampanhaVenda) => {
+    setCampaignToDelete(campanha);
+  };
+
+  const confirmDeleteCampaign = async () => {
+    if (!campaignToDelete) return;
     setFeedback(null);
     try {
-      await campaignService.deleteCampaign(campanha.id);
-      const remaining = campaigns.filter((c) => c.id !== campanha.id);
+      await campaignService.deleteCampaign(campaignToDelete.id);
+      const remaining = campaigns.filter((c) => c.id !== campaignToDelete.id);
       setCampaigns(remaining);
       setSelectedCampaignId(remaining.length > 0 ? remaining[0].id : null);
-      setFeedback({ type: 'success', text: `Campanha "${campanha.titulo}" removida.` });
+      const msg = `Campanha "${campaignToDelete.titulo}" removida.`;
+      setFeedback({ type: 'success', text: msg });
+      toast.success(msg);
+      setCampaignToDelete(null);
     } catch (err: unknown) {
       setFeedback({ type: 'error', text: getErrorMessage(err, 'Erro ao remover campanha.') });
     }
@@ -248,7 +259,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
           if (res.success) {
             const okMsg = `Pagamento registrado e confirmação enviada via WhatsApp para ${student.nome}.`;
             setFeedback({ type: 'success', text: okMsg });
-            alert(okMsg);
+            toast.success(okMsg);
           } else {
             const errMsg = `Pagamento registrado, mas falhou o envio via WhatsApp API para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
             setFeedback({ type: 'error', text: errMsg });
@@ -261,11 +272,10 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
                 dateStr,
                 target
               );
-              if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar o comprovante manualmente?`)) {
-                window.open(buildWhatsAppUrl(target.phone, msg), '_blank', 'noopener,noreferrer');
-              }
+              window.open(buildWhatsAppUrl(target.phone, msg), '_blank', 'noopener,noreferrer');
+              toast.info(`Abrindo WhatsApp Web para envio manual para ${student.nome}.`);
             } else {
-              alert(errMsg);
+              toast.warning(errMsg);
             }
           }
         }
@@ -275,11 +285,17 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
     }
   };
 
-  const handleDeleteOrder = async (orderId: number) => {
-    if (!window.confirm('Deseja remover este pedido da campanha?')) return;
+  const handleDeleteOrder = (orderId: number) => {
+    setOrderToDeleteId(orderId);
+  };
+
+  const confirmDeleteOrder = async () => {
+    if (orderToDeleteId === null) return;
     try {
-      await campaignService.deleteOrder(orderId);
-      setOrders((prev) => prev.filter((o) => o.id !== orderId));
+      await campaignService.deleteOrder(orderToDeleteId);
+      setOrders((prev) => prev.filter((o) => o.id !== orderToDeleteId));
+      toast.success('Pedido removido da campanha.');
+      setOrderToDeleteId(null);
     } catch (err: unknown) {
       setFeedback({ type: 'error', text: getErrorMessage(err, 'Erro ao remover pedido.') });
     }
@@ -292,7 +308,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
     if (!student) {
       const msg = 'Aluno não encontrado.';
       setFeedback({ type: 'error', text: msg });
-      alert(msg);
+      toast.error(msg);
       return;
     }
 
@@ -304,18 +320,17 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
       selectedCampaign.chavePix || undefined
     );
     if (res.success) {
-      const okMsg = `Mensagem enviada com sucesso via WhatsApp para ${student.nome}.`;
+      const okMsg = `Mensagem enviada via WhatsApp para ${student.nome}.`;
       setFeedback({ type: 'success', text: okMsg });
-      alert(okMsg);
+      toast.success(okMsg);
     } else {
       const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
       setFeedback({ type: 'error', text: errMsg });
       if (res.manualUrl && typeof window !== 'undefined') {
-        if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
-          window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
-        }
+        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+        toast.info(`Abrindo WhatsApp Web para envio manual para ${student.nome}.`);
       } else {
-        alert(errMsg);
+        toast.error(errMsg);
       }
     }
   };
@@ -433,7 +448,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
           className={`p-3.5 rounded-xl border text-xs font-bold ${
             feedback.type === 'success'
               ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
-              : 'bg-red-500/10 border-red-500/25 text-red-400'
+              : 'bg-[#222222] border-[#F5F5F5]/35 text-[#F5F5F5]'
           }`}
         >
           {feedback.text}
@@ -486,7 +501,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
                 type="text"
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Ex: Rash Guard SFBJJ"
+                placeholder="Ex: Rash Guard Distrito 61"
                 className="input-premium w-full text-xs"
                 required
               />
@@ -582,7 +597,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
                           e.stopPropagation();
                           void handleDeleteCampaign(c);
                         }}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-[#F5F5F5] hover:bg-[#222222] transition-colors"
                         title="Excluir campanha"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -855,7 +870,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
                                   <button
                                     type="button"
                                     onClick={() => void handleDeleteOrder(order.id)}
-                                    className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10"
+                                    className="p-1.5 rounded-lg text-slate-500 hover:text-[#F5F5F5] hover:bg-[#222222]"
                                     title="Remover pedido"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -876,6 +891,26 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
       </div>
 
       <PixChargeModal data={pixModalData} onClose={() => setPixModalData(null)} />
+
+      <ConfirmDialog
+        isOpen={Boolean(campaignToDelete)}
+        title="Excluir campanha?"
+        description={campaignToDelete ? `A campanha "${campaignToDelete.titulo}" e seus pedidos serão removidos.` : ''}
+        confirmLabel="Excluir Campanha"
+        variant="danger"
+        onConfirm={confirmDeleteCampaign}
+        onCancel={() => setCampaignToDelete(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={orderToDeleteId !== null}
+        title="Remover pedido?"
+        description="Este pedido será removido da campanha."
+        confirmLabel="Remover Pedido"
+        variant="danger"
+        onConfirm={confirmDeleteOrder}
+        onCancel={() => setOrderToDeleteId(null)}
+      />
     </div>
   );
 };

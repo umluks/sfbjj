@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sidebar } from '@/presentation/components/Sidebar';
 import { MobileHeader } from '@/presentation/components/navigation/MobileHeader';
 import { BottomNavigation } from '@/presentation/components/navigation/BottomNavigation';
 import { MoreMenuSheet } from '@/presentation/components/navigation/MoreMenuSheet';
+import { QuickSearchModal } from '@/presentation/components/navigation/QuickSearchModal';
 import { OfflineBanner } from '@/presentation/components/ui/OfflineBanner';
-import { getTabLabel } from '@/presentation/navigation/navConfig';
+import { getNavItemsForRole, getTabLabel } from '@/presentation/navigation/navConfig';
+import { useStudents } from '@/application/contexts/StudentsContext';
 import type { LoggedUser } from '@/domain/models/auth';
 
 interface MainLayoutProps {
@@ -25,8 +27,23 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   isOffline,
 }) => {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
+  const { students } = useStudents();
 
   const currentTabLabel = getTabLabel(currentTab);
+  const allowedNavItems = getNavItemsForRole(loggedUser.role);
+  const canSearchStudents = loggedUser.role === 'admin' || loggedUser.role === 'teacher';
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsQuickSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleTabChange = (tabId: string) => {
     setCurrentTab(tabId);
@@ -42,6 +59,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         currentTabLabel={currentTabLabel}
         loggedUser={loggedUser}
         onProfileClick={() => handleTabChange('profile')}
+        onOpenQuickSearch={() => setIsQuickSearchOpen(true)}
       />
 
       <div className="flex flex-col md:flex-row flex-1 min-h-0 min-w-0 w-full max-w-full">
@@ -51,6 +69,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           setCurrentTab={handleTabChange}
           loggedUser={loggedUser}
           onLogout={onLogout}
+          onOpenQuickSearch={() => setIsQuickSearchOpen(true)}
         />
 
         {/* Main Workspace Container */}
@@ -79,9 +98,24 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         loggedUser={loggedUser}
         onLogout={onLogout}
       />
+
+      {/* Busca Rápida (Ctrl+K) */}
+      <QuickSearchModal
+        isOpen={isQuickSearchOpen}
+        onClose={() => setIsQuickSearchOpen(false)}
+        navItems={allowedNavItems}
+        students={canSearchStudents ? students : []}
+        onSelectTab={handleTabChange}
+        onSelectStudent={
+          canSearchStudents
+            ? () => {
+                handleTabChange('students');
+              }
+            : undefined
+        }
+      />
     </div>
   );
 };
 
 export default MainLayout;
-

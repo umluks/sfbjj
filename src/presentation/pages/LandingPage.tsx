@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
-import logoSFBJJ from '@/assets/logo-sfbjj.png';
+import logoD61Dark from '@/assets/logo-d61-dark.png';
 import logoLucas from '@/assets/logo-lucas.png';
 import type { Aviso } from '@/domain/models/announcement';
 import { ContactPage } from './ContactPage';
@@ -95,7 +95,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
         setShowGraduationModal={setShowGraduationModal}
         isMobileMenuOpen={isMobileMenuOpen}
         setIsMobileMenuOpen={setIsMobileMenuOpen}
-        logoSFBJJ={logoSFBJJ}
+        logoSFBJJ={logoD61Dark}
       />
 
       <main>
@@ -103,7 +103,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
         <Hero
           onAccessLogin={onAccessLogin}
           loggedUser={loggedUser}
-          logoSFBJJ={logoSFBJJ}
+          logoSFBJJ={logoD61Dark}
         />
 
         {/* 3. Mural de Comunicados */}
@@ -118,8 +118,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
         {/* 7. Grade de Treinos / Horários */}
         <TrainingSchedule schedule={schedule} />
 
-        {/* 8. Feed do Instagram @sfbjj_oficial */}
-        <InstagramFeed logoSFBJJ={logoSFBJJ} />
+        {/* 8. Feed do Instagram */}
+        <InstagramFeed logoSFBJJ={logoD61Dark} />
 
 
         {/* 9. Seção de Contato */}
@@ -130,7 +130,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
 
       {/* 10. Footer / Rodapé */}
       <Footer
-        logoSFBJJ={logoSFBJJ}
+        logoSFBJJ={logoD61Dark}
         logoLucas={logoLucas}
         announcements={announcements}
         setShowGraduationModal={setShowGraduationModal}
@@ -140,10 +140,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ announcements = [], on
       {/* MODAL SISTEMA DE GRADUAÇÃO IBJJF */}
       {showGraduationModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111111]/95 backdrop-blur-md overflow-y-auto">
-          <div className="relative w-full max-w-7xl bg-[#111111] border border-[#777777]/30 p-6 md:p-8 shadow-2xl my-8">
+          <div className="relative w-full max-w-7xl bg-[#181818] border border-[#777777]/30 rounded-2xl p-6 md:p-8 shadow-2xl my-8">
             <button
               onClick={() => setShowGraduationModal(false)}
-              className="absolute right-4 top-4 text-[#777777] hover:text-[#D4AF37] transition-colors p-2 bg-[#111111] border border-[#777777]/30 rounded-none z-10"
+              className="absolute right-4 top-4 text-[#777777] hover:text-[#D4AF37] transition-colors p-2 bg-[#111111] border border-[#777777]/30 rounded-lg z-10 focus-ring"
               aria-label="Fechar modal"
             >
               <X className="w-5 h-5" />

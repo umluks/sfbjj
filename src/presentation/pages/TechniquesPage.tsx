@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+﻿import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/application/hooks/useAuth';
 import { techniqueService } from '@/application/services/techniqueService';
 import { studentService } from '@/application/services/studentService';
@@ -7,6 +7,7 @@ import type { Technique } from '@/domain/models/technique';
 import type { Aluno } from '@/domain/models/student';
 import type { AppNotification } from '@/domain/models/notification';
 import { useToast } from '@/presentation/components/ui/ToastProvider';
+import { ConfirmDialog } from '@/presentation/components/ui/ConfirmDialog';
 import {
   BookOpen,
   Plus,
@@ -30,6 +31,8 @@ import {
 export const TechniquesPage: React.FC = () => {
   const { loggedUser } = useAuth();
   const toast = useToast();
+  const [techToDeleteId, setTechToDeleteId] = useState<number | null>(null);
+  const [techToApprove, setTechToApprove] = useState<Technique | null>(null);
   const [techniques, setTechniques] = useState<Technique[]>([]);
   const [studentInfo, setStudentInfo] = useState<Aluno | null>(null);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -195,13 +198,18 @@ export const TechniquesPage: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!window.confirm('Tem certeza que deseja excluir esta técnica?')) return;
+  const handleDelete = (id: number) => {
+    setTechToDeleteId(id);
+  };
 
+  const confirmDeleteTechnique = async () => {
+    if (techToDeleteId === null) return;
     try {
       setLoading(true);
-      await techniqueService.deleteTechnique(id);
-      setTechniques(prev => prev.filter(t => t.id !== id));
+      await techniqueService.deleteTechnique(techToDeleteId);
+      setTechniques(prev => prev.filter(t => t.id !== techToDeleteId));
+      toast.success('Técnica removida.');
+      setTechToDeleteId(null);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Não foi possível excluir a técnica.';
       toast.error(msg);
@@ -261,20 +269,24 @@ export const TechniquesPage: React.FC = () => {
   };
 
   // Lógica de Validação pelo ADM (Aprovar / Rejeitar)
-  const handleApproveTechnique = async (tech: Technique) => {
-    if (!window.confirm(`Deseja aprovar e publicar a posição "${tech.titulo}"?`)) return;
+  const handleApproveTechnique = (tech: Technique) => {
+    setTechToApprove(tech);
+  };
 
+  const confirmApproveTechnique = async () => {
+    if (!techToApprove) return;
     try {
       setValidating(true);
       const updated = await techniqueService.validateTechnique(
-        tech.id,
+        techToApprove.id,
         'aprovado',
         '',
         loggedUser?.nome || 'Administrador'
       );
 
-      setTechniques(prev => prev.map(t => (t.id === tech.id ? updated : t)));
-      toast.success(`Posição "${tech.titulo}" aprovada e publicada.`);
+      setTechniques(prev => prev.map(t => (t.id === techToApprove.id ? updated : t)));
+      toast.success(`Posição "${techToApprove.titulo}" aprovada e publicada.`);
+      setTechToApprove(null);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Não foi possível aprovar a posição.';
       toast.error(msg);
@@ -348,7 +360,7 @@ export const TechniquesPage: React.FC = () => {
               className={`p-4 border rounded-none flex items-start justify-between gap-4 animate-scale-up ${
                 n.tipo === 'posicao_aprovada'
                   ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
-                  : 'bg-red-950/30 border-red-500/30 text-red-300'
+                  : 'bg-[#222222] border-[#F5F5F5]/35 text-[#F5F5F5]'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -446,7 +458,7 @@ export const TechniquesPage: React.FC = () => {
 
       {/* Alerta de erro */}
       {error && (
-        <div className="flex items-start gap-3 p-4 bg-red-950/20 border border-red-900/30 text-red-400 rounded-none text-xs">
+        <div className="flex items-start gap-3 p-4 bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] rounded-none text-xs">
           <AlertCircle className="w-5 h-5 shrink-0" />
           <div>
             <p className="font-bold">Ocorreu um erro</p>
@@ -489,7 +501,7 @@ export const TechniquesPage: React.FC = () => {
                 )}
 
                 {tech.status === 'rejeitado' && (
-                  <div className="bg-red-500/10 border-b border-red-500/20 px-4 py-2 flex flex-col gap-1 text-red-400 text-[10px]">
+                  <div className="bg-[#222222] border-b border-[#F5F5F5]/35 px-4 py-2 flex flex-col gap-1 text-[#F5F5F5] text-[10px]">
                     <div className="flex items-center justify-between font-black uppercase tracking-wider">
                       <span className="flex items-center gap-1.5">
                         <XCircle className="w-3.5 h-3.5" />
@@ -498,7 +510,7 @@ export const TechniquesPage: React.FC = () => {
                       {tech.validado_por && <span>Avaliado por: {tech.validado_por}</span>}
                     </div>
                     {tech.feedback_admin && (
-                      <p className="normal-case text-[11px] text-red-300 font-medium italic mt-0.5">
+                      <p className="normal-case text-[11px] text-[#F5F5F5] font-medium italic mt-0.5">
                         "{tech.feedback_admin}"
                       </p>
                     )}
@@ -540,7 +552,7 @@ export const TechniquesPage: React.FC = () => {
                         <button
                           onClick={() => handleDelete(tech.id)}
                           title="Excluir posição"
-                          className="p-1.5 rounded bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 hover:text-red-300 transition-colors"
+                          className="p-1.5 rounded bg-[#222222] hover:bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] hover:text-[#F5F5F5] transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -584,9 +596,9 @@ export const TechniquesPage: React.FC = () => {
                       <button
                         onClick={() => handleOpenRejectModal(tech)}
                         disabled={validating}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-bold uppercase rounded-lg transition-all"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[#222222] hover:bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] text-xs font-bold uppercase rounded-lg transition-all"
                       >
-                        <XCircle className="w-4 h-4 text-red-400" />
+                        <XCircle className="w-4 h-4 text-[#F5F5F5]" />
                         Rejeitar Posição
                       </button>
                       <button
@@ -752,7 +764,7 @@ export const TechniquesPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
           <div className="card-premium w-full max-w-md overflow-hidden animate-scale-up text-left p-0">
             <div className="flex items-center justify-between p-5 border-b border-[#777777]/20 bg-[#111111]">
-              <h2 className="text-sm font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
+              <h2 className="text-sm font-black text-[#F5F5F5] uppercase tracking-widest flex items-center gap-2">
                 <XCircle className="w-4.5 h-4.5" />
                 Rejeitar Sugestão de Posição
               </h2>
@@ -797,7 +809,7 @@ export const TechniquesPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={validating}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase rounded-lg transition-all disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-black uppercase rounded-lg transition-all disabled:opacity-50"
                 >
                   {validating ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -811,6 +823,27 @@ export const TechniquesPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={techToDeleteId !== null}
+        title="Excluir técnica?"
+        description="Esta posição será removida permanentemente do currículo."
+        confirmLabel="Excluir Técnica"
+        variant="danger"
+        onConfirm={confirmDeleteTechnique}
+        onCancel={() => setTechToDeleteId(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(techToApprove)}
+        title="Aprovar e publicar posição?"
+        description={techToApprove ? `A posição "${techToApprove.titulo}" ficará visível para toda a academia.` : ''}
+        confirmLabel="Aprovar Posição"
+        variant="primary"
+        isLoading={validating}
+        onConfirm={confirmApproveTechnique}
+        onCancel={() => setTechToApprove(null)}
+      />
     </div>
   );
 };

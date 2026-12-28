@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Calendar, Clock, CheckCircle2, AlertCircle, RefreshCw, BarChart2, CalendarDays, Trash2, MapPin, AlertTriangle } from 'lucide-react';
 import { useClasses } from '@/application/hooks/useClasses';
 import { attendanceService } from '@/application/services/attendanceService';
@@ -9,12 +9,15 @@ import type { Frequencia } from '@/domain/models/attendance';
 import { formatDate } from '@/utils/formatters';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { ExternalCheckInModal } from '@/presentation/components/attendance/ExternalCheckInModal';
+import { ConfirmDialog, useToast } from '@/presentation/components/ui';
 
 interface MyAttendancePageProps {
   alunoId?: number;
 }
 
 export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) => {
+  const toast = useToast();
+  const [attendanceToCancelId, setAttendanceToCancelId] = useState<number | null>(null);
   const [student, setStudent] = useState<Aluno | null>(null);
   const [attendances, setAttendances] = useState<Frequencia[]>([]);
   const [loading, setLoading] = useState(false);
@@ -128,14 +131,14 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
   const getAulaStatus = (aula: Aula, dateStr: string) => {
     const [startStr, endStr] = aula.hora.split(' - ');
     if (!startStr || !endStr) {
-      return { isOpen: false, badgeClass: 'bg-red-955/20 text-red-400 border-red-900/30', label: 'Horário inválido' };
+      return { isOpen: false, badgeClass: 'bg-red-955/20 text-[#F5F5F5] border-[#F5F5F5]/35', label: 'Horário inválido' };
     }
 
     const classStart = new Date(`${dateStr}T${startStr.trim()}:00`);
     const classEnd = new Date(`${dateStr}T${endStr.trim()}:00`);
 
     if (isNaN(classStart.getTime()) || isNaN(classEnd.getTime())) {
-      return { isOpen: false, badgeClass: 'bg-red-955/20 text-red-400 border-red-900/30', label: 'Horário inválido' };
+      return { isOpen: false, badgeClass: 'bg-red-955/20 text-[#F5F5F5] border-[#F5F5F5]/35', label: 'Horário inválido' };
     }
 
     // Janela de abertura: 24 horas antes do início da aula
@@ -240,22 +243,26 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
   };
 
   // Trata a remoção do Check-in
-  const handleCancelCheckIn = async (attendanceId: number) => {
+  const handleCancelCheckIn = (attendanceId: number) => {
     if (!alunoId) return;
-    if (!window.confirm('Deseja realmente desmarcar sua presença nesta aula?')) return;
+    setAttendanceToCancelId(attendanceId);
+  };
 
-    setCheckingIn(attendanceId);
+  const confirmCancelCheckIn = async () => {
+    if (!alunoId || attendanceToCancelId === null) return;
+
+    setCheckingIn(attendanceToCancelId);
     setErrorMessage(null);
     setSuccessMessage(null);
 
     try {
-      await attendanceService.deleteAttendance(attendanceId);
+      await attendanceService.deleteAttendance(attendanceToCancelId);
       setSuccessMessage('Presença desmarcada com sucesso!');
-      
-      // Recarregar os dados
+      toast.success('Presença desmarcada com sucesso.');
+      setAttendanceToCancelId(null);
+
       await loadData();
 
-      // Limpar mensagem de sucesso após 5 segundos
       setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err: unknown) {
       setErrorMessage(getErrorMessage(err, 'Falha ao desmarcar presença. Tente novamente.'));
@@ -327,7 +334,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
       )}
 
       {errorMessage && (
-        <div className="p-4 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl flex items-center gap-3 text-sm animate-fade-in">
+        <div className="p-4 bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] rounded-xl flex items-center gap-3 text-sm animate-fade-in">
           <AlertCircle className="w-5 h-5 shrink-0" />
           <p className="font-semibold">{errorMessage}</p>
         </div>
@@ -336,7 +343,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
       {/* Painel de Estatísticas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-obsidian-900/40 border border-obsidian-850 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="p-3 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-xl">
             <BarChart2 className="w-6 h-6" />
           </div>
@@ -347,7 +354,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
         </div>
 
         <div className="bg-obsidian-900/40 border border-obsidian-850 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="p-3 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl">
             <CalendarDays className="w-6 h-6" />
           </div>
@@ -358,7 +365,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
         </div>
 
         <div className="bg-obsidian-900/40 border border-obsidian-850 p-5 rounded-2xl flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="p-3 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-xl">
             <Clock className="w-6 h-6" />
           </div>
@@ -464,7 +471,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
                       </span>
 
                       {!categoryValidation.isAllowed ? (
-                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 border rounded-full bg-red-500/10 text-red-400 border-red-500/20 flex items-center gap-1">
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 border rounded-full bg-[#222222] text-[#F5F5F5] border-[#F5F5F5]/35 flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" />
                           Incompatível
                         </span>
@@ -485,7 +492,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
                     </p>
 
                     {!categoryValidation.isAllowed && (
-                      <p className="text-[10px] text-red-400 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10px] text-[#F5F5F5] font-semibold mt-1 flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3 shrink-0" />
                         {categoryValidation.message}
                       </p>
@@ -504,7 +511,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
                     className={`w-full py-2.5 px-4 rounded-lg font-black text-[10px] uppercase tracking-widest border transition-all ${
                       isConfirmed
                         ? status.isOpen
-                          ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-400 hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-400 cursor-pointer group/btn'
+                          ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-400 hover:bg-[#222222] hover:border-[#F5F5F5]/35 hover:text-[#F5F5F5] cursor-pointer group/btn'
                           : 'bg-emerald-900/25 border-emerald-800/40 text-emerald-400 cursor-default'
                         : (!status.isOpen || !categoryValidation.isAllowed)
                           ? 'bg-obsidian-900 border-obsidian-850 text-zinc-650 cursor-not-allowed'
@@ -608,7 +615,7 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
                       <button
                         onClick={() => handleCancelCheckIn(att.id)}
                         disabled={checkingIn !== null}
-                        className="p-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/10 hover:border-red-500/30 text-red-400 hover:text-red-300 transition-all rounded-lg disabled:opacity-50"
+                        className="p-1.5 bg-[#222222] hover:bg-[#222222] border border-[#F5F5F5]/35 hover:border-[#F5F5F5]/35 text-[#F5F5F5] hover:text-[#F5F5F5] transition-all rounded-lg disabled:opacity-50"
                         title="Desmarcar Presença"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -627,6 +634,16 @@ export const MyAttendancePage: React.FC<MyAttendancePageProps> = ({ alunoId }) =
         isOpen={isExternalModalOpen}
         onClose={() => setIsExternalModalOpen(false)}
         onSubmit={handleExternalCheckInSubmit}
+      />
+
+      <ConfirmDialog
+        isOpen={attendanceToCancelId !== null}
+        title="Desmarcar presença?"
+        description="Sua presença nesta aula será removida do histórico."
+        confirmLabel="Desmarcar Presença"
+        variant="danger"
+        onConfirm={confirmCancelCheckIn}
+        onCancel={() => setAttendanceToCancelId(null)}
       />
     </div>
   );

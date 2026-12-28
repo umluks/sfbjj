@@ -62,9 +62,9 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: 'SFBJJ',
-        short_name: 'SFBJJ',
-        description: 'Sistema SFBJJ - Gestão de Academia de Jiu-Jitsu',
+        name: 'Distrito 61 — Brazilian Jiu-Jitsu',
+        short_name: 'Distrito 61',
+        description: 'Distrito 61 Brazilian Jiu-Jitsu — Lucas dos Anjos Team. Gestão de Academia.',
         theme_color: '#111111',
         background_color: '#111111',
         display: 'standalone',

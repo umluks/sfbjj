@@ -52,7 +52,7 @@ export const StudentExportDropdown: React.FC<StudentExportDropdownProps> = ({ fi
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `alunos_sfbjj_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute("download", `alunos_distrito61_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -104,7 +104,7 @@ export const StudentExportDropdown: React.FC<StudentExportDropdownProps> = ({ fi
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `alunos_sfbjj_${new Date().toISOString().split('T')[0]}.xls`);
+    link.setAttribute("download", `alunos_distrito61_${new Date().toISOString().split('T')[0]}.xls`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

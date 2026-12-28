@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useAuth } from '@/application/hooks/useAuth';
 import { studentService } from '@/application/services/studentService';
 import { teacherService } from '@/application/services/teacherService';
@@ -114,7 +114,7 @@ export const AdminResetPasswordModal: React.FC<AdminResetPasswordModalProps> = (
         </div>
 
         {!isAdmin ? (
-          <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs flex items-center gap-3">
+          <div className="p-4 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-xs flex items-center gap-3">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <span>Acesso negado. Apenas administradores podem alterar a senha de outros usuários.</span>
           </div>
@@ -132,8 +132,8 @@ export const AdminResetPasswordModal: React.FC<AdminResetPasswordModalProps> = (
             )}
 
             {errorMsg && (
-              <div className="flex items-center gap-2.5 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs animate-shake">
-                <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+              <div className="flex items-center gap-2.5 p-3.5 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-xs animate-shake">
+                <AlertCircle className="w-4 h-4 shrink-0 text-[#F5F5F5]" />
                 <span>{errorMsg}</span>
               </div>
             )}

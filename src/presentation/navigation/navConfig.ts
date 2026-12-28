@@ -18,7 +18,7 @@ import type { LoggedUser } from '@/domain/models/auth';
 
 export type UserRole = LoggedUser['role'];
 
-export type NavGroupId = 'principal' | 'gestao' | 'ensino' | 'institucional';
+export type NavGroupId = 'central' | 'pessoas' | 'financeiro' | 'tatame';
 
 export interface NavItemConfig {
   id: string;
@@ -31,37 +31,28 @@ export interface NavItemConfig {
 }
 
 export const NAV_GROUP_LABELS: Record<NavGroupId, string> = {
-  principal: 'Principal',
-  gestao: 'Gestão',
-  ensino: 'Tatame & Ensino',
-  institucional: 'Academia',
+  central: 'Central',
+  pessoas: 'Pessoas & Evolução',
+  financeiro: 'Financeiro',
+  tatame: 'Tatame & Academia',
 };
 
 export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: 'dashboard',
-    label: 'Visão Geral',
-    shortLabel: 'Início',
+    label: 'Central Operacional',
+    shortLabel: 'Central',
     icon: LayoutDashboard,
-    group: 'principal',
-    roles: ['admin'],
-    mobilePrimaryFor: ['admin'],
-  },
-  {
-    id: 'profile',
-    label: 'Meu Perfil',
-    shortLabel: 'Perfil',
-    icon: User,
-    group: 'principal',
-    roles: ['admin', 'teacher', 'student'],
-    mobilePrimaryFor: ['student'],
+    group: 'central',
+    roles: ['admin', 'teacher'],
+    mobilePrimaryFor: ['admin', 'teacher'],
   },
   {
     id: 'my-journey',
-    label: 'Minha Jornada',
-    shortLabel: 'Jornada',
+    label: 'Minha Central',
+    shortLabel: 'Central',
     icon: Trophy,
-    group: 'principal',
+    group: 'central',
     roles: ['student'],
     mobilePrimaryFor: ['student'],
   },
@@ -70,7 +61,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     label: 'Minha Frequência',
     shortLabel: 'Frequência',
     icon: ClipboardCheck,
-    group: 'principal',
+    group: 'central',
     roles: ['student'],
     mobilePrimaryFor: ['student'],
   },
@@ -79,25 +70,34 @@ export const NAV_ITEMS: NavItemConfig[] = [
     label: 'Minhas Graduações',
     shortLabel: 'Graduações',
     icon: Award,
-    group: 'principal',
+    group: 'central',
     roles: ['student'],
     mobilePrimaryFor: ['student'],
   },
   {
+    id: 'profile',
+    label: 'Meu Perfil',
+    shortLabel: 'Perfil',
+    icon: User,
+    group: 'central',
+    roles: ['admin', 'teacher', 'student'],
+    mobilePrimaryFor: ['student'],
+  },
+  {
     id: 'students',
-    label: 'Alunos',
+    label: 'Alunos & Turmas',
     shortLabel: 'Alunos',
     icon: Users,
-    group: 'gestao',
+    group: 'pessoas',
     roles: ['admin', 'teacher'],
     mobilePrimaryFor: ['admin', 'teacher'],
   },
   {
     id: 'attendance-report',
-    label: 'Frequência',
+    label: 'Chamada & Frequência',
     shortLabel: 'Frequência',
     icon: ClipboardCheck,
-    group: 'gestao',
+    group: 'pessoas',
     roles: ['admin', 'teacher'],
     mobilePrimaryFor: ['admin', 'teacher'],
   },
@@ -106,7 +106,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     label: 'Graduações & Diplomas',
     shortLabel: 'Graduações',
     icon: Award,
-    group: 'gestao',
+    group: 'pessoas',
     roles: ['admin'],
   },
   {
@@ -114,15 +114,15 @@ export const NAV_ITEMS: NavItemConfig[] = [
     label: 'Equipe & Professores',
     shortLabel: 'Equipe',
     icon: Shield,
-    group: 'gestao',
+    group: 'pessoas',
     roles: ['admin', 'teacher'],
   },
   {
     id: 'financial',
-    label: 'Financeiro',
+    label: 'Mensalidades & Pix',
     shortLabel: 'Financeiro',
     icon: DollarSign,
-    group: 'gestao',
+    group: 'financeiro',
     roles: ['admin'],
     mobilePrimaryFor: ['admin'],
   },
@@ -131,7 +131,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     label: 'Horários & Unidades',
     shortLabel: 'Horários',
     icon: Calendar,
-    group: 'ensino',
+    group: 'tatame',
     roles: ['admin', 'teacher', 'student'],
     mobilePrimaryFor: ['teacher'],
   },
@@ -140,24 +140,23 @@ export const NAV_ITEMS: NavItemConfig[] = [
     label: 'Currículo de Técnicas',
     shortLabel: 'Técnicas',
     icon: BookOpen,
-    group: 'ensino',
+    group: 'tatame',
     roles: ['admin', 'teacher', 'student'],
-    mobilePrimaryFor: ['teacher'],
   },
   {
     id: 'graduation-system',
     label: 'Regras IBJJF',
     shortLabel: 'IBJJF',
     icon: Scale,
-    group: 'ensino',
+    group: 'tatame',
     roles: ['admin', 'teacher', 'student'],
   },
   {
     id: 'contact',
-    label: 'Contato',
+    label: 'Contato & Localização',
     shortLabel: 'Contato',
     icon: Mail,
-    group: 'institucional',
+    group: 'tatame',
     roles: ['admin', 'teacher', 'student'],
   },
   {
@@ -165,15 +164,14 @@ export const NAV_ITEMS: NavItemConfig[] = [
     label: 'Site da Academia',
     shortLabel: 'Site',
     icon: Globe,
-    group: 'institucional',
+    group: 'tatame',
     roles: ['admin', 'teacher', 'student'],
   },
 ];
 
 export function getDefaultTabForRole(role: UserRole): string {
-  if (role === 'admin') return 'dashboard';
-  if (role === 'teacher') return 'schedule';
-  return 'profile';
+  if (role === 'admin' || role === 'teacher') return 'dashboard';
+  return 'my-journey';
 }
 
 export function isTabAllowedForRole(tabId: string, role: UserRole): boolean {
@@ -181,7 +179,7 @@ export function isTabAllowedForRole(tabId: string, role: UserRole): boolean {
 }
 
 export function getTabLabel(tabId: string): string {
-  return NAV_ITEMS.find((item) => item.id === tabId)?.label ?? 'SFBJJ';
+  return NAV_ITEMS.find((item) => item.id === tabId)?.label ?? 'Distrito 61';
 }
 
 export function getNavItemsForRole(role: UserRole): NavItemConfig[] {
@@ -192,7 +190,7 @@ export function getGroupedNavItemsForRole(
   role: UserRole
 ): Array<{ group: NavGroupId; label: string; items: NavItemConfig[] }> {
   const items = getNavItemsForRole(role);
-  const groupOrder: NavGroupId[] = ['principal', 'gestao', 'ensino', 'institucional'];
+  const groupOrder: NavGroupId[] = ['central', 'pessoas', 'financeiro', 'tatame'];
 
   return groupOrder
     .map((group) => ({

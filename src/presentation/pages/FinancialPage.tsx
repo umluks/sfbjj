@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import type { Aluno } from '@/domain/models/student';
 import type { PaymentStatus } from '@/domain/models/payment';
 import { useStudents } from '@/application/contexts/StudentsContext';
@@ -336,9 +336,8 @@ export const FinancialPage: React.FC = () => {
 
     const errMsg = `Pagamento registrado, mas falhou o envio via WhatsApp API para ${targetStudent.nome}: ${res.message || 'erro desconhecido.'}`;
     if (res.manualUrl && typeof window !== 'undefined') {
-      if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar o comprovante manualmente?`)) {
-        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
-      }
+      window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+      toast.info(`Abrindo WhatsApp Web para envio manual para ${targetStudent.nome}.`);
     } else {
       toast.warning(errMsg);
     }
@@ -474,9 +473,8 @@ export const FinancialPage: React.FC = () => {
     const errMsg = `Falha ao enviar WhatsApp para ${student.nome}: ${res.message || 'erro desconhecido.'}`;
     setImportError(errMsg);
     if (res.manualUrl && typeof window !== 'undefined') {
-      if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
-        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
-      }
+      window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+      toast.info(`Abrindo WhatsApp Web para envio manual para ${student.nome}.`);
     } else {
       toast.error(errMsg);
     }
@@ -676,7 +674,7 @@ export const FinancialPage: React.FC = () => {
       )}
 
       {importError && (
-        <div className="flex items-start gap-2.5 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs animate-shake">
+        <div className="flex items-start gap-2.5 p-3.5 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-xs animate-shake">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{importError}</span>
         </div>
@@ -820,7 +818,7 @@ export const FinancialPage: React.FC = () => {
                               PAGO
                             </span>
                           ) : pay.status === 'Atrasado' ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/10 text-red-400 border border-red-500/15">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#222222] text-[#F5F5F5] border border-[#F5F5F5]/35">
                               ATRASADO
                             </span>
                           ) : (
@@ -903,7 +901,7 @@ export const FinancialPage: React.FC = () => {
                             ) : (
                               <button
                                 onClick={() => handleRemovePayment(student.id, pay.id)}
-                                className="px-3.5 py-1.5 rounded bg-red-500/10 border border-red-500/15 text-red-450 hover:bg-red-500/20 transition-all font-bold text-[9px] uppercase tracking-wider"
+                                className="px-3.5 py-1.5 rounded bg-[#222222] border border-[#F5F5F5]/35 text-red-450 hover:bg-[#222222] transition-all font-bold text-[9px] uppercase tracking-wider"
                                 title="Excluir/Retirar pagamento do banco"
                               >
                                 Retirar Pago

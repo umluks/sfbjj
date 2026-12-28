@@ -50,7 +50,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             <div
               className={`p-2.5 rounded-xl border ${
                 variant === 'danger'
-                  ? 'bg-red-500/15 border-red-500/30 text-red-400'
+                  ? 'bg-[#222222] border-[#F5F5F5]/35 text-[#F5F5F5]'
                   : 'bg-[#D4AF37]/15 border-[#D4AF37]/30 text-[#D4AF37]'
               }`}
             >

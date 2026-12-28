@@ -9,7 +9,7 @@ export default {
       colors: {
         carbon: '#111111',
         surface: '#F5F5F5',
-        'neutral-gray': '#949494',
+        'neutral-gray': '#777777',
         'accent-gold': '#D4AF37',
         canvas: '#111111',
         elevated: '#181818',
@@ -17,7 +17,9 @@ export default {
         ink: {
           primary: '#F5F5F5',
           secondary: '#B8B8B8',
-          muted: '#949494',
+          muted: '#777777',
+          onLight: '#111111',
+          mutedOnLight: '#555555',
         },
         gold: {
           50: '#FBF7E8',
@@ -33,7 +35,7 @@ export default {
           950: '#261D07',
         },
         obsidian: {
-          50: '#F5F5F5',  // Branco oficial (30%)
+          50: '#F5F5F5',  // Branco gelo oficial (30%)
           100: '#E8E8E8',
           200: '#D4D4D4',
           300: '#B0B0B0',
@@ -52,8 +54,8 @@ export default {
         sans: ['Inter', 'sans-serif'],
       },
       boxShadow: {
-        'gold-glow': '0 0 18px rgba(212, 175, 55, 0.22)',
-        'gold-glow-lg': '0 0 28px rgba(212, 175, 55, 0.30)',
+        'gold-glow': '0 0 12px rgba(212, 175, 55, 0.16)',
+        'subtle-card': '0 8px 24px rgba(0, 0, 0, 0.35)',
       }
     },
   },

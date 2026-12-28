@@ -21,7 +21,7 @@ export const PWAInstallSection: React.FC = () => {
   return (
     <section
       aria-label="Instalação do Aplicativo"
-      className="w-full bg-gradient-to-b from-obsidian-900 via-obsidian-850 to-obsidian-900 border-y border-obsidian-800 py-12 px-4 sm:px-6 relative overflow-hidden"
+      className="w-full bg-[#181818] border-y border-[#777777]/20 py-12 px-4 sm:px-6 relative overflow-hidden"
     >
       {/* Glow de fundo */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-zinc-100/5 rounded-full blur-3xl pointer-events-none" />
@@ -38,7 +38,7 @@ export const PWAInstallSection: React.FC = () => {
             <div className="space-y-2 max-w-2xl min-w-0">
               <div className="flex items-center justify-center sm:justify-start gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 bg-obsidian-900 border border-obsidian-800 px-2.5 py-0.5">
-                  App PWA SFBJJ
+                  App PWA Distrito 61
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-1">
                   <CheckCircle className="w-3 h-3" /> Acesso Rápido
@@ -50,7 +50,7 @@ export const PWAInstallSection: React.FC = () => {
               </h3>
 
               <p className="text-xs sm:text-sm text-slate-350 leading-relaxed font-medium">
-                Instale o aplicativo da Sagrada Família BJJ e tenha acesso rápido à plataforma diretamente da tela inicial do seu dispositivo. Compatível com Android, iPhone (iOS) e Desktop quando suportado pelo navegador.
+                Instale o aplicativo da Distrito 61 — Brazilian Jiu-Jitsu e tenha acesso rápido à plataforma diretamente da tela inicial do seu dispositivo. Compatível com Android, iPhone (iOS) e Desktop quando suportado pelo navegador.
               </p>
             </div>
           </div>
@@ -60,7 +60,7 @@ export const PWAInstallSection: React.FC = () => {
             <button
               onClick={handleInstallClick}
               className="btn-gold text-xs sm:text-sm font-black uppercase tracking-wider px-8 py-3.5 w-full sm:w-auto shadow-xl hover:scale-105 transition-all duration-300 group touch-target"
-              aria-label="Instalar Aplicativo da Sagrada Família BJJ"
+              aria-label="Instalar Aplicativo da Distrito 61"
             >
               <Download className="w-5 h-5 text-zinc-950 group-hover:animate-bounce" />
               <span>Instalar Aplicativo</span>

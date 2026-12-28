@@ -45,44 +45,35 @@ export const Hero: React.FC<HeroProps> = ({ onAccessLogin, loggedUser, logoSFBJJ
   const currentPhrase = HERO_PHRASES[phraseIndex];
 
   return (
-    <section className="relative pt-32 pb-20 md:pt-48 md:pb-36 px-4 overflow-hidden">
-      {/* Background Glows e Efeitos Visuais */}
-      <div className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-slate-800/10 blur-[130px] pointer-events-none" />
-      <div className="absolute bottom-[10%] right-[-10%] w-[350px] h-[350px] rounded-full bg-zinc-700/5 blur-[100px] pointer-events-none" />
-      
+    <section className="relative pt-32 pb-20 md:pt-44 md:pb-32 px-4 overflow-hidden">
       {/* Grid Pattern sutil no background */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#77777712_1px,transparent_1px),linear-gradient(to_bottom,#77777712_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(ellipse_65%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center relative z-10">
         
-        {/* Logo em destaque com animação de flutuação e glow */}
-        <div className="mb-8 relative animate-float">
-          <div className="absolute inset-0 rounded-full bg-[#D4AF37]/10 blur-2xl scale-125" />
-          <div className="relative p-1 bg-gradient-to-b from-[#D4AF37]/40 to-transparent rounded-full shadow-2xl">
-            <img
-              src={logoSFBJJ}
-              alt="Logo Central SFBJJ"
-              className="w-28 h-28 md:w-36 md:h-36 rounded-full object-cover border-2 border-[#D4AF37]/30"
-              loading="eager"
-              width={144}
-              height={144}
-            />
-          </div>
+        {/* Logo oficial Distrito 61 preservando proporção original */}
+        <div className="mb-8 relative">
+          <img
+            src={logoSFBJJ}
+            alt="Distrito 61 — Lucas dos Anjos Team — Brazilian Jiu-Jitsu"
+            className="h-28 sm:h-36 md:h-40 w-auto object-contain mx-auto"
+            loading="eager"
+          />
         </div>
 
         {/* Badge da Academia + Alternador de Frase */}
-        <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-[#181818] border border-[#949494]/30 rounded-full text-[#F5F5F5] text-[10px] font-bold uppercase tracking-widest shadow-xl backdrop-blur-sm mb-6">
+        <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-[#181818] border border-[#777777]/30 rounded-full text-[#F5F5F5] text-[10px] font-bold uppercase tracking-widest mb-6">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#D4AF37] animate-pulse" />
-            Sagrada Família BJJ • Asa Sul
+            <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+            Distrito 61 • Brazilian Jiu-Jitsu
           </div>
-          <span className="text-[#949494]/50">|</span>
+          <span className="text-[#777777]/50">|</span>
           <button
             type="button"
             onClick={handleNextPhrase}
             title="Alternar frase inspiradora"
             aria-label="Alternar frase inspiradora"
-            className="flex items-center gap-1 text-ink-muted hover:text-[#D4AF37] transition-colors cursor-pointer focus-ring rounded"
+            className="flex items-center gap-1 text-[#B8B8B8] hover:text-[#D4AF37] transition-colors cursor-pointer focus-ring rounded"
           >
             <RefreshCw className="w-3 h-3 hover:rotate-180 transition-transform duration-500" />
             <span className="text-[10px] lowercase font-medium">trocar</span>

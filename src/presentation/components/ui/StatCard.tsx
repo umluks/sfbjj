@@ -13,9 +13,9 @@ interface StatCardProps {
 
 const TONE_MAP: Record<NonNullable<StatCardProps['tone']>, { iconBox: string; value: string; border: string }> = {
   default: {
-    iconBox: 'bg-[#222222] border-[#949494]/25 text-ink-secondary',
+    iconBox: 'bg-[#222222] border-[#777777]/25 text-[#B8B8B8]',
     value: 'text-[#F5F5F5]',
-    border: 'border-[#949494]/20 hover:border-[#949494]/40',
+    border: 'border-[#777777]/20 hover:border-[#777777]/40',
   },
   gold: {
     iconBox: 'bg-[#D4AF37]/15 border-[#D4AF37]/35 text-[#D4AF37]',
@@ -23,19 +23,19 @@ const TONE_MAP: Record<NonNullable<StatCardProps['tone']>, { iconBox: string; va
     border: 'border-[#D4AF37]/30 hover:border-[#D4AF37]/60',
   },
   success: {
-    iconBox: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-    value: 'text-emerald-400',
-    border: 'border-emerald-500/25 hover:border-emerald-500/50',
+    iconBox: 'bg-[#F5F5F5]/10 border-[#F5F5F5]/25 text-[#F5F5F5]',
+    value: 'text-[#F5F5F5]',
+    border: 'border-[#777777]/30 hover:border-[#F5F5F5]/40',
   },
   warning: {
-    iconBox: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
-    value: 'text-amber-400',
-    border: 'border-amber-500/25 hover:border-amber-500/50',
+    iconBox: 'bg-[#D4AF37]/15 border-[#D4AF37]/35 text-[#D4AF37]',
+    value: 'text-[#D4AF37]',
+    border: 'border-[#D4AF37]/30 hover:border-[#D4AF37]/60',
   },
   danger: {
-    iconBox: 'bg-red-500/15 border-red-500/30 text-red-400',
-    value: 'text-red-400',
-    border: 'border-red-500/25 hover:border-red-500/50',
+    iconBox: 'bg-[#222222] border-[#F5F5F5]/30 text-[#F5F5F5]',
+    value: 'text-[#F5F5F5]',
+    border: 'border-[#777777]/35 hover:border-[#F5F5F5]/50',
   },
 };
 

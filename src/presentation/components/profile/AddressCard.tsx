@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { MapPin, Search, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { fetchAddressByCep } from '@/infrastructure/services/viaCepService';
 import { maskCep } from '@/utils/maskUtils';
@@ -296,7 +296,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
       )}
 
       {cepErrorMessage && (
-        <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs">
+        <div className="flex items-center gap-2 p-3 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-xs">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{cepErrorMessage}</span>
         </div>

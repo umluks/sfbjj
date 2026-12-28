@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Calendar, Clock, User, Info, Layers } from 'lucide-react';
 import type { Aula, Turma } from '@/domain/models/class';
 import type { Professor } from '@/domain/models/teacher';
@@ -73,7 +73,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({ schedule, turmas, pr
             Grade de Horários
           </h1>
           <p className="text-[#777777] text-sm mt-1">
-            Grade completa de treinos e turmas da Sagrada Família BJJ.
+            Grade completa de treinos e turmas da Distrito61 BJJ.
           </p>
         </div>
 

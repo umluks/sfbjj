@@ -9,13 +9,14 @@ import {
   getRoleLabel,
   isTabAllowedForRole,
 } from '@/presentation/navigation/navConfig';
+import { useHashRouter } from '@/presentation/navigation/useHashRouter';
 
 // Componente de fallback durante o carregamento de cada chunk
 const PageFallback = () => (
   <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 p-8 text-center">
-    <div className="w-10 h-10 border-4 border-obsidian-800 border-t-zinc-200 rounded-full animate-spin" />
-    <span className="text-xs text-slate-400 font-bold uppercase tracking-widest animate-pulse">
-      Carregando SFBJJ...
+    <div className="w-10 h-10 border-4 border-[#777777]/25 border-t-[#D4AF37] rounded-full animate-spin" />
+    <span className="text-xs text-[#777777] font-bold uppercase tracking-widest animate-pulse">
+      Carregando Distrito 61...
     </span>
   </div>
 );
@@ -40,33 +41,28 @@ const TechniquesPage = lazy(() => import('@/presentation/pages/TechniquesPage'))
 import type { Aviso } from '@/domain/models/announcement';
 import { announcementService } from '@/application/services/announcementService';
 
-const TAB_STORAGE_KEY = 'sfbjj_current_tab';
-
-const getSavedTab = (): string | null => {
-  try {
-    return sessionStorage.getItem(TAB_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-};
-
 function AppContent() {
   const { loggedUser, logout, isInitializing } = useAuthContext();
   const [showLogin, setShowLogin] = useState(false);
-  const [currentTab, setCurrentTab] = useState<string>(() => getSavedTab() || 'dashboard');
+  const { currentTab, setCurrentTab, TAB_STORAGE_KEY } = useHashRouter('dashboard');
   const [prevUserKey, setPrevUserKey] = useState<string>('anon');
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [announcements, setAnnouncements] = useState<Aviso[]>([]);
   const { loadStudents, clearStudents } = useStudents();
 
-  // Ajusta a aba inicial quando a sessão de usuário muda (preserva aba salva após F5)
+  // Ajusta a aba inicial quando a sessão de usuário muda (preserva aba salva após F5 ou hash URL)
   const userKey = loggedUser
     ? `${loggedUser.role}:${loggedUser.adminId ?? loggedUser.professorId ?? loggedUser.alunoId ?? loggedUser.nome}`
     : 'anon';
 
   if (userKey !== prevUserKey) {
     const isSessionRestore = prevUserKey === 'anon' && loggedUser !== null;
-    const savedTab = getSavedTab();
+    let savedTab: string | null;
+    try {
+      savedTab = window.location.hash.replace(/^#\/?/, '').trim() || sessionStorage.getItem(TAB_STORAGE_KEY);
+    } catch {
+      savedTab = null;
+    }
     setPrevUserKey(userKey);
     if (loggedUser) {
       if (!(isSessionRestore && savedTab)) {
@@ -76,15 +72,6 @@ function AppContent() {
       setCurrentTab('dashboard');
     }
   }
-
-  useEffect(() => {
-    if (!loggedUser) return;
-    try {
-      sessionStorage.setItem(TAB_STORAGE_KEY, currentTab);
-    } catch {
-      // Ignora erro de storage em modo privado restrito
-    }
-  }, [currentTab, loggedUser]);
 
   // Monitora o estado da rede (online/offline)
   useEffect(() => {
@@ -140,7 +127,7 @@ function AppContent() {
     ) {
       const novoAviso = announcements[0];
       if (Notification.permission === 'granted') {
-        new Notification('Novo Comunicado SFBJJ', {
+        new Notification('Novo Comunicado — Distrito 61', {
           body: novoAviso.titulo || 'Há um novo comunicado importante no mural da academia.',
           icon: '/pwa-192x192.png'
         });
@@ -171,10 +158,10 @@ function AppContent() {
   // Se estiver restaurando a sessão inicial (Refresh Token), exibe a tela de carregamento suave
   if (isInitializing) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-obsidian-950 gap-4 p-8 text-center">
-        <div className="w-12 h-12 border-4 border-obsidian-800 border-t-amber-500 rounded-full animate-spin" />
-        <span className="text-xs text-amber-500 font-bold uppercase tracking-widest animate-pulse">
-          Restaurando Sessão SFBJJ...
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#111111] gap-4 p-8 text-center">
+        <div className="w-12 h-12 border-4 border-[#777777]/25 border-t-[#D4AF37] rounded-full animate-spin" />
+        <span className="text-xs text-[#D4AF37] font-bold uppercase tracking-widest animate-pulse">
+          Restaurando Sessão Distrito 61...
         </span>
       </div>
     );
@@ -192,7 +179,7 @@ function AppContent() {
         );
       case 'dashboard':
         return (
-          <DashboardPage />
+          <DashboardPage onNavigate={setCurrentTab} />
         );
       case 'students':
         return (
@@ -276,20 +263,19 @@ function AppContent() {
             message="Você está sem conexão. Algumas informações podem estar desatualizadas."
           />
         )}
-        {/* Banner no topo informando sobre a sessão e facilitando o retorno ao portal */}
-        <div className="bg-obsidian-900 border-b border-obsidian-800 text-slate-300 py-2 px-4 text-xs flex items-center justify-between fixed top-0 left-0 right-0 z-[60] backdrop-blur-md bg-obsidian-900/90 shadow-lg">
+        <div className="bg-[#181818] border-b border-[#777777]/25 text-[#F5F5F5] py-2 px-4 text-xs flex items-center justify-between fixed top-0 left-0 right-0 z-[60] backdrop-blur-md">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <span className="text-[11px] font-medium hidden sm:inline">
-              Sessão ativa: <strong className="text-white font-bold">{loggedUser.nome}</strong> ({getRoleLabel(loggedUser.role)})
+            <span className="w-2 h-2 rounded-full bg-[#D4AF37] shrink-0" />
+            <span className="text-[11px] font-medium hidden sm:inline text-[#B8B8B8]">
+              Sessão ativa: <strong className="text-[#F5F5F5] font-bold">{loggedUser.nome}</strong> ({getRoleLabel(loggedUser.role)})
             </span>
-            <span className="text-[11px] font-bold text-white sm:hidden">
+            <span className="text-[11px] font-bold text-[#F5F5F5] sm:hidden">
               {loggedUser.nome.split(' ')[0]}
             </span>
           </div>
           <button
             onClick={() => setCurrentTab(returnTab)}
-            className="btn-gold text-[10px] font-black uppercase tracking-wider px-4 py-1 hover:scale-105 transition-all shadow-md"
+            className="btn-gold text-[10px] font-black uppercase tracking-wider px-4 py-1 transition-all"
           >
             Voltar ao Portal
           </button>

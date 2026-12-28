@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Layers, Plus, Trash2, Edit2, X, Check } from 'lucide-react';
 import type { Turma } from '@/domain/models/class';
+import { ConfirmDialog, useToast } from '@/presentation/components/ui';
 
 interface ClassManagerProps {
   turmas: Turma[];
@@ -18,6 +19,8 @@ export const ClassManager: React.FC<ClassManagerProps> = ({
   onUpdate, 
   onDelete 
 }) => {
+  const toast = useToast();
+  const [turmaToDeleteId, setTurmaToDeleteId] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [nome, setNome] = useState('');
@@ -56,13 +59,19 @@ export const ClassManager: React.FC<ClassManagerProps> = ({
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (confirm('Tem certeza que deseja remover esta turma? Aulas associadas podem ser afetadas.')) {
-      try {
-        await onDelete(id);
-      } catch (err) {
-        console.error('Erro ao deletar turma:', err);
-      }
+  const handleDelete = (id: number) => {
+    setTurmaToDeleteId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (turmaToDeleteId === null) return;
+    try {
+      await onDelete(turmaToDeleteId);
+      toast.success('Turma removida.');
+      setTurmaToDeleteId(null);
+    } catch (err) {
+      console.error('Erro ao deletar turma:', err);
+      toast.error('Não foi possível remover a turma.');
     }
   };
 
@@ -106,7 +115,7 @@ export const ClassManager: React.FC<ClassManagerProps> = ({
               <button onClick={() => openModal(t)} className="p-2 bg-[#111111] hover:bg-[#222222] text-[#F5F5F5] hover:text-[#D4AF37] border border-[#777777]/30 rounded-lg transition-colors">
                 <Edit2 className="w-3.5 h-3.5" />
               </button>
-              <button onClick={() => handleDelete(t.id)} className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/25 rounded-lg transition-colors">
+              <button onClick={() => handleDelete(t.id)} className="p-2 bg-[#222222] hover:bg-[#222222] text-[#F5F5F5] border border-[#F5F5F5]/35 rounded-lg transition-colors">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -168,6 +177,16 @@ export const ClassManager: React.FC<ClassManagerProps> = ({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={turmaToDeleteId !== null}
+        title="Remover turma?"
+        description="Tem certeza que deseja remover esta turma? Aulas associadas podem ser afetadas."
+        confirmLabel="Remover Turma"
+        variant="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setTurmaToDeleteId(null)}
+      />
     </div>
   );
 };

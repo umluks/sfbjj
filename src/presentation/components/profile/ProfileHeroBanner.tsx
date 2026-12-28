@@ -20,8 +20,7 @@ export const ProfileHeroBanner: React.FC<ProfileHeroBannerProps> = ({
   ibjjfCategoryName
 }) => {
   return (
-    <div className="bg-gradient-to-br from-obsidian-900 via-obsidian-900 to-obsidian-950 border border-obsidian-800 rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden w-full max-w-full min-w-0">
-      <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-gold-550/10 via-amber-500/5 to-transparent blur-3xl rounded-full pointer-events-none" />
+    <div className="bg-[#181818] border border-[#777777]/25 rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden w-full max-w-full min-w-0">
       
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10 w-full min-w-0">
         <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 text-center sm:text-left w-full md:w-auto min-w-0">

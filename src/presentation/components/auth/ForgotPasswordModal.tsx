@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { authService } from '@/application/services/authService';
 import { formatCPF } from '@/utils/formatters';
 import { SOCIAL_LINKS } from '@/constants/social';
@@ -158,8 +158,8 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="mb-6 flex items-start gap-2.5 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs animate-shake">
-            <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+          <div className="mb-6 flex items-start gap-2.5 p-3.5 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-xs animate-shake">
+            <AlertCircle className="w-4 h-4 text-[#F5F5F5] shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}

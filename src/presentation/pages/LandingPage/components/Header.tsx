@@ -37,22 +37,14 @@ export const Header: React.FC<HeaderProps> = ({
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-3 group"
+            className="flex items-center gap-3 group focus-ring rounded-lg p-1"
           >
-            <div className="relative p-[1px] bg-gradient-to-br from-[#D4AF37]/50 to-transparent rounded-full transition-transform duration-300 group-hover:scale-105">
-              <img
-                src={logoSFBJJ}
-                alt="Logo SFBJJ"
-                className="w-12 h-12 rounded-full border border-[#777777]/30 object-cover"
-                loading="eager"
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-black text-sm tracking-wider text-[#F5F5F5] uppercase transition-colors duration-300 group-hover:text-white leading-none">
-                Sagrada Família <span className="text-[#D4AF37] font-black">BJJ</span>
-              </span>
-              <span className="text-[7.5px] text-[#777777] font-bold uppercase tracking-widest mt-1">Brasília • Asa Sul</span>
-            </div>
+            <img
+              src={logoSFBJJ}
+              alt="Distrito 61 — Brazilian Jiu-Jitsu"
+              className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+              loading="eager"
+            />
           </a>
 
           {/* Desktop Nav */}
@@ -80,23 +72,23 @@ export const Header: React.FC<HeaderProps> = ({
               href={SOCIAL_LINKS.INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram @sfbjj_oficial"
-              className="p-2.5 text-slate-400 hover:text-gold-400 bg-obsidian-900 border border-obsidian-800 hover:border-gold-500/30 transition-all duration-300"
-              title="Siga @sfbjj_oficial no Instagram"
+              aria-label={`Instagram ${SOCIAL_LINKS.INSTAGRAM_HANDLE}`}
+              className="p-2.5 rounded-lg text-[#B8B8B8] hover:text-[#D4AF37] bg-[#181818] border border-[#777777]/30 hover:border-[#D4AF37]/50 transition-all duration-200 focus-ring"
+              title={`Siga ${SOCIAL_LINKS.INSTAGRAM_HANDLE} no Instagram`}
             >
               <InstagramIcon className="w-4 h-4" />
             </a>
             {showInstallButton && (
               <button
                 onClick={handleInstallClick}
-                className="btn-obsidian text-[10px] font-black uppercase tracking-wider px-5 py-2.5 flex items-center gap-2 border border-obsidian-850 hover:border-obsidian-750 transition-all duration-300"
+                className="btn-obsidian text-[10px] font-black uppercase tracking-wider px-5 py-2.5"
               >
                 Instalar App
               </button>
             )}
             <button
               onClick={onAccessLogin}
-              className="btn-gold text-[10px] font-black uppercase tracking-wider px-5 py-2.5 hover:shadow-gold-glow transition-all duration-300"
+              className="btn-gold text-[10px] font-black uppercase tracking-wider px-5 py-2.5"
             >
               {loggedUser ? `Painel (${loggedUser.nome.split(' ')[0]})` : 'Entrar no Portal'}
             </button>
@@ -105,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-slate-400 hover:text-slate-100 transition-colors"
+            className="md:hidden p-2 text-[#B8B8B8] hover:text-[#F5F5F5] transition-colors rounded-lg focus-ring"
             aria-label="Menu Principal"
           >
             <Menu className="w-6 h-6" />

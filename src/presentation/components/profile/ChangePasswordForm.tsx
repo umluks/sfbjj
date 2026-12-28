@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface ChangePasswordFormProps {
@@ -67,7 +67,7 @@ export const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({ onSavePa
       )}
 
       {passError && (
-        <div className="flex items-center gap-2.5 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-sm animate-shake">
+        <div className="flex items-center gap-2.5 p-3.5 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-sm animate-shake">
           <AlertCircle className="w-5 h-5 shrink-0" />
           <span>{passError}</span>
         </div>

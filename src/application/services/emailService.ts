@@ -1,4 +1,4 @@
-import { supabase } from '@/infrastructure/lib/supabaseClient';
+﻿import { supabase } from '@/infrastructure/lib/supabaseClient';
 
 export interface SendEmailPayload {
   to: string;
@@ -31,7 +31,7 @@ export class EmailService {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conta Aprovada - Sagrada Família BJJ</title>
+  <title>Conta Aprovada - Distrito61 BJJ</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0b0f17; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
   <table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed; background-color: #0b0f17; padding: 40px 10px;">
@@ -46,7 +46,7 @@ export class EmailService {
               <table border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="font-size: 24px; font-weight: 800; color: #f8fafc; letter-spacing: 2px; text-transform: uppercase;">
-                    🥋 SAGRADA FAMÍLIA <span style="color: #d4af37;">BJJ</span>
+                    🥋 DISTRITO61 <span style="color: #d4af37;">BJJ</span>
                   </td>
                 </tr>
                 <tr>
@@ -66,7 +66,7 @@ export class EmailService {
               </h1>
 
               <p style="margin-top: 0; margin-bottom: 16px;">
-                Temos o prazer de informar que a sua solicitação de cadastro no sistema da <strong>Sagrada Família BJJ</strong> foi analisada e <span style="color: #10b981; font-weight: 700;">APROVADA</span> com sucesso!
+                Temos o prazer de informar que a sua solicitação de cadastro no sistema da <strong>Distrito61 BJJ</strong> foi analisada e <span style="color: #10b981; font-weight: 700;">APROVADA</span> com sucesso!
               </p>
 
               <div style="background-color: #1e293b; border-left: 4px solid #d4af37; border-radius: 8px; padding: 18px 20px; margin: 24px 0;">
@@ -99,7 +99,7 @@ export class EmailService {
           <tr>
             <td align="center" style="padding: 24px; background-color: #0b0f17; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; line-height: 1.5;">
               <p style="margin: 0; margin-bottom: 6px; font-weight: 600; color: #94a3b8;">
-                Sagrada Família Brasília Jiu-Jitsu
+                Distrito61 BJJ
               </p>
               <p style="margin: 0;">
                 Mensagem automática enviada por <span style="color: #cbd5e1;">${this.senderEmail}</span>.<br>
@@ -196,7 +196,7 @@ export class EmailService {
     enviadoPor?: string
   ): Promise<{ success: boolean; message?: string }> {
     const targetEmail = aluno.email?.trim();
-    const assunto = 'Sua conta foi aprovada! Bem-vindo à Sagrada Família BJJ 🥋';
+    const assunto = 'Sua conta foi aprovada! Bem-vindo à Distrito61 BJJ 🥋';
 
     // Se o aluno não tiver e-mail cadastrado
     if (!targetEmail || !targetEmail.includes('@')) {
@@ -278,7 +278,7 @@ export class EmailService {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Validação de Posição - SFBJJ</title>
+  <title>Validação de Posição - Distrito61 BJJ</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0b0f17; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
   <table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed; background-color: #0b0f17; padding: 40px 10px;">
@@ -290,7 +290,7 @@ export class EmailService {
               <table border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: 2px; text-transform: uppercase;">
-                    🥋 SAGRADA FAMÍLIA <span style="color: #d4af37;">BJJ</span>
+                    🥋 DISTRITO61 <span style="color: #d4af37;">BJJ</span>
                   </td>
                 </tr>
                 <tr>
@@ -340,7 +340,7 @@ export class EmailService {
           </tr>
           <tr>
             <td align="center" style="padding: 24px; background-color: #0b0f17; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; line-height: 1.5;">
-              <p style="margin: 0;">Sagrada Família Brasília Jiu-Jitsu • Notificação Automática</p>
+              <p style="margin: 0;">Distrito61 BJJ • Notificação Automática</p>
             </td>
           </tr>
         </table>
@@ -454,7 +454,7 @@ export class EmailService {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${safeTitulo} - Sagrada Família BJJ</title>
+  <title>${safeTitulo} - Distrito61 BJJ</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0b0f17; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
   <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #0b0f17; padding: 40px 10px;">
@@ -464,7 +464,7 @@ export class EmailService {
           <tr>
             <td align="center" style="padding: 28px 24px; background-color: #0f172a; border-bottom: 2px solid #d4af37;">
               <div style="font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: 2px; text-transform: uppercase;">
-                🥋 SAGRADA FAMÍLIA <span style="color: #d4af37;">BJJ</span>
+                🥋 DISTRITO61 <span style="color: #d4af37;">BJJ</span>
               </div>
               <div style="font-size: 11px; color: #94a3b8; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px;">
                 Comunicado Oficial
@@ -488,7 +488,7 @@ export class EmailService {
                 <tr>
                   <td align="center">
                     <a href="${baseUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; background-color: #d4af37; color: #0f172a; text-decoration: none; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; border-radius: 10px;">
-                      Acessar Portal SFBJJ
+                      Acessar Portal Distrito61 BJJ
                     </a>
                   </td>
                 </tr>
@@ -497,7 +497,7 @@ export class EmailService {
           </tr>
           <tr>
             <td align="center" style="padding: 20px; background-color: #0b0f17; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px;">
-              Sagrada Família Brasília Jiu-Jitsu • Comunicado enviado pelo Portal SFBJJ
+              Distrito61 BJJ • Comunicado enviado pelo Portal Distrito61 BJJ
             </td>
           </tr>
         </table>
@@ -519,7 +519,7 @@ export class EmailService {
     enviadoPor?: string
   ): Promise<{ success: boolean; message?: string }> {
     const targetEmail = aluno.email?.trim();
-    const assunto = `📢 Comunicado SFBJJ: ${titulo}`;
+    const assunto = `📢 Comunicado Distrito61 BJJ: ${titulo}`;
 
     if (!targetEmail || !targetEmail.includes('@')) {
       const errorMsg = 'Aluno não possui e-mail de contato cadastrado ou e-mail é inválido.';
@@ -600,7 +600,7 @@ export class EmailService {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cobrança ${safeTitulo} - Sagrada Família BJJ</title>
+  <title>Cobrança ${safeTitulo} - Distrito61 BJJ</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0b0f17; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
   <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #0b0f17; padding: 40px 10px;">
@@ -610,7 +610,7 @@ export class EmailService {
           <tr>
             <td align="center" style="padding: 28px 24px; background-color: #0f172a; border-bottom: 2px solid #d4af37;">
               <div style="font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: 2px; text-transform: uppercase;">
-                🥋 SAGRADA FAMÍLIA <span style="color: #d4af37;">BJJ</span>
+                🥋 DISTRITO61 <span style="color: #d4af37;">BJJ</span>
               </div>
               <div style="font-size: 11px; color: #94a3b8; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px;">
                 Campanha / Produto
@@ -643,7 +643,7 @@ export class EmailService {
                 <tr>
                   <td align="center">
                     <a href="${baseUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; background-color: #d4af37; color: #0f172a; text-decoration: none; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; border-radius: 10px;">
-                      Acessar Portal SFBJJ
+                      Acessar Portal Distrito61 BJJ
                     </a>
                   </td>
                 </tr>
@@ -652,7 +652,7 @@ export class EmailService {
           </tr>
           <tr>
             <td align="center" style="padding: 20px; background-color: #0b0f17; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px;">
-              Sagrada Família Brasília Jiu-Jitsu • Cobrança de Campanha
+              Distrito61 BJJ • Cobrança de Campanha
             </td>
           </tr>
         </table>

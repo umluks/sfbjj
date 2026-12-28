@@ -93,7 +93,7 @@ export const MoreMenuSheet: React.FC<MoreMenuSheetProps> = ({
 
         {/* Informações da Conta do Usuário Logado */}
         <div className="p-4 border-b border-[#777777]/20 bg-[#181818] flex items-center gap-3 shrink-0">
-          <div className="w-10 h-10 rounded-none bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-sm font-black text-[#D4AF37] shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-sm font-black text-[#D4AF37] shrink-0">
             {loggedUser.nome ? loggedUser.nome.charAt(0).toUpperCase() : 'U'}
           </div>
           <div className="flex-1 min-w-0">
@@ -119,12 +119,12 @@ export const MoreMenuSheet: React.FC<MoreMenuSheetProps> = ({
                 key={item.id}
                 onClick={() => handleSelectTab(item.id)}
                 className={`
-                  w-full flex items-center gap-3.5 px-4 py-3 rounded-none border-l-2
-                  transition-all duration-200 active:scale-[0.98] touch-manipulation min-h-[44px]
+                  w-full flex items-center gap-3.5 px-4 py-3 rounded-r-lg border-l-2
+                  transition-all duration-200 active:scale-[0.98] touch-manipulation min-h-[44px] focus-ring
                   ${
                     isActive
-                      ? 'bg-[#D4AF37]/10 text-[#F5F5F5] border-[#D4AF37] font-bold'
-                      : 'text-[#F5F5F5]/80 hover:bg-[#1F1F1F] border-transparent hover:text-[#F5F5F5]'
+                      ? 'bg-[#D4AF37]/12 text-[#F5F5F5] border-[#D4AF37] font-bold'
+                      : 'text-[#B8B8B8] hover:bg-[#1F1F1F] border-transparent hover:text-[#F5F5F5]'
                   }
                 `}
               >
@@ -161,9 +161,9 @@ export const MoreMenuSheet: React.FC<MoreMenuSheetProps> = ({
               onLogout();
               onClose();
             }}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-950/20 hover:bg-red-950/40 border border-red-950/40 text-red-300 text-xs font-bold uppercase tracking-wider transition-all duration-200 active:scale-[0.98] touch-manipulation min-h-[44px]"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#181818] hover:bg-[#222222] border border-[#777777]/35 hover:border-[#D4AF37]/50 text-[#F5F5F5] rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 active:scale-[0.98] touch-manipulation min-h-[44px] focus-ring"
           >
-            <LogOut className="w-4 h-4 text-red-400" />
+            <LogOut className="w-4 h-4 text-[#B8B8B8]" />
             <span>Sair da Conta</span>
           </button>
         </div>

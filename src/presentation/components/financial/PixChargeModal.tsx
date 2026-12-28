@@ -4,6 +4,7 @@ import { Check, Copy, Download, ExternalLink, MessageCircle, QrCode, X } from 'l
 import type { Aluno } from '@/domain/models/student';
 import { DEFAULT_PIX_KEY, generatePixBrCode } from '@/utils/pix';
 import { whatsappService, type WhatsAppEventType } from '@/application/services/whatsappService';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 
 export interface PixChargeModalData {
   student: Aluno;
@@ -21,6 +22,7 @@ interface PixChargeModalProps {
 }
 
 export const PixChargeModal: React.FC<PixChargeModalProps> = ({ data, onClose }) => {
+  const toast = useToast();
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedImageMsg, setCopiedImageMsg] = useState<string | null>(null);
@@ -115,15 +117,14 @@ export const PixChargeModal: React.FC<PixChargeModalProps> = ({ data, onClose })
           );
 
     if (res.success) {
-      alert(`Mensagem enviada com sucesso via WhatsApp para ${data.student.nome}.`);
+      toast.success(`Mensagem enviada via WhatsApp para ${data.student.nome}.`);
     } else {
       const errMsg = `Falha ao enviar WhatsApp para ${data.student.nome}: ${res.message || 'erro desconhecido.'}`;
       if (res.manualUrl && typeof window !== 'undefined') {
-        if (window.confirm(`${errMsg}\n\nDeseja abrir o WhatsApp (wa.me) para enviar manualmente?`)) {
-          window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
-        }
+        window.open(res.manualUrl, '_blank', 'noopener,noreferrer');
+        toast.info('Abrindo WhatsApp Web para envio manual.');
       } else {
-        alert(errMsg);
+        toast.error(errMsg);
       }
     }
   };
@@ -135,7 +136,7 @@ export const PixChargeModal: React.FC<PixChargeModalProps> = ({ data, onClose })
       data.whatsappEventType
     );
     if (!res.success && res.message) {
-      alert(res.message);
+      toast.warning(res.message);
     }
   };
 
@@ -170,7 +171,7 @@ export const PixChargeModal: React.FC<PixChargeModalProps> = ({ data, onClose })
 
           <div className="flex flex-col items-center justify-center p-4 bg-white rounded-xl">
             {qrDataUrl ? (
-              <img src={qrDataUrl} alt="QR Code Pix SFBJJ" className="w-52 h-52" />
+              <img src={qrDataUrl} alt="QR Code Pix Distrito 61" className="w-52 h-52" />
             ) : (
               <span className="text-xs text-slate-500 py-16">Gerando QR Code...</span>
             )}

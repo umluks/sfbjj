@@ -1,4 +1,4 @@
-import type { Gender } from '@/domain/models/student';
+﻿import type { Gender } from '@/domain/models/student';
 import { buildPixQrPageUrl, DEFAULT_PIX_KEY, generatePixBrCode, parseCurrencyValue } from '@/utils/pix';
 
 export interface WhatsAppTargetStudent {
@@ -214,17 +214,17 @@ function buildPixPaymentLines(params: {
  */
 export const WhatsAppMessageBuilders = {
   support: () =>
-    'Olá! Gostaria de saber mais informações sobre a *Distrito 61 BJJ*.',
+    'Olá! Gostaria de saber mais informações sobre a *Distrito61 BJJ*.',
 
   passwordReset: (identifier?: string) =>
-    `Olá! Esqueci minha senha no Portal SFBJJ.\nMeu CPF/E-mail de cadastro é: ${identifier?.trim() || '[Não informado]'}.\nConseguem me ajudar a redefinir?`,
+    `Olá! Esqueci minha senha no Portal Distrito61 BJJ.\nMeu CPF/E-mail de cadastro é: ${identifier?.trim() || '[Não informado]'}.\nConseguem me ajudar a redefinir?`,
 
   studentContact: (nome: string, recipient?: WhatsAppRecipientContext) => {
     const { studentFirstName, isGuardian, greetingName, artigo, alunoWord } = buildRecipientLabels(nome, recipient);
     if (isGuardian) {
-      return `Olá, *${greetingName}*! Tudo bem? Aqui é da equipe *Distrito 61 BJJ*, falando sobre ${artigo} ${alunoWord} *${studentFirstName}*.`;
+      return `Olá, *${greetingName}*! Tudo bem? Aqui é da equipe *Distrito61 BJJ*, falando sobre ${artigo} ${alunoWord} *${studentFirstName}*.`;
     }
-    return `Oss, *${greetingName}*! Tudo bem? Aqui é da equipe *Distrito 61 BJJ*.`;
+    return `Oss, *${greetingName}*! Tudo bem? Aqui é da equipe *Distrito61 BJJ*.`;
   },
 
   approval: (nome: string, recipient?: WhatsAppRecipientContext) => {
@@ -232,15 +232,15 @@ export const WhatsAppMessageBuilders = {
     if (isGuardian) {
       return [
         `Olá, *${greetingName}*! Tudo bem?`,
-        `O cadastro de *${studentFirstName}* no Portal *Distrito 61 BJJ* já foi aprovado!`,
+        `O cadastro de *${studentFirstName}* no Portal *Distrito61 BJJ* já foi aprovado!`,
         '',
         'Agora é só acessar usando o CPF e a senha cadastrados. Esperamos vocês no tatame!',
       ].join('\n');
     }
 
     return [
-      `Oss, *${greetingName}*! Seja muito ${bemVindo} à *Distrito 61 BJJ*!`,
-      'Seu cadastro no Portal SFBJJ já foi aprovado.',
+      `Oss, *${greetingName}*! Seja muito ${bemVindo} à *Distrito61 BJJ*!`,
+      'Seu cadastro no Portal Distrito61 BJJ já foi aprovado.',
       '',
       'Agora é só entrar usando seu CPF e a senha que você cadastrou. Te esperamos no tatame!',
     ].join('\n');
@@ -271,7 +271,7 @@ export const WhatsAppMessageBuilders = {
     if (isGuardian) {
       return [
         `Olá, *${greetingName}*! Tudo bem?`,
-        `Passando só pra lembrar da mensalidade ${doDa} *${studentFirstName}* na *Distrito 61 BJJ*:`,
+        `Passando só pra lembrar da mensalidade ${doDa} *${studentFirstName}* na *Distrito61 BJJ*:`,
         `• Referente a *${mesFormatado}*`,
         `• Valor: *${valorFormatado}*`,
         ...pixLines,
@@ -282,7 +282,7 @@ export const WhatsAppMessageBuilders = {
 
     return [
       `Oss, *${greetingName}*!`,
-      'Passando só pra lembrar da sua mensalidade da *Distrito 61 BJJ*:',
+      'Passando só pra lembrar da sua mensalidade da *Distrito61 BJJ*:',
       `• Referente a *${mesFormatado}*`,
       `• Valor: *${valorFormatado}*`,
       ...pixLines,
@@ -316,7 +316,7 @@ export const WhatsAppMessageBuilders = {
     if (isGuardian) {
       return [
         `Olá, *${greetingName}*! Tudo bem?`,
-        `Vimos aqui que a mensalidade de *${mesFormatado}* ${doDa} *${studentFirstName}* (*${valorFormatado}*) ainda está em aberto na *Distrito 61 BJJ*.`,
+        `Vimos aqui que a mensalidade de *${mesFormatado}* ${doDa} *${studentFirstName}* (*${valorFormatado}*) ainda está em aberto na *Distrito61 BJJ*.`,
         ...pixLines,
         '',
         'Se precisar de alguma ajuda pra acertar, é só chamar por aqui!',
@@ -325,7 +325,7 @@ export const WhatsAppMessageBuilders = {
 
     return [
       `Oss, *${greetingName}*! Tudo certo?`,
-      `Vimos aqui que a mensalidade de *${mesFormatado}* (*${valorFormatado}*) ainda está em aberto na *Distrito 61 BJJ*.`,
+      `Vimos aqui que a mensalidade de *${mesFormatado}* (*${valorFormatado}*) ainda está em aberto na *Distrito61 BJJ*.`,
       ...pixLines,
       '',
       'Se precisar de uma força ou quiser acertar por aqui, só dar um alô!',
@@ -346,7 +346,7 @@ export const WhatsAppMessageBuilders = {
     if (isGuardian) {
       return [
         `Olá, *${greetingName}*! Tudo certo por aqui.`,
-        `Já confirmamos o pagamento da mensalidade ${doDa} *${studentFirstName}* na *Distrito 61 BJJ*:`,
+        `Já confirmamos o pagamento da mensalidade ${doDa} *${studentFirstName}* na *Distrito61 BJJ*:`,
         `• Referente a *${mesFormatado}*`,
         `• Valor: *${valorFormatado}*`,
         `• Pago em: *${dataFormatada}*`,
@@ -357,7 +357,7 @@ export const WhatsAppMessageBuilders = {
 
     return [
       `Oss, *${greetingName}*! Tudo certo por aqui.`,
-      'Já confirmamos o pagamento da sua mensalidade da *Distrito 61 BJJ*:',
+      'Já confirmamos o pagamento da sua mensalidade da *Distrito61 BJJ*:',
       `• Referente a *${mesFormatado}*`,
       `• Valor: *${valorFormatado}*`,
       `• Pago em: *${dataFormatada}*`,
@@ -373,7 +373,7 @@ export const WhatsAppMessageBuilders = {
     if (isGuardian) {
       return [
         `Olá, *${greetingName}*! Que notícia boa!`,
-        `A nova graduação de *${studentFirstName}* na *Distrito 61 BJJ* já foi registrada:`,
+        `A nova graduação de *${studentFirstName}* na *Distrito61 BJJ* já foi registrada:`,
         `• *${faixaTexto}*`,
         '',
         'Parabéns pela dedicação no tatame! Oss!',
@@ -382,7 +382,7 @@ export const WhatsAppMessageBuilders = {
 
     return [
       `Parabéns, *${greetingName}*!`,
-      'Sua nova graduação na *Distrito 61 BJJ* já foi registrada:',
+      'Sua nova graduação na *Distrito61 BJJ* já foi registrada:',
       `• *${faixaTexto}*`,
       '',
       'Todo esforço no tatame vale a pena. Oss!',
@@ -394,27 +394,27 @@ export const WhatsAppMessageBuilders = {
 
     if (isGuardian) {
       return diasSemTreinar
-        ? `Olá, *${greetingName}*! Tudo bem?\nSentimos falta ${doDa} *${studentFirstName}* no tatame — já faz *${diasSemTreinar} dias* do último treino na *Distrito 61 BJJ*. Tá tudo certo por aí?`
-        : `Olá, *${greetingName}*! Tudo bem?\nSentimos falta ${doDa} *${studentFirstName}* nos treinos da *Distrito 61 BJJ*. Esperamos vocês de volta no tatame!`;
+        ? `Olá, *${greetingName}*! Tudo bem?\nSentimos falta ${doDa} *${studentFirstName}* no tatame — já faz *${diasSemTreinar} dias* do último treino na *Distrito61 BJJ*. Tá tudo certo por aí?`
+        : `Olá, *${greetingName}*! Tudo bem?\nSentimos falta ${doDa} *${studentFirstName}* nos treinos da *Distrito61 BJJ*. Esperamos vocês de volta no tatame!`;
     }
 
     return diasSemTreinar
-      ? `Oss, *${greetingName}*! Sentimos sua falta no tatame.\nJá faz *${diasSemTreinar} dias* do seu último treino na *Distrito 61 BJJ*. Tá tudo bem por aí? Bora voltar pros treinos!`
-      : `Oss, *${greetingName}*! Sentimos sua falta nos treinos da *Distrito 61 BJJ*.\nTá tudo bem por aí? Bora voltar pro tatame!`;
+      ? `Oss, *${greetingName}*! Sentimos sua falta no tatame.\nJá faz *${diasSemTreinar} dias* do seu último treino na *Distrito61 BJJ*. Tá tudo bem por aí? Bora voltar pros treinos!`
+      : `Oss, *${greetingName}*! Sentimos sua falta nos treinos da *Distrito61 BJJ*.\nTá tudo bem por aí? Bora voltar pro tatame!`;
   },
 
   announcement: (titulo: string, mensagem: string) =>
-    `*Comunicado SFBJJ — ${titulo}*\n\n${mensagem}`,
+    `*Comunicado Distrito61 BJJ — ${titulo}*\n\n${mensagem}`,
 
   birthday: (nome: string, recipient?: WhatsAppRecipientContext) => {
     const { studentFirstName } = buildRecipientLabels(nome, recipient);
-    return `Parabéns, *${studentFirstName}*!\nA família *Distrito 61 BJJ* te deseja muita saúde, paz e muitos anos de tatame com a gente. Aproveita muito o seu dia! Oss!`;
+    return `Parabéns, *${studentFirstName}*!\nA família *Distrito61 BJJ* te deseja muita saúde, paz e muitos anos de tatame com a gente. Aproveita muito o seu dia! Oss!`;
   },
 
   scheduleChange: (nome: string, detalhe: string, recipient?: WhatsAppRecipientContext) => {
     const { isGuardian, greetingName } = buildRecipientLabels(nome, recipient);
     const saudacao = isGuardian ? `Olá, *${greetingName}*!` : `Oss, *${greetingName}*!`;
-    return `${saudacao} Passando pra avisar sobre a grade de treinos da *Distrito 61 BJJ*:\n${detalhe}`;
+    return `${saudacao} Passando pra avisar sobre a grade de treinos da *Distrito61 BJJ*:\n${detalhe}`;
   },
 
   campaignCharge: (
@@ -432,8 +432,8 @@ export const WhatsAppMessageBuilders = {
     const lines = [
       isGuardian ? `Olá, *${greetingName}*! Tudo bem?` : `Oss, *${greetingName}*! Tudo certo?`,
       isGuardian
-        ? `Passando pra enviar a cobrança de *${tituloCampanha}* ${doDa} *${studentFirstName}* na *Distrito 61 BJJ*:`
-        : `Passando pra enviar a cobrança de *${tituloCampanha}* na *Distrito 61 BJJ*:`,
+        ? `Passando pra enviar a cobrança de *${tituloCampanha}* ${doDa} *${studentFirstName}* na *Distrito61 BJJ*:`
+        : `Passando pra enviar a cobrança de *${tituloCampanha}* na *Distrito61 BJJ*:`,
       `• Valor: *${valorFormatado}*`,
     ];
 
@@ -476,7 +476,7 @@ export const WhatsAppMessageBuilders = {
     if (isGuardian) {
       return [
         `Olá, *${greetingName}*! Tudo certo por aqui.`,
-        `Confirmamos o pagamento de *${tituloCampanha}* ${doDa} *${studentFirstName}* na *Distrito 61 BJJ*:`,
+        `Confirmamos o pagamento de *${tituloCampanha}* ${doDa} *${studentFirstName}* na *Distrito61 BJJ*:`,
         `• Valor: *${valorFormatado}*`,
         `• Pago em: *${dataFormatada}*`,
         '',
@@ -486,7 +486,7 @@ export const WhatsAppMessageBuilders = {
 
     return [
       `Oss, *${greetingName}*! Tudo certo por aqui.`,
-      `Confirmamos o pagamento de *${tituloCampanha}* na *Distrito 61 BJJ*:`,
+      `Confirmamos o pagamento de *${tituloCampanha}* na *Distrito61 BJJ*:`,
       `• Valor: *${valorFormatado}*`,
       `• Pago em: *${dataFormatada}*`,
       '',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import type { Aluno, Belt, Degree, Gender } from '@/domain/models/student';
 import type { GraduationEligibility } from '@/domain/models/graduation';
 import { getBeltRank, BAIRROS_DF } from '@/constants';
@@ -181,7 +181,7 @@ export const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       )}
 
       {errorMsg && (
-        <div className="flex items-center gap-2.5 p-4 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-sm">
+        <div className="flex items-center gap-2.5 p-4 bg-[#222222] border border-[#F5F5F5]/35 rounded-xl text-[#F5F5F5] text-sm">
           <AlertCircle className="w-5 h-5 shrink-0" />
           <span>{errorMsg}</span>
         </div>

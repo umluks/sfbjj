@@ -13,6 +13,7 @@ import { promoteStudentUseCase } from '@/application/useCases/PromoteStudentUseC
 import { graduationRepository } from '@/infrastructure/repositories/graduationRepository';
 import { calculateIbjjfCategory } from '@/utils/ibjjfCalculator';
 import { getHighestGraduacao } from '@/constants';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 
 interface UseStudentProfilePageParams {
   alunoId?: number;
@@ -20,6 +21,7 @@ interface UseStudentProfilePageParams {
 }
 
 export function useStudentProfilePage({ alunoId, initialSubTab }: UseStudentProfilePageParams) {
+  const toast = useToast();
   const { loggedUser, updateLoggedUser } = useAuth();
   const { students, updateStudent, loadStudents } = useStudents();
 
@@ -181,7 +183,7 @@ export function useStudentProfilePage({ alunoId, initialSubTab }: UseStudentProf
       if (isEditingAdmin && loggedUser?.adminId) {
         await adminService.updateAdmin(loggedUser.adminId, formData);
         updateLoggedUser({ ...loggedUser, nome: formData.nome, foto_perfil: formData.foto_perfil });
-        alert('Perfil administrador atualizado com sucesso!');
+        toast.success('Perfil administrador atualizado com sucesso!');
       } else if (isEditingTeacher && loggedUser?.professorId) {
         await teacherService.updateTeacher(loggedUser.professorId, formData);
         updateLoggedUser({ 
@@ -192,7 +194,7 @@ export function useStudentProfilePage({ alunoId, initialSubTab }: UseStudentProf
           foto_perfil: formData.foto_perfil,
           assinatura: formData.assinatura
         });
-        alert('Perfil professor atualizado com sucesso!');
+        toast.success('Perfil professor atualizado com sucesso!');
       } else if (student) {
         await updateStudent(student.id, formData);
         if (!contextStudent) {
@@ -205,10 +207,10 @@ export function useStudentProfilePage({ alunoId, initialSubTab }: UseStudentProf
             foto_perfil: formData.fotoPerfil
           });
         }
-        alert('Perfil do aluno atualizado com sucesso!');
+        toast.success('Perfil do aluno atualizado com sucesso!');
       }
     } catch (err: any) {
-      alert(err.message || 'Erro ao salvar informações.');
+      toast.error(err.message || 'Erro ao salvar informações.');
     }
   };
 
@@ -286,7 +288,7 @@ export function useStudentProfilePage({ alunoId, initialSubTab }: UseStudentProf
     });
 
     await refreshHistory(student.id);
-    alert('Graduação registrada com sucesso!');
+    toast.success('Graduação registrada com sucesso!');
   };
 
   const handleUpdateGraduacao = async (gradId: number, faixa: Belt, graus: Degree, data: string, observacoes?: string) => {
@@ -326,7 +328,7 @@ export function useStudentProfilePage({ alunoId, initialSubTab }: UseStudentProf
     }
 
     await refreshHistory(student.id);
-    alert('Graduação atualizada com sucesso!');
+    toast.success('Graduação atualizada com sucesso!');
   };
 
   const handleDeleteGraduacao = async (gradId: number) => {
@@ -336,7 +338,7 @@ export function useStudentProfilePage({ alunoId, initialSubTab }: UseStudentProf
     const usuario = loggedUser?.nome || 'Sistema';
     await graduationRepository.softDeleteGraduationEvent(gradId, usuario);
     await refreshHistory(student.id);
-    alert('Graduação removida com sucesso!');
+    toast.success('Graduação removida com sucesso!');
   };
 
   return {

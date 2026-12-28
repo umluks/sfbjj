@@ -7,6 +7,7 @@ import { GraduationSummaryHeader } from './graduation/GraduationSummaryHeader';
 import { GraduationTimelineItem } from './graduation/GraduationTimelineItem';
 import { GraduationFormModal } from './graduation/GraduationFormModal';
 import { GraduationDeleteModal } from './graduation/GraduationDeleteModal';
+import { useToast } from '@/presentation/components/ui/ToastProvider';
 
 interface GraduationTimelineViewProps {
   student: Aluno;
@@ -25,6 +26,7 @@ export const GraduationTimelineView: React.FC<GraduationTimelineViewProps> = ({
   onUpdateGraduacao,
   onDeleteGraduacao
 }) => {
+  const toast = useToast();
   const [showModal, setShowModal] = useState(false);
   const [editingGrad, setEditingGrad] = useState<GraduationHistoryEvent | null>(null);
   const [gradToDelete, setGradToDelete] = useState<GraduationHistoryEvent | null>(null);
@@ -55,7 +57,7 @@ export const GraduationTimelineView: React.FC<GraduationTimelineViewProps> = ({
       await onDeleteGraduacao(gradToDelete.id);
       setGradToDelete(null);
     } catch (err: any) {
-      alert(err.message || 'Erro ao excluir registro de graduação.');
+      toast.error(err.message || 'Erro ao excluir registro de graduação.');
     } finally {
       setSubmitting(false);
     }
@@ -70,7 +72,7 @@ export const GraduationTimelineView: React.FC<GraduationTimelineViewProps> = ({
       faixa: student.faixa,
       graus: student.graus,
       dataGraduacao: student.dataUltimaGraduacao || student.dataMatricula || new Date().toISOString().substring(0, 10),
-      professorNome: 'Corpo Docente SFBJJ',
+      professorNome: 'Corpo Docente Distrito 61',
       usuarioLancamento: 'Sistema'
     });
   }

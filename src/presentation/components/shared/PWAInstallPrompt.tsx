@@ -48,7 +48,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ isOpen, onCl
             Instalação no iOS
           </span>
           <h2 id="ios-prompt-title" className="text-lg font-black text-slate-100 uppercase tracking-wider mt-1">
-            Instalar SFBJJ no iPhone
+            Instalar Distrito 61 no iPhone
           </h2>
         </div>
 

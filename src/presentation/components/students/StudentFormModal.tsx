@@ -1,68 +1,12 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import type { Aluno, Belt, Degree, Gender, GraduacaoHistorico } from '@/domain/models/student';
 import { BAIRROS_DF, BELT_RANKS, sortGraduacoesDesc } from '@/constants';
 import { getBeltsByAge, getBjjAge, getTurmaByAge } from '@/application/services/diplomaService';
-import { formatCPF, formatPhone, formatMonthYear } from '@/utils/formatters';
+import { formatCPF, formatPhone, formatMonthYear, getDurationFriendly } from '@/utils/formatters';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { compressImage } from '@/utils/imageCompressor';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import { Shield, X, Heart, User, AlertCircle } from 'lucide-react';
-
-const parseSafeDate = (dateStr: string): Date => {
-  if (!dateStr) return new Date();
-  
-  if (/^\d{4}-\d{2}$/.test(dateStr)) {
-    const [year, month] = dateStr.split('-').map(Number);
-    return new Date(year, month - 1, 15);
-  }
-  
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-    const [year, month, day] = dateStr.split('-').map(Number);
-    return new Date(year, month - 1, day);
-  }
-
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) {
-    const [day, month, year] = dateStr.split('/').map(Number);
-    return new Date(year, month - 1, day);
-  }
-  
-  return new Date(dateStr);
-};
-
-const getDurationFriendly = (startDateStr: string, endDateStr: string): string => {
-  const start = parseSafeDate(startDateStr);
-  const end = parseSafeDate(endDateStr);
-  
-  let years = end.getFullYear() - start.getFullYear();
-  let months = end.getMonth() - start.getMonth();
-  const days = end.getDate() - start.getDate();
-  
-  if (days < 0) {
-    months -= 1;
-  }
-  if (months < 0) {
-    years -= 1;
-    months += 12;
-  }
-  
-  if (years < 0 || (years === 0 && months === 0)) {
-    const diffTime = end.getTime() - start.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    if (diffDays <= 0) return '0 meses';
-    if (diffDays < 30) return 'Menos de 1 mês';
-    return '1 mês';
-  }
-  
-  const parts: string[] = [];
-  if (years > 0) {
-    parts.push(years === 1 ? '1 ano' : `${years} anos`);
-  }
-  if (months > 0) {
-    parts.push(months === 1 ? '1 mês' : `${months} meses`);
-  }
-  
-  return parts.join(' e ');
-};
 
 const getLocalTodayStr = (): string => {
   const d = new Date();
@@ -296,8 +240,8 @@ const StudentFormModalContent: React.FC<Omit<StudentFormModalProps, 'isOpen'>> =
         </div>
 
         {errorMsg && (
-          <div className="mx-6 mt-4 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-xs font-semibold flex items-center gap-2 animate-shake">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+          <div className="mx-6 mt-4 p-3 bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] rounded-lg text-xs font-semibold flex items-center gap-2 animate-shake">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#F5F5F5]" />
             <span>{errorMsg}</span>
           </div>
         )}
@@ -607,13 +551,13 @@ const StudentFormModalContent: React.FC<Omit<StudentFormModalProps, 'isOpen'>> =
             {/* Seção 3: Emergência */}
             <div className="space-y-4 pt-2">
               <h3 className="text-xs font-bold text-gold-450 uppercase tracking-widest border-b border-obsidian-750 pb-1.5 flex items-center gap-1.5">
-                <Heart className="w-3.5 h-3.5 text-red-500" /> Contato de Emergência {getBjjAge(dataNascimento) < 18 && <span className="text-xs text-red-400 normal-case font-normal">(Obrigatório para menores)</span>}
+                <Heart className="w-3.5 h-3.5 text-[#F5F5F5]" /> Contato de Emergência {getBjjAge(dataNascimento) < 18 && <span className="text-xs text-[#F5F5F5] normal-case font-normal">(Obrigatório para menores)</span>}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
-                    Nome de Emergência {getBjjAge(dataNascimento) < 18 && <span className="text-red-500 font-bold">*</span>}
+                    Nome de Emergência {getBjjAge(dataNascimento) < 18 && <span className="text-[#F5F5F5] font-bold">*</span>}
                   </label>
                   <input
                     type="text"
@@ -626,7 +570,7 @@ const StudentFormModalContent: React.FC<Omit<StudentFormModalProps, 'isOpen'>> =
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
-                    Telefone de Emergência {getBjjAge(dataNascimento) < 18 && <span className="text-red-500 font-bold">*</span>}
+                    Telefone de Emergência {getBjjAge(dataNascimento) < 18 && <span className="text-[#F5F5F5] font-bold">*</span>}
                   </label>
                   <input
                     type="text"
@@ -653,12 +597,12 @@ const StudentFormModalContent: React.FC<Omit<StudentFormModalProps, 'isOpen'>> =
                       ? 'border-emerald-500/50 text-emerald-400 bg-emerald-500/10'
                       : status === 'Pendente' || status === 'Aguardando'
                       ? 'border-orange-500/50 text-orange-400 bg-orange-500/10'
-                      : 'border-red-500/50 text-red-400 bg-red-500/10'
+                      : 'border-[#F5F5F5]/35 text-[#F5F5F5] bg-[#222222]'
                   }`}
                 >
                   <option value="Ativo" className="bg-obsidian-900 text-emerald-400">Ativo</option>
                   <option value="Pendente" className="bg-obsidian-900 text-orange-400">Pendente (Aguardando Aprovação)</option>
-                  <option value="Inativo" className="bg-obsidian-900 text-red-400">Inativo</option>
+                  <option value="Inativo" className="bg-obsidian-900 text-[#F5F5F5]">Inativo</option>
                 </select>
               </div>
 

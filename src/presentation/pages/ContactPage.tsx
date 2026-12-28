@@ -32,7 +32,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
 
     setEnviado(true);
     
-    const mailtoUrl = `mailto:lucas.sga@gmaill.com?subject=${encodeURIComponent(assunto || 'Mensagem do Portal SFBJJ')}&body=${encodeURIComponent(
+    const mailtoUrl = `mailto:lucas.sga@gmaill.com?subject=${encodeURIComponent(assunto || 'Mensagem do Portal Distrito 61')}&body=${encodeURIComponent(
       `Nome: ${nome}\nEmail: ${email}\n\nMensagem:\n${mensagem}`
     )}`;
     
@@ -53,11 +53,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
     <div className="space-y-8 animate-fade-in">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-extrabold text-[#F5F5F5] tracking-tight flex items-center gap-2">
-          <span>✉️</span> Contato e Localização
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F5F5F5] tracking-tight flex items-center gap-2.5">
+          <Mail className="w-6 h-6 text-[#D4AF37]" />
+          Contato e Localização
         </h1>
-        <p className="text-[#777777] text-sm mt-1">
-          Fale conosco, envie dúvidas ou visite nossa academia Sagrada Família BJJ.
+        <p className="text-[#B8B8B8] text-sm mt-1">
+          Fale conosco, envie dúvidas ou visite a academia Distrito 61 — Brazilian Jiu-Jitsu.
         </p>
       </div>
 
@@ -80,7 +81,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
                   allowFullScreen={true}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="Mapa de Localização SFBJJ"
+                  title="Mapa de Localização Distrito 61"
                 ></iframe>
               </div>
             </div>
@@ -92,7 +93,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
             </h2>
 
             {enviado && (
-              <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-emerald-400 text-sm animate-fade-in">
+              <div className="mb-6 p-4 bg-[#D4AF37]/10 border border-[#D4AF37]/35 rounded-xl text-[#F5F5F5] text-sm">
                 Mensagem preparada! Abrindo seu cliente de e-mail para enviar para lucas.sga@gmaill.com...
               </div>
             )}
@@ -162,19 +163,19 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
         {/* Sidebar Info & Support (Right) */}
         <div className="space-y-6">
           {/* Suporte WhatsApp */}
-          <div className="card-premium border-l-4 border-l-emerald-500">
+          <div className="card-premium border-l-4 border-l-[#D4AF37]">
             <h2 className="text-md font-bold text-[#F5F5F5] flex items-center gap-2 mb-3">
-              <MessageSquare className="w-4 h-4 text-emerald-400" />
+              <MessageSquare className="w-4 h-4 text-[#D4AF37]" />
               Suporte via WhatsApp
             </h2>
-            <p className="text-xs text-[#777777] mb-4 leading-relaxed">
-              Precisa de ajuda imediata ou prefere conversar pelo WhatsApp? Entre em contato agora mesmo!
+            <p className="text-xs text-[#B8B8B8] mb-4 leading-relaxed">
+              Precisa de ajuda imediata ou prefere conversar pelo WhatsApp? Entre em contato com nossa equipe.
             </p>
             <a
               href={SOCIAL_LINKS.WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-lg transition-all text-xs flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+              className="btn-gold w-full py-2.5 px-4 text-xs font-bold uppercase tracking-wider"
             >
               <Phone className="w-4 h-4" />
               Conversar no WhatsApp
@@ -233,7 +234,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
               allowFullScreen={true} 
               loading="lazy" 
               referrerPolicy="no-referrer-when-downgrade"
-              title="Mapa de Localização SFBJJ"
+              title="Mapa de Localização Distrito 61"
             ></iframe>
           </div>
         </div>

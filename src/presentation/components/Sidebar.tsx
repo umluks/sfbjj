@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, LogOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, LogOut, Search } from 'lucide-react';
 import type { LoggedUser } from '@/domain/models/auth';
-import logoSFBJJ from '@/assets/logo-sfbjj.png';
+import { BrandLogo } from '@/presentation/components/shared/BrandLogo';
 import { usePWAInstall } from '@/application/hooks/usePWAInstall';
 import { PWAInstallPrompt } from './shared/PWAInstallPrompt';
 import {
@@ -15,6 +15,7 @@ interface SidebarProps {
   setCurrentTab: (tab: string) => void;
   loggedUser: LoggedUser;
   onLogout: () => void;
+  onOpenQuickSearch?: () => void;
 }
 
 const getShortName = (fullName: string) => {
@@ -26,7 +27,7 @@ const getShortName = (fullName: string) => {
   return fullName;
 };
 
-export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, loggedUser, onLogout }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, loggedUser, onLogout, onOpenQuickSearch }) => {
   const [isCollapsed, setIsCollapsed] = useState(() => {
     try {
       const saved = localStorage.getItem('sfbjj_sidebar_collapsed');
@@ -82,30 +83,46 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, log
         {/* Brand/Logo Section */}
         <button
           onClick={() => handleTabChange(getDefaultTabForRole(loggedUser.role))}
-          className={`flex flex-col items-center justify-center text-center border-b border-[#949494]/20 w-full shrink-0 focus-ring group transition-all duration-300 ${isCollapsed ? 'p-3 py-4' : 'px-4 py-4'}`}
+          className={`flex flex-col items-center justify-center text-center border-b border-[#777777]/20 w-full shrink-0 focus-ring group transition-all duration-300 ${isCollapsed ? 'p-3 py-4' : 'px-4 py-4'}`}
         >
-          <div className={isCollapsed ? 'relative' : 'relative mb-2'}>
-            <div className="absolute -inset-1.5 bg-gradient-to-r from-[#D4AF37]/15 to-[#D4AF37]/5 blur-md opacity-25 group-hover:opacity-60 transition-opacity duration-300" />
-            <div className="relative p-0.5 bg-[#111111] border border-[#949494]/30 group-hover:border-[#D4AF37]/60 rounded-lg shadow-lg group-hover:scale-105 transition-all duration-300">
-              <img
-                src={logoSFBJJ}
-                alt="Logo SFBJJ"
-                className={`rounded-md object-cover transition-all duration-300 ${isCollapsed ? 'w-9 h-9' : 'w-14 h-14'}`}
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
+          {isCollapsed ? (
+            <div className="p-1 bg-[#F5F5F5] rounded-lg border border-[#777777]/30 group-hover:border-[#D4AF37] transition-colors">
+              <BrandLogo variant="mark" className="w-8 h-8" />
             </div>
-          </div>
-          <div className={`flex flex-col items-center transition-all duration-300 ${isCollapsed ? 'opacity-0 h-0 overflow-hidden mt-0' : 'opacity-100 mt-0.5'}`}>
-            <span className="font-black tracking-widest text-xs text-[#F5F5F5] uppercase leading-none group-hover:text-[#D4AF37] transition-colors duration-300">
-              Sagrada Família
-            </span>
-            <span className="text-ink-muted font-bold tracking-widest text-[9px] uppercase mt-1 group-hover:text-[#F5F5F5]/80 transition-colors duration-300">
-              Brasília • Jiu-Jitsu
-            </span>
-          </div>
+          ) : (
+            <div className="w-full flex flex-col items-center gap-2">
+              <BrandLogo variant="dark" className="h-12 w-auto max-w-[180px]" />
+              <span className="text-[10px] text-[#777777] font-bold tracking-widest uppercase">
+                Brazilian Jiu-Jitsu
+              </span>
+            </div>
+          )}
         </button>
+
+        {/* Busca Rápida */}
+        {onOpenQuickSearch && (
+          <div className={isCollapsed ? 'px-2 pt-3' : 'px-3 pt-3'}>
+            <button
+              type="button"
+              onClick={onOpenQuickSearch}
+              title={isCollapsed ? 'Busca rápida (Ctrl+K)' : undefined}
+              aria-label="Abrir busca rápida"
+              className={`w-full flex items-center justify-between bg-[#181818] hover:bg-[#222222] border border-[#777777]/25 hover:border-[#D4AF37]/50 rounded-lg text-xs text-[#B8B8B8] hover:text-[#F5F5F5] transition-colors focus-ring ${
+                isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2'
+              }`}
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <Search className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                {!isCollapsed && <span className="truncate font-medium">Busca rápida</span>}
+              </span>
+              {!isCollapsed && (
+                <kbd className="px-1.5 py-0.5 rounded bg-[#111111] border border-[#777777]/30 text-[10px] text-[#B8B8B8]">
+                  Ctrl+K
+                </kbd>
+              )}
+            </button>
+          </div>
+        )}
 
         {/* Navigation Items */}
         <nav aria-label="Menu principal" className={`flex-1 space-y-3 overflow-y-auto transition-all duration-300 ${isCollapsed ? 'px-2 py-3' : 'px-3 py-3'}`}>
@@ -183,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, log
           <button
             onClick={onLogout}
             title={isCollapsed ? "Sair da Conta" : undefined}
-            className={`flex items-center justify-center text-ink-secondary hover:text-red-400 hover:bg-red-950/15 transition-all duration-200 font-bold uppercase border border-[#949494]/25 hover:border-red-950/40 rounded-lg focus-ring ${isCollapsed ? 'p-2' : 'w-full gap-2 px-3 py-2 text-[10px] tracking-wider'}`}
+            className={`flex items-center justify-center text-[#B8B8B8] hover:text-[#F5F5F5] hover:bg-[#222222] transition-all duration-200 font-bold uppercase border border-[#777777]/25 hover:border-[#D4AF37]/50 rounded-lg focus-ring ${isCollapsed ? 'p-2' : 'w-full gap-2 px-3 py-2 text-[10px] tracking-wider'}`}
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span className={`transition-all duration-300 ${isCollapsed ? 'opacity-0 w-0 overflow-hidden hidden' : 'opacity-100'}`}>Sair da Conta</span>
@@ -191,9 +208,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, log
         </div>
 
         {/* Footer Brand Info */}
-        <div className="py-2 px-3 border-t border-[#949494]/20 text-center bg-[#111111] shrink-0">
-          <span className="text-[9px] text-ink-muted tracking-wider block font-medium">
-            {isCollapsed ? "SFBJJ" : "© 2026 Sagrada Família BJJ"}
+        <div className="py-2 px-3 border-t border-[#777777]/20 text-center bg-[#111111] shrink-0">
+          <span className="text-[9px] text-[#777777] tracking-wider block font-medium">
+            {isCollapsed ? "D61" : "© 2026 Distrito 61 • BJJ"}
           </span>
         </div>
       </aside >

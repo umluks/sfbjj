@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { GraduationHistoryEvent } from '@/domain/models/graduation';
 import { BeltBadge } from '@/presentation/components/shared/BeltBadge';
 import { Calendar, Edit, Trash2, Clock } from 'lucide-react';
@@ -72,7 +72,7 @@ export const GraduationTimelineItem: React.FC<GraduationTimelineItemProps> = ({
           {event.id !== -999 && (
             <button
               onClick={() => onDelete(event)}
-              className="px-3.5 py-2 rounded-xl bg-red-950/20 text-red-400 hover:bg-red-950/40 border border-red-950/40 transition-all text-xs font-bold flex items-center gap-1.5 min-h-[40px] touch-manipulation"
+              className="px-3.5 py-2 rounded-xl bg-[#222222] text-[#F5F5F5] hover:bg-[#222222] border border-[#F5F5F5]/35 transition-all text-xs font-bold flex items-center gap-1.5 min-h-[40px] touch-manipulation"
               title="Excluir registro"
             >
               <Trash2 className="w-3.5 h-3.5" />

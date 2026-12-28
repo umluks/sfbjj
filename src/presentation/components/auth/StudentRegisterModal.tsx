@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import type { Belt, Degree, Gender } from '@/domain/models/student';
 import { BAIRROS_DF } from '@/constants';
 import { formatCPF, formatPhone } from '@/utils/formatters';
@@ -189,8 +189,8 @@ export const StudentRegisterModal: React.FC<StudentRegisterModalProps> = ({
 
         {/* Notificações */}
         {errorMsg && (
-          <div className="mx-6 mt-4 p-3.5 bg-red-500/10 border border-red-500/25 text-red-400 rounded-xl text-xs font-semibold flex items-center gap-2.5 animate-shake">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+          <div className="mx-6 mt-4 p-3.5 bg-[#222222] border border-[#F5F5F5]/35 text-[#F5F5F5] rounded-xl text-xs font-semibold flex items-center gap-2.5 animate-shake">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#F5F5F5]" />
             <span>{errorMsg}</span>
           </div>
         )}
@@ -512,13 +512,13 @@ export const StudentRegisterModal: React.FC<StudentRegisterModalProps> = ({
             {/* Seção 4: Contato de Emergência */}
             <div className="space-y-4 pt-2">
               <h3 className="text-xs font-bold text-gold-450 uppercase tracking-widest border-b border-obsidian-750 pb-1.5 flex items-center gap-1.5">
-                <Heart className="w-3.5 h-3.5 text-red-500" /> Contato de Emergência {age < 18 && <span className="text-xs text-red-400 normal-case font-normal">(Obrigatório para menores)</span>}
+                <Heart className="w-3.5 h-3.5 text-[#F5F5F5]" /> Contato de Emergência {age < 18 && <span className="text-xs text-[#F5F5F5] normal-case font-normal">(Obrigatório para menores)</span>}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
-                    Nome de Emergência {age < 18 && <span className="text-red-500 font-bold">*</span>}
+                    Nome de Emergência {age < 18 && <span className="text-[#F5F5F5] font-bold">*</span>}
                   </label>
                   <input
                     type="text"
@@ -531,7 +531,7 @@ export const StudentRegisterModal: React.FC<StudentRegisterModalProps> = ({
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
-                    Telefone de Emergência {age < 18 && <span className="text-red-500 font-bold">*</span>}
+                    Telefone de Emergência {age < 18 && <span className="text-[#F5F5F5] font-bold">*</span>}
                   </label>
                   <input
                     type="text"

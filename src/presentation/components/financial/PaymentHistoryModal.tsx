@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import type { Aluno } from '@/domain/models/student';
 import type { PaymentStatus } from '@/domain/models/payment';
 import { History, X, Check, Clock, AlertCircle } from 'lucide-react';
@@ -42,7 +42,7 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
         );
       case 'Atrasado':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#222222] text-[#F5F5F5] border border-[#F5F5F5]/35">
             <AlertCircle className="w-3.5 h-3.5" />
             Atrasado
           </span>
@@ -142,7 +142,7 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
                 className={`flex flex-col gap-2 p-3.5 rounded-xl border transition-all ${pay.status === 'Pago'
                     ? 'bg-emerald-500/5 border-emerald-500/15 hover:border-emerald-500/30'
                     : pay.status === 'Atrasado'
-                      ? 'bg-red-500/5 border-red-500/15 hover:border-red-500/30'
+                      ? 'bg-[#222222] border-[#F5F5F5]/35 hover:border-[#F5F5F5]/35'
                       : 'bg-obsidian-950 border-obsidian-900 hover:border-slate-800'
                   }`}
               >

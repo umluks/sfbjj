@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SFBJJ - Conexão offline</title>
+  <title>Distrito 61 — Conexão offline</title>
   <style>
-    /* Estilo minimalista, moderno e premium - Alinhado com a identidade do SFBJJ */
+    /* Estilo minimalista e editorial alinhado à identidade Distrito 61 */
     :root {
-      --bg-color: #000000;
-      --text-main: #f1f5f9;
-      --text-sub: #94a3b8;
-      --gold-primary: #d4af37;
-      --gold-dark: #aa8416;
-      --card-bg: #0c0c0e;
-      --border-color: #1f1f23;
+      --bg-color: #111111;
+      --text-main: #F5F5F5;
+      --text-sub: #777777;
+      --gold-primary: #D4AF37;
+      --gold-hover: #B89428;
+      --card-bg: #181818;
+      --border-color: rgba(119, 119, 119, 0.25);
     }
 
     * {
@@ -36,16 +36,7 @@
 
     /* Elementos decorativos de fundo */
     .bg-glow {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-translate-x-1/2, -translate-y-1/2);
-      width: 400px;
-      height: 400px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, rgba(0,0,0,0) 70%);
-      z-index: 1;
-      pointer-events: none;
+      display: none;
     }
 
     .container {
@@ -91,9 +82,7 @@
       letter-spacing: 0.1em;
       text-transform: uppercase;
       margin-bottom: 12px;
-      background: linear-gradient(to right, #ffffff, #d4af37);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #F5F5F5;
     }
 
     p {
@@ -110,26 +99,26 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
-      background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-dark) 100%);
-      color: #000000;
-      border: none;
+      background-color: var(--gold-primary);
+      color: #111111;
+      border: 1px solid var(--gold-primary);
+      border-radius: 10px;
       padding: 14px 28px;
       font-size: 13px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.15em;
+      letter-spacing: 0.12em;
       cursor: pointer;
       transition: all 0.2s ease;
-      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
     }
 
     .btn-retry:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+      background-color: var(--gold-hover);
+      border-color: var(--gold-hover);
     }
 
     .btn-retry:active {
-      transform: translateY(0);
+      transform: scale(0.99);
     }
 
     /* Sinalizador visual de status offline */
@@ -138,9 +127,10 @@
       align-items: center;
       gap: 6px;
       padding: 6px 12px;
-      background-color: rgba(239, 68, 68, 0.1);
-      border: 1px solid rgba(239, 68, 68, 0.2);
-      color: #ef4444;
+      border-radius: 999px;
+      background-color: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: #D4AF37;
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
@@ -151,7 +141,7 @@
     .offline-dot {
       width: 6px;
       height: 6px;
-      background-color: #ef4444;
+      background-color: #D4AF37;
       border-radius: 50%;
       animation: blink 1.5s infinite;
     }
@@ -180,8 +170,8 @@
       Sem Conexão
     </div>
 
-    <h1>Fora de Combate</h1>
-    <p>O tatame da internet caiu por um instante. Não conseguimos carregar as informações do sistema SFBJJ neste momento. Verifique sua conexão e tente novamente.</p>
+    <h1>Sem Conexão com a Internet</h1>
+    <p>Não foi possível carregar o portal da Distrito 61 neste momento. Verifique sua rede Wi-Fi ou dados móveis e tente novamente.</p>
 
     <button class="btn-retry" onclick="window.location.reload()">
       Tentar Novamente

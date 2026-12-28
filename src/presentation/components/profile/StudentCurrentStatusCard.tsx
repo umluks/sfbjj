@@ -43,7 +43,7 @@ export const StudentCurrentStatusCard: React.FC<StudentCurrentStatusCardProps> =
   };
 
   return (
-    <div className="bg-gradient-to-br from-obsidian-900 via-obsidian-900 to-obsidian-950 border border-obsidian-800 rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden text-left">
+    <div className="bg-[#181818] border border-[#777777]/25 rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden text-left">
       <div className="absolute -top-12 -right-12 w-64 h-64 bg-gold-550/5 blur-3xl rounded-full pointer-events-none" />
 
       {/* Cabeçalho do Card de Destaque */}
@@ -123,7 +123,7 @@ export const StudentCurrentStatusCard: React.FC<StudentCurrentStatusCardProps> =
 
           <div className="w-full bg-obsidian-900 border border-obsidian-800 rounded-full h-3.5 p-0.5 overflow-hidden my-2">
             <div
-              className="bg-gradient-to-r from-gold-600 to-amber-400 h-full rounded-full transition-all duration-500 shadow-md shadow-gold-500/20"
+              className="bg-[#D4AF37] h-full rounded-full transition-all duration-500"
               style={{ width: `${eligibility.percentualEvolucao}%` }}
             />
           </div>

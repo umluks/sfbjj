@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/application/hooks/useAuth';
 import type { LoggedUser } from '@/domain/models/auth';
-import logoSFBJJ from '@/assets/logo-sfbjj.png';
+import { BrandLogo } from '@/presentation/components/shared/BrandLogo';
 import { 
-  Flame, 
   ArrowLeft, 
   User, 
   UserPlus,
@@ -67,10 +66,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#111111] px-4 py-12 relative overflow-hidden">
-      {/* Backgrounds */}
-      <div className="absolute top-[-25%] left-[-15%] w-[600px] h-[600px] rounded-full bg-[#D4AF37]/5 blur-[160px] pointer-events-none" />
-      <div className="absolute bottom-[-25%] right-[-15%] w-[650px] h-[650px] rounded-full bg-[#777777]/5 blur-[160px] pointer-events-none" />
-
       {/* Main Container */}
       <div className="w-full max-w-md z-10">
         {/* Brand Logo & Title */}
@@ -79,49 +74,31 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
             onBackToLanding();
             window.scrollTo({ top: 0 });
           }}
-          className="flex flex-col items-center mb-10 text-center w-full focus:outline-none group"
+          className="flex flex-col items-center mb-8 text-center w-full focus-ring rounded-xl py-2 group"
           type="button"
         >
-          <div className="relative mb-4">
-            <div className="absolute -inset-1.5 bg-gradient-to-r from-[#D4AF37]/25 to-[#D4AF37]/10 rounded-full blur opacity-45 group-hover:opacity-80 transition duration-500" />
-            <div className="relative p-1.5 bg-[#111111] border border-[#D4AF37]/40 rounded-full flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform duration-300">
-              <img
-                src={logoSFBJJ}
-                alt="Sagrada Família BJJ Logo"
-                className="w-20 h-20 rounded-full object-cover animate-float"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  const fb = e.currentTarget.parentElement?.querySelector('.fallback-icon');
-                  if (fb) fb.classList.remove('hidden');
-                }}
-              />
-              <Flame className="w-10 h-10 text-[#D4AF37] fallback-icon hidden" />
-            </div>
-          </div>
-          <h1 className="text-xl font-black tracking-wider text-[#F5F5F5] uppercase leading-none group-hover:text-white transition-colors">
-            Sagrada Família <span className="text-[#D4AF37] font-black">BJJ</span>
-          </h1>
-          <p className="text-[11px] text-ink-muted font-bold tracking-widest uppercase mt-2 group-hover:text-[#F5F5F5]/80 transition-colors">
+          <BrandLogo variant="dark" className="h-20 sm:h-24 w-auto mb-3 transition-transform duration-200 group-hover:scale-[1.02]" />
+          <p className="text-[11px] text-[#777777] font-bold tracking-widest uppercase group-hover:text-[#B8B8B8] transition-colors">
             Portal de Alunos, Professores e Gestão
           </p>
         </button>
 
         {/* Card de Login (Dark Carbono Unificado #181818) */}
-        <div className="bg-[#181818] text-[#F5F5F5] border border-[#949494]/25 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
-          <h2 className="text-base font-bold text-[#F5F5F5] mb-6 text-center tracking-wide">
+        <div className="bg-[#181818] text-[#F5F5F5] border border-[#777777]/25 rounded-2xl p-6 sm:p-8 shadow-subtle-card relative overflow-hidden">
+          <h1 className="text-base font-bold text-[#F5F5F5] mb-6 text-center tracking-wide">
             Acesse sua conta
-          </h2>
+          </h1>
 
           {infoMsg && (
-            <div className="mb-6 flex items-start gap-2.5 p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-emerald-400 text-xs animate-fade-in">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <div className="mb-6 flex items-start gap-2.5 p-3.5 bg-[#D4AF37]/10 border border-[#D4AF37]/35 rounded-xl text-[#F5F5F5] text-xs">
+              <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
               <span>{infoMsg}</span>
             </div>
           )}
 
           {error && (
-            <div className="mb-6 flex items-start gap-2.5 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-red-400 text-xs animate-shake">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <div className="mb-6 flex items-start gap-2.5 p-3.5 bg-[#222222] border border-[#F5F5F5]/40 rounded-xl text-[#F5F5F5] text-xs">
+              <AlertCircle className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}

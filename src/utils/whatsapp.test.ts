@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+﻿import { describe, it, expect } from 'vitest';
 import {
   normalizeWhatsAppPhone,
   resolveStudentWhatsAppTarget,
@@ -130,7 +130,7 @@ describe('whatsapp utils', () => {
 
       const birthdayFemale = WhatsAppMessageBuilders.birthday('Ana Kids', guardianFemale);
       expect(birthdayFemale).toBe(
-        'Parabéns, *Ana Kids*!\nA família *Distrito 61 BJJ* te deseja muita saúde, paz e muitos anos de tatame com a gente. Aproveita muito o seu dia! Oss!'
+        'Parabéns, *Ana Kids*!\nA família *Distrito61 BJJ* te deseja muita saúde, paz e muitos anos de tatame com a gente. Aproveita muito o seu dia! Oss!'
       );
       expect(birthdayFemale).not.toContain('Carlos Silva');
       expect(birthdayFemale).not.toContain('(a)');
