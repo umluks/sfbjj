@@ -80,7 +80,7 @@ jobs:
           name: dist
           path: dist
 
-      - name: Deploy FTP - Sagrada Familia BJJ
+      - name: Deploy FTP - Distrito61 BJJ
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}

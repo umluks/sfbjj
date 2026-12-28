@@ -83,18 +83,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, log
         {/* Brand/Logo Section */}
         <button
           onClick={() => handleTabChange(getDefaultTabForRole(loggedUser.role))}
-          className={`flex flex-col items-center justify-center text-center border-b border-[#777777]/20 w-full shrink-0 focus-ring group transition-all duration-300 ${isCollapsed ? 'p-3 py-4' : 'px-4 py-4'}`}
+          className={`flex flex-col items-center justify-center text-center border-b border-[#777777]/20 w-full shrink-0 focus-ring group transition-all duration-300 ${isCollapsed ? 'p-3 py-4' : 'px-4 py-5'}`}
         >
           {isCollapsed ? (
             <div className="p-1 bg-[#F5F5F5] rounded-lg border border-[#777777]/30 group-hover:border-[#D4AF37] transition-colors">
               <BrandLogo variant="mark" className="w-8 h-8" />
             </div>
           ) : (
-            <div className="w-full flex flex-col items-center gap-2">
-              <BrandLogo variant="dark" className="h-12 w-auto max-w-[180px]" />
-              <span className="text-[10px] text-[#777777] font-bold tracking-widest uppercase">
-                Brazilian Jiu-Jitsu
-              </span>
+            <div className="w-full flex items-center justify-center">
+              <BrandLogo variant="dark" className="w-full max-w-[216px] h-auto" />
             </div>
           )}
         </button>

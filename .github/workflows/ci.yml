@@ -9,9 +9,23 @@ permissions:
   contents: read
 
 jobs:
+  enforce-source-branch:
+    name: Validar Branch de Origem (somente develop)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar se o PR vem da branch develop
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ "$HEAD_REF" != "develop" ]; then
+            echo "::error::A branch main só pode receber Pull Requests originados da branch 'develop'. Origem recebida: '$HEAD_REF'."
+            exit 1
+          fi
+          echo "Origem validada: $HEAD_REF -> main"
+
   validate:
     name: Lint, Typecheck, Testes e Build
-    if: github.event.pull_request.head.ref == 'develop'
+    needs: enforce-source-branch
     runs-on: ubuntu-latest
 
     steps:
