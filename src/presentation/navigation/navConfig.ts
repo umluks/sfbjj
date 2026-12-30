@@ -179,7 +179,7 @@ export function isTabAllowedForRole(tabId: string, role: UserRole): boolean {
 }
 
 export function getTabLabel(tabId: string): string {
-  return NAV_ITEMS.find((item) => item.id === tabId)?.label ?? 'Distrito 61';
+  return NAV_ITEMS.find((item) => item.id === tabId)?.label ?? 'Distrito61 BJJ';
 }
 
 export function getNavItemsForRole(role: UserRole): NavItemConfig[] {

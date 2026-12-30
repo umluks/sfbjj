@@ -72,7 +72,7 @@ export const GraduationTimelineView: React.FC<GraduationTimelineViewProps> = ({
       faixa: student.faixa,
       graus: student.graus,
       dataGraduacao: student.dataUltimaGraduacao || student.dataMatricula || new Date().toISOString().substring(0, 10),
-      professorNome: 'Corpo Docente Distrito 61',
+      professorNome: 'Corpo Docente Distrito61 BJJ',
       usuarioLancamento: 'Sistema'
     });
   }

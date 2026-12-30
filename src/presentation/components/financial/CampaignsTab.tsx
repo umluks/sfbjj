@@ -501,7 +501,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({ students }) => {
                 type="text"
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Ex: Rash Guard Distrito 61"
+                placeholder="Ex: Rash Guard Distrito61 BJJ"
                 className="input-premium w-full text-xs"
                 required
               />

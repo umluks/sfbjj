@@ -85,7 +85,7 @@ export const PublicPixPage: React.FC<PublicPixPageProps> = ({
               <h1 className="text-sm font-black uppercase tracking-wider text-[#F5F5F5]">
                 Pagamento Pix
               </h1>
-              <p className="text-[11px] text-[#777777]">Distrito 61 • Brazilian Jiu-Jitsu</p>
+              <p className="text-[11px] text-[#777777]">Distrito61 BJJ • Brazilian Jiu-Jitsu</p>
             </div>
           </div>
           <ShieldCheck className="w-5 h-5 text-[#D4AF37] shrink-0" />

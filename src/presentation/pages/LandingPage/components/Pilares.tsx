@@ -35,7 +35,7 @@ export const Pilares: React.FC = () => {
             Nossos Valores
           </div>
           <h2 className="text-2xl md:text-3xl font-black text-[#F5F5F5] uppercase tracking-wider">
-            Os Pilares da Distrito 61
+            Os Pilares da Distrito61 BJJ
           </h2>
           <p className="text-xs text-[#777777]">
             Muito mais do que técnicas de luta, formamos cidadãos exemplares fundamentados no caráter, disciplina e respeito.

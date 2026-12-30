@@ -125,12 +125,12 @@ export class DiplomaService {
       doc.circle(W / 2, H / 2, 60, 'D');
     }
 
-    // --- 4. Título Principal (DISTRITO 61) ---
+    // --- 4. Título Principal (DISTRITO61 BJJ) ---
     if (!bgTemplate || keepTitles) {
       doc.setTextColor(17, 17, 17);
       doc.setFont('times', 'bold');
       doc.setFontSize(32);
-      doc.text('DISTRITO 61', W / 2, 36, { align: 'center' });
+      doc.text('DISTRITO61 BJJ', W / 2, 36, { align: 'center' });
 
       // Sub-título BRAZILIAN JIU-JITSU
       doc.setTextColor(212, 175, 55);
@@ -160,7 +160,7 @@ export class DiplomaService {
     doc.setTextColor(85, 85, 85);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(12);
-    const line1Text = options?.textoLinha1 ?? 'A DISTRITO 61 BRAZILIAN JIU-JITSU CONFERE A GRADUAÇÃO DE';
+    const line1Text = options?.textoLinha1 ?? 'A DISTRITO61 BJJ CONFERE A GRADUAÇÃO DE';
     doc.text(line1Text, W / 2, 103, { align: 'center' });
 
     // Graduação de Faixa e Graus

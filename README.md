@@ -23,7 +23,7 @@ O sistema possui controle de acesso baseado em três perfis (**Administrador**, 
 ### 👤 Perfil Administrador (Admin)
 - **Central Operacional (`DashboardPage`):** Filtro de período (`Hoje`, `7 dias`, `Mês atual`, `Ano`), faixa de pendências acionáveis (cadastros aguardando aprovação), KPIs prioritários, atalhos operacionais, mural de comunicados com disparo multicanal (Mural, E-mail e WhatsApp) e aniversariantes do mês.
 - **Alunos & Turmas:** Cadastro completo (Kids/Adulto), filtros avançados, ações em lote, importação/exportação CSV/Excel, redefinição de senha e histórico de graduações com cálculo de **Tempo na Faixa**.
-- **Graduações & Diplomas:** Promoção individual (via `PromoteStudentUseCase` com validação IBJJF) e emissão de diplomas oficiais da Distrito61 em PDF/ZIP com template customizável e assinaturas digitais.
+- **Graduações & Diplomas:** Promoção individual (via `PromoteStudentUseCase` com validação IBJJF) e emissão de diplomas oficiais da Distrito61 BJJ em PDF/ZIP com template customizável e assinaturas digitais.
 - **Financeiro (`Mensalidades & Pix`):** Controle de mensalidades, baixas rápidas, importação/exportação CSV, geração de QR Code Pix (`PublicPixPage`), cobrança em lote (E-mail/WhatsApp) e gestão de **Campanhas & Vendas**.
 - **Chamada & Frequência:** Relatório de assiduidade por período, turma e aula, com envio de alertas para o portal e WhatsApp.
 - **Equipe & Professores:** Gestão unificada de professores (com registro CBJJ e assinatura digital) e administradores.
@@ -133,7 +133,7 @@ SFBJJ/
 ├── public/                 # Ícones PWA, favicon, offline.html e endpoint PHP de fallback
 ├── src/
 │   ├── application/        # Contexts, Hooks, Services e UseCases
-│   ├── assets/             # Logos oficiais Distrito61 (dark, light, mark) e imagens
+│   ├── assets/             # Logos oficiais Distrito61 BJJ (dark, light, mark) e imagens
 │   ├── constants/          # Constantes de negócio, regras IBJJF e links sociais
 │   ├── domain/             # Modelos de domínio, contratos de repositório e GraduationRulesEngine
 │   ├── infrastructure/     # Cliente Supabase, cache e repositórios concretos

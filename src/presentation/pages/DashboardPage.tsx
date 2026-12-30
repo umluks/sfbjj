@@ -200,7 +200,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     <div className="space-y-6 animate-fade-in">
       <PageHeader
         title={isTeacher ? 'Central do Tatame' : 'Central Operacional'}
-        subtitle={`Olá, ${loggedUser?.nome || 'Professor'}. Acompanhe indicadores, pendências e atalhos da Distrito 61.`}
+        subtitle={`Olá, ${loggedUser?.nome || 'Professor'}. Acompanhe indicadores, pendências e atalhos da Distrito61 BJJ.`}
         icon={LayoutDashboard}
         badge={isAdmin ? 'Administração' : 'Corpo Docente'}
         actions={

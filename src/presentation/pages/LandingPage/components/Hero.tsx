@@ -51,11 +51,11 @@ export const Hero: React.FC<HeroProps> = ({ onAccessLogin, loggedUser, logoSFBJJ
 
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center relative z-10">
         
-        {/* Logo oficial Distrito 61 preservando proporção original */}
+        {/* Logo oficial Distrito61 BJJ preservando proporção original */}
         <div className="mb-8 relative">
           <img
             src={logoSFBJJ}
-            alt="Distrito 61 — Lucas dos Anjos Team — Brazilian Jiu-Jitsu"
+            alt="Distrito61 BJJ — Lucas dos Anjos Team — Brazilian Jiu-Jitsu"
             className="h-28 sm:h-36 md:h-40 w-auto object-contain mx-auto"
             loading="eager"
           />
@@ -65,7 +65,7 @@ export const Hero: React.FC<HeroProps> = ({ onAccessLogin, loggedUser, logoSFBJJ
         <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-[#181818] border border-[#777777]/30 rounded-full text-[#F5F5F5] text-[10px] font-bold uppercase tracking-widest mb-6">
           <div className="flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-            Distrito 61 • Brazilian Jiu-Jitsu
+            Distrito61 BJJ • Brazilian Jiu-Jitsu
           </div>
           <span className="text-[#777777]/50">|</span>
           <button

@@ -38,7 +38,7 @@ export const PWAInstallSection: React.FC = () => {
             <div className="space-y-2 max-w-2xl min-w-0">
               <div className="flex items-center justify-center sm:justify-start gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 bg-obsidian-900 border border-obsidian-800 px-2.5 py-0.5">
-                  App PWA Distrito 61
+                  App PWA Distrito61 BJJ
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-1">
                   <CheckCircle className="w-3 h-3" /> Acesso Rápido
@@ -50,7 +50,7 @@ export const PWAInstallSection: React.FC = () => {
               </h3>
 
               <p className="text-xs sm:text-sm text-slate-350 leading-relaxed font-medium">
-                Instale o aplicativo da Distrito 61 — Brazilian Jiu-Jitsu e tenha acesso rápido à plataforma diretamente da tela inicial do seu dispositivo. Compatível com Android, iPhone (iOS) e Desktop quando suportado pelo navegador.
+                Instale o aplicativo da Distrito61 BJJ — Brazilian Jiu-Jitsu e tenha acesso rápido à plataforma diretamente da tela inicial do seu dispositivo. Compatível com Android, iPhone (iOS) e Desktop quando suportado pelo navegador.
               </p>
             </div>
           </div>
@@ -60,7 +60,7 @@ export const PWAInstallSection: React.FC = () => {
             <button
               onClick={handleInstallClick}
               className="btn-gold text-xs sm:text-sm font-black uppercase tracking-wider px-8 py-3.5 w-full sm:w-auto shadow-xl hover:scale-105 transition-all duration-300 group touch-target"
-              aria-label="Instalar Aplicativo da Distrito 61"
+              aria-label="Instalar Aplicativo da Distrito61 BJJ"
             >
               <Download className="w-5 h-5 text-zinc-950 group-hover:animate-bounce" />
               <span>Instalar Aplicativo</span>

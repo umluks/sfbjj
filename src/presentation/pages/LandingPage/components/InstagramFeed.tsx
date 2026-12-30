@@ -150,7 +150,7 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
               Rotina & Destaques
             </div>
             <h2 className="text-2xl md:text-3xl font-black text-[#F5F5F5] uppercase tracking-wider flex items-center justify-center md:justify-start gap-3">
-              <span>Siga a Distrito 61 no Instagram</span>
+              <span>Siga a Distrito61 BJJ no Instagram</span>
             </h2>
             <p className="text-xs text-[#B8B8B8] max-w-xl">
               Fique por dentro das últimas notícias, fotos dos treinos, horários especiais e bastidores do tatame em Brasília.
@@ -167,7 +167,7 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
             <div className="relative">
               <img
                 src={profilePic}
-                alt="Distrito 61 — Brazilian Jiu-Jitsu"
+                alt="Distrito61 BJJ — Brazilian Jiu-Jitsu"
                 className="w-12 h-12 rounded-lg border border-[#777777]/30 object-contain bg-[#111111] p-1 group-hover:scale-105 transition-transform duration-200"
               />
               <span className="absolute -bottom-1 -right-1 bg-[#D4AF37] p-1 rounded-full text-[#111111]">

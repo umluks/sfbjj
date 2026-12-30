@@ -171,7 +171,7 @@ export const PixChargeModal: React.FC<PixChargeModalProps> = ({ data, onClose })
 
           <div className="flex flex-col items-center justify-center p-4 bg-white rounded-xl">
             {qrDataUrl ? (
-              <img src={qrDataUrl} alt="QR Code Pix Distrito 61" className="w-52 h-52" />
+              <img src={qrDataUrl} alt="QR Code Pix Distrito61 BJJ" className="w-52 h-52" />
             ) : (
               <span className="text-xs text-slate-500 py-16">Gerando QR Code...</span>
             )}

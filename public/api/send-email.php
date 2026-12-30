@@ -35,9 +35,9 @@ if (!$to || empty($subject) || empty($html)) {
 }
 
 // Carregar variáveis de ambiente (via getenv ou $_ENV ou fallback do arquivo .env)
-$smtpHost = getenv('SMTP_HOST') ?: (getenv('VITE_SMTP_HOST') ?: 'mail.sagradafamiliabjj.com.br');
+$smtpHost = getenv('SMTP_HOST') ?: (getenv('VITE_SMTP_HOST') ?: 'mail.distrito61.com.br');
 $smtpPort = intval(getenv('SMTP_PORT') ?: (getenv('VITE_SMTP_PORT') ?: 465));
-$smtpUser = getenv('SMTP_USER') ?: (getenv('VITE_SMTP_USER') ?: 'nao-responder@sagradafamiliabjj.com.br');
+$smtpUser = getenv('SMTP_USER') ?: (getenv('VITE_SMTP_USER') ?: 'admin@distrito61.com.br');
 $smtpPass = getenv('SMTP_PASS') ?: (getenv('VITE_SMTP_PASS') ?: '');
 
 // Se houver arquivo .env na raiz do servidor web, carregar variáveis adicionais
@@ -154,7 +154,7 @@ function sendSmtpMail($host, $port, $user, $pass, $to, $subject, $htmlBody) {
         throw new Exception("Servidor não aceitou os dados: {$response}");
     }
 
-    $fromName = "Sagrada Família BJJ";
+    $fromName = "Distrito61 BJJ";
     $headers = [];
     $headers[] = "From: =?UTF-8?B?" . base64_encode($fromName) . "?= <{$user}>";
     $headers[] = "To: <{$to}>";
@@ -191,7 +191,7 @@ try {
     ]);
 } catch (Exception $e) {
     // Fallback: tenta mail() nativo se o socket direto não for aceito pela hospedagem local
-    $fromName = "Sagrada Família BJJ";
+    $fromName = "Distrito61 BJJ";
     $headers  = "MIME-Version: 1.0" . "\r\n";
     $headers .= "Content-type: text/html; charset=UTF-8" . "\r\n";
     $headers .= "From: =?UTF-8?B?" . base64_encode($fromName) . "?= <" . $smtpUser . ">" . "\r\n";

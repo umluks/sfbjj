@@ -24,9 +24,9 @@ const LOGO_SRC: Record<BrandLogoVariant, string> = {
 };
 
 const DEFAULT_ALT: Record<BrandLogoVariant, string> = {
-  dark: 'Distrito 61 — Lucas dos Anjos Team — Brazilian Jiu-Jitsu',
-  light: 'Distrito 61 — Lucas dos Anjos Team — Brazilian Jiu-Jitsu',
-  mark: 'Distrito 61 — Brazilian Jiu-Jitsu',
+  dark: 'Distrito61 BJJ — Lucas dos Anjos Team — Brazilian Jiu-Jitsu',
+  light: 'Distrito61 BJJ — Lucas dos Anjos Team — Brazilian Jiu-Jitsu',
+  mark: 'Distrito61 BJJ — Brazilian Jiu-Jitsu',
 };
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({

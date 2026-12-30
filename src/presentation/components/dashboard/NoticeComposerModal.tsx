@@ -19,28 +19,28 @@ interface NoticeComposerModalProps {
 const TEMPLATES = [
   {
     label: 'Mensalidade',
-    titulo: 'Lembrete de Mensalidade — Distrito 61',
-    conteudo: `Oss, pessoal! 🥋\nPassando pra lembrar da mensalidade deste mês na Distrito61 BJJ.\n\nChave Pix: ${DEFAULT_PIX_KEY}\n\nQuem já pagou pode desconsiderar ou mandar o comprovante no WhatsApp da academia. Valeu!`,
+    titulo: 'Lembrete de Mensalidade — Distrito61 BJJ',
+    conteudo: `Oss, família! 🥋\n\nPassando para lembrar que a mensalidade deste mês na Distrito61 BJJ já está disponível para pagamento.\n\nChave Pix: ${DEFAULT_PIX_KEY}\n\nCaso já tenha realizado o pagamento, desconsidere esta mensagem ou envie o comprovante pelo WhatsApp da academia para atualização do seu cadastro.\n\nContamos com você no tatame!`,
   },
   {
     label: 'Graduação',
-    titulo: 'Cerimônia de Graduação e Exame de Faixa',
-    conteudo: 'Oss, família! 🎉🥋\nEstamos nos preparando para a nossa próxima graduação na Distrito61 BJJ.\n\nMantenham a frequência em dia no tatame e fiquem atentos à lista de elegíveis no Portal Distrito 61!',
+    titulo: 'Cerimônia de Graduação — Distrito61 BJJ',
+    conteudo: 'Oss, equipe! 🥋\n\nEstamos nos preparando para a nossa próxima Cerimônia de Graduação na Distrito61 BJJ.\n\nMantenha sua frequência em dia e acompanhe seu progresso e elegibilidade diretamente no Portal Distrito61 BJJ.\n\nNos vemos no tatame!',
   },
   {
     label: 'Treino Geral',
-    titulo: 'Treino Geral / Open Mat de Sábado',
-    conteudo: 'Oss, equipe! 🥋\nNeste sábado teremos Treino Geral reunindo toda a equipe Distrito 61 no tatame.\n\nHorário: 09h30\nTragam seu kimono limpo e muita energia. Esperamos todos lá!',
+    titulo: 'Treino Geral / Open Mat de Sábado — Distrito61 BJJ',
+    conteudo: 'Oss, equipe! 🥋\n\nNeste sábado teremos nosso Treino Geral reunindo toda a equipe Distrito61 BJJ no tatame.\n\nHorário: 09h30\nLocal: Tatame Distrito61 BJJ\n\nTraga seu kimono limpo e venha compartilhar esse momento com o time. Esperamos por você!',
   },
   {
     label: 'Feriado / Horário',
-    titulo: 'Aviso de Feriado e Grade de Treinos',
-    conteudo: 'Oss, pessoal! 🗓️\nInformamos que devido ao feriado não haverá aulas regulares nesta data.\n\nRetornamos normalmente no próximo dia útil. Bom descanso a todos!',
+    titulo: 'Aviso de Feriado e Grade de Treinos — Distrito61 BJJ',
+    conteudo: 'Oss, pessoal! 🗓️\n\nInformamos que, em razão do feriado, não haverá aulas regulares na data informada.\n\nRetomaremos a grade normal de treinos no próximo dia útil. Confira os horários atualizados no Portal Distrito61 BJJ.\n\nBom descanso a todos e nos vemos no próximo treino!',
   },
   {
     label: 'Campanha / Produto',
-    titulo: 'Nova Campanha Oficial — Distrito 61',
-    conteudo: `Oss, família! 🥋\nEstamos com encomenda aberta de novo material oficial da Distrito61 BJJ.\n\nChave Pix para reserva: ${DEFAULT_PIX_KEY}\nGaranta o seu com a equipe na recepção ou pelo WhatsApp!`,
+    titulo: 'Nova Campanha Oficial — Distrito61 BJJ',
+    conteudo: `Oss, família! 🥋\n\nEstá aberta a encomenda do novo material oficial da Distrito61 BJJ.\n\nChave Pix para reserva: ${DEFAULT_PIX_KEY}\n\nGaranta o seu diretamente na recepção ou enviando o comprovante pelo WhatsApp da academia.`,
   },
 ];
 

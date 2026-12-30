@@ -14,7 +14,7 @@ export class QrValidationService {
    * Gera a URL pública de validação de autenticidade.
    */
   public static getValidationUrl(validationCode: string): string {
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://sagradafamiliabjj.com.br';
+    const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://distrito61.com.br';
     return `${baseUrl}/validar-diploma?codigo=${encodeURIComponent(validationCode)}`;
   }
 }

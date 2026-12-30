@@ -9,7 +9,7 @@ export interface Localizacao {
 }
 
 const DEFAULT_LOCATION: Localizacao = {
-  nome: 'Distrito 61 — Brazilian Jiu-Jitsu',
+  nome: 'Distrito61 BJJ — Brazilian Jiu-Jitsu',
   endereco: 'SGAS II, Quadra 615, Bloco D, Lotes 108/109',
   detalhes: 'Paróquia Sagrado Coração de Jesus e Nossa Senhora das Mercês, Asa Sul, Brasília - DF',
   cep: '70200-750',

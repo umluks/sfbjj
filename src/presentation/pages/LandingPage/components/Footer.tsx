@@ -34,13 +34,13 @@ export const Footer: React.FC<FooterProps> = ({
           >
             <img
               src={logoSFBJJ}
-              alt="Distrito 61 — Brazilian Jiu-Jitsu"
+              alt="Distrito61 BJJ — Brazilian Jiu-Jitsu"
               className="h-12 w-auto object-contain group-hover:scale-[1.02] transition-transform duration-200"
               loading="lazy"
             />
           </button>
           <p className="text-xs text-[#B8B8B8] max-w-sm leading-relaxed font-medium">
-            Distrito 61 — Lucas dos Anjos Team. Academia focada em excelência técnica, disciplina marcial e formação de caráter dentro e fora do tatame.
+            Distrito61 BJJ — Lucas dos Anjos Team. Academia focada em excelência técnica, disciplina marcial e formação de caráter dentro e fora do tatame.
           </p>
           <div className="pt-2">
             <a
@@ -116,7 +116,7 @@ export const Footer: React.FC<FooterProps> = ({
             />
             <div className="space-y-2">
               <p className="text-xs text-[#B8B8B8] leading-relaxed font-medium">
-                Plataforma exclusiva para membros e gestão interna da Distrito 61 — Lucas dos Anjos Team.
+                Plataforma exclusiva para membros e gestão interna da Distrito61 BJJ — Lucas dos Anjos Team.
               </p>
               <p className="text-[10px] text-[#777777] font-mono tracking-wider">
                 VERSÃO {import.meta.env.VITE_APP_VERSION || '1.0.0'}
@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({
       {/* Créditos no rodapé final */}
       <div className="max-w-7xl mx-auto border-t border-[#777777]/20 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-[#777777] tracking-wider font-bold uppercase">
         <span>
-          © 2026 Distrito 61 — Brazilian Jiu-Jitsu. Todos os direitos reservados.
+          © 2026 Distrito61 BJJ — Brazilian Jiu-Jitsu. Todos os direitos reservados.
         </span>
         <span className="tracking-widest">
           Brasília, DF • Lucas dos Anjos Team

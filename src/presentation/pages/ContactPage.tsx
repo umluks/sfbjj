@@ -32,7 +32,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
 
     setEnviado(true);
     
-    const mailtoUrl = `mailto:lucas.sga@gmaill.com?subject=${encodeURIComponent(assunto || 'Mensagem do Portal Distrito 61')}&body=${encodeURIComponent(
+    const mailtoUrl = `mailto:lucas.sga@gmaill.com?subject=${encodeURIComponent(assunto || 'Mensagem do Portal Distrito61 BJJ')}&body=${encodeURIComponent(
       `Nome: ${nome}\nEmail: ${email}\n\nMensagem:\n${mensagem}`
     )}`;
     
@@ -58,7 +58,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
           Contato e Localização
         </h1>
         <p className="text-[#B8B8B8] text-sm mt-1">
-          Fale conosco, envie dúvidas ou visite a academia Distrito 61 — Brazilian Jiu-Jitsu.
+          Fale conosco, envie dúvidas ou visite a academia Distrito61 BJJ — Brazilian Jiu-Jitsu.
         </p>
       </div>
 
@@ -81,7 +81,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
                   allowFullScreen={true}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="Mapa de Localização Distrito 61"
+                  title="Mapa de Localização Distrito61 BJJ"
                 ></iframe>
               </div>
             </div>
@@ -234,7 +234,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ loggedUser, showMapPri
               allowFullScreen={true} 
               loading="lazy" 
               referrerPolicy="no-referrer-when-downgrade"
-              title="Mapa de Localização Distrito 61"
+              title="Mapa de Localização Distrito61 BJJ"
             ></iframe>
           </div>
         </div>

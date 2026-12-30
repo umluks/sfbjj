@@ -3,6 +3,7 @@ import { Menu, X, Award } from 'lucide-react';
 import type { Aviso } from '@/domain/models/announcement';
 import { InstagramIcon } from '@/presentation/components/shared/icons/InstagramIcon';
 import { SOCIAL_LINKS } from '@/constants/social';
+import { getRoleLabel } from '@/presentation/navigation/navConfig';
 
 interface HeaderProps {
   announcements: Aviso[];
@@ -29,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <>
-      <header className={`fixed w-full ${loggedUser ? 'top-9' : 'top-0'} z-50 bg-[#111111]/90 backdrop-blur-md border-b border-[#777777]/20 transition-all duration-300`}>
+      <header className="fixed w-full top-0 z-50 bg-[#111111]/90 backdrop-blur-md border-b border-[#777777]/20 transition-all duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <a
             href="#"
@@ -41,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <img
               src={logoSFBJJ}
-              alt="Distrito 61 — Brazilian Jiu-Jitsu"
+              alt="Distrito61 BJJ — Brazilian Jiu-Jitsu"
               className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
               loading="eager"
             />
@@ -90,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={onAccessLogin}
               className="btn-gold text-[10px] font-black uppercase tracking-wider px-5 py-2.5"
             >
-              {loggedUser ? `Painel (${loggedUser.nome.split(' ')[0]})` : 'Entrar no Portal'}
+              {loggedUser ? `${loggedUser.nome} (${getRoleLabel(loggedUser.role)})` : 'Entrar no Portal'}
             </button>
           </div>
 
@@ -167,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className="w-full btn-gold py-3.5 font-bold uppercase text-xs text-center hover:shadow-gold-glow transition-all duration-300"
             >
-              {loggedUser ? `Acessar Painel (${loggedUser.nome.split(' ')[0]})` : 'Acessar Painel / Login'}
+              {loggedUser ? `${loggedUser.nome} (${getRoleLabel(loggedUser.role)})` : 'Acessar Painel / Login'}
             </button>
           </div>
         </div>

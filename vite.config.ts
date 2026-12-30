@@ -62,9 +62,9 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: 'Distrito 61 — Brazilian Jiu-Jitsu',
-        short_name: 'Distrito 61',
-        description: 'Distrito 61 Brazilian Jiu-Jitsu — Lucas dos Anjos Team. Gestão de Academia.',
+        name: 'Distrito61 BJJ — Brazilian Jiu-Jitsu',
+        short_name: 'Distrito61 BJJ',
+        description: 'Distrito61 BJJ — Lucas dos Anjos Team. Gestão de Academia.',
         theme_color: '#111111',
         background_color: '#111111',
         display: 'standalone',

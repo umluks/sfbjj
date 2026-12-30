@@ -155,7 +155,7 @@ export const LocationManager: React.FC<LocationManagerProps> = ({ isAdmin }) => 
                 type="text"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
-                placeholder="Ex: Distrito 61 — Brazilian Jiu-Jitsu"
+                placeholder="Ex: Distrito61 BJJ — Brazilian Jiu-Jitsu"
                 className="input-premium w-full"
                 required
               />
@@ -370,7 +370,7 @@ export const LocationManager: React.FC<LocationManagerProps> = ({ isAdmin }) => 
                   allowFullScreen={true}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="Localização do Tatame Distrito 61"
+                  title="Localização do Tatame Distrito61 BJJ"
                 ></iframe>
               </div>
             </div>

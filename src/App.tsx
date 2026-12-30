@@ -6,7 +6,6 @@ import { ToastProvider } from '@/presentation/components/ui/ToastProvider';
 import { OfflineBanner } from '@/presentation/components/ui/OfflineBanner';
 import {
   getDefaultTabForRole,
-  getRoleLabel,
   isTabAllowedForRole,
 } from '@/presentation/navigation/navConfig';
 import { useHashRouter } from '@/presentation/navigation/useHashRouter';
@@ -16,7 +15,7 @@ const PageFallback = () => (
   <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 p-8 text-center">
     <div className="w-10 h-10 border-4 border-[#777777]/25 border-t-[#D4AF37] rounded-full animate-spin" />
     <span className="text-xs text-[#777777] font-bold uppercase tracking-widest animate-pulse">
-      Carregando Distrito 61...
+      Carregando Distrito61 BJJ...
     </span>
   </div>
 );
@@ -127,7 +126,7 @@ function AppContent() {
     ) {
       const novoAviso = announcements[0];
       if (Notification.permission === 'granted') {
-        new Notification('Novo Comunicado — Distrito 61', {
+        new Notification('Novo Comunicado — Distrito61 BJJ', {
           body: novoAviso.titulo || 'Há um novo comunicado importante no mural da academia.',
           icon: '/pwa-192x192.png'
         });
@@ -161,7 +160,7 @@ function AppContent() {
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#111111] gap-4 p-8 text-center">
         <div className="w-12 h-12 border-4 border-[#777777]/25 border-t-[#D4AF37] rounded-full animate-spin" />
         <span className="text-xs text-[#D4AF37] font-bold uppercase tracking-widest animate-pulse">
-          Restaurando Sessão Distrito 61...
+          Restaurando Sessão Distrito61 BJJ...
         </span>
       </div>
     );
@@ -263,31 +262,12 @@ function AppContent() {
             message="Você está sem conexão. Algumas informações podem estar desatualizadas."
           />
         )}
-        <div className="bg-[#181818] border-b border-[#777777]/25 text-[#F5F5F5] py-2 px-4 text-xs flex items-center justify-between fixed top-0 left-0 right-0 z-[60] backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#D4AF37] shrink-0" />
-            <span className="text-[11px] font-medium hidden sm:inline text-[#B8B8B8]">
-              Sessão ativa: <strong className="text-[#F5F5F5] font-bold">{loggedUser.nome}</strong> ({getRoleLabel(loggedUser.role)})
-            </span>
-            <span className="text-[11px] font-bold text-[#F5F5F5] sm:hidden">
-              {loggedUser.nome.split(' ')[0]}
-            </span>
-          </div>
-          <button
-            onClick={() => setCurrentTab(returnTab)}
-            className="btn-gold text-[10px] font-black uppercase tracking-wider px-4 py-1 transition-all"
-          >
-            Voltar ao Portal
-          </button>
-        </div>
-        <div className="pt-8">
-          <Suspense fallback={<PageFallback />}>
-            <LandingPage
-              announcements={announcements}
-              onAccessLogin={() => setCurrentTab(returnTab)}
-            />
-          </Suspense>
-        </div>
+        <Suspense fallback={<PageFallback />}>
+          <LandingPage
+            announcements={announcements}
+            onAccessLogin={() => setCurrentTab(returnTab)}
+          />
+        </Suspense>
       </div>
     );
   }

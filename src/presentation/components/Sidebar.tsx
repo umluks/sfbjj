@@ -240,7 +240,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Footer Brand Info */}
         <div className="py-2 px-3 border-t border-[#777777]/20 text-center bg-[#111111] shrink-0">
           <span className="text-[9px] text-[#777777] tracking-wider block font-medium">
-            {isCollapsed ? "D61" : "© 2026 Distrito 61 • BJJ"}
+            {isCollapsed ? "D61" : "© 2026 Distrito61 BJJ"}
           </span>
         </div>
       </aside >

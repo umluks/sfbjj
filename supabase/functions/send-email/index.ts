@@ -21,9 +21,9 @@ serve(async (req) => {
       );
     }
 
-    const hostname = Deno.env.get('SMTP_HOST') || Deno.env.get('VITE_SMTP_HOST') || 'mail.sagradafamiliabjj.com.br';
+    const hostname = Deno.env.get('SMTP_HOST') || Deno.env.get('VITE_SMTP_HOST') || 'mail.distrito61.com.br';
     const port = parseInt(Deno.env.get('SMTP_PORT') || Deno.env.get('VITE_SMTP_PORT') || '465');
-    const username = Deno.env.get('SMTP_USER') || Deno.env.get('VITE_SMTP_USER') || 'nao-responder@sagradafamiliabjj.com.br';
+    const username = Deno.env.get('SMTP_USER') || Deno.env.get('VITE_SMTP_USER') || 'admin@distrito61.com.br';
     const password = Deno.env.get('SMTP_PASS') || Deno.env.get('VITE_SMTP_PASS') || '';
 
     const client = new SMTPClient({
@@ -39,7 +39,7 @@ serve(async (req) => {
     });
 
     await client.send({
-      from: `Sagrada Família BJJ <${username}>`,
+      from: `Distrito61 BJJ <${username}>`,
       to,
       subject,
       content: html,

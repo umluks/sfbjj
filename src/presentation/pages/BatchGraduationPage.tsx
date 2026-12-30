@@ -96,7 +96,7 @@ const BatchGraduationContent: React.FC = () => {
   const [bgTemplate, setBgTemplate] = useState<string | null>(null);
   const [keepDefaultTitles, setKeepDefaultTitles] = useState<boolean>(true);
   const [keepDefaultDecoration, setKeepDefaultDecoration] = useState<boolean>(false);
-  const [textoLinha1, setTextoLinha1] = useState<string>('A DISTRITO 61 BRAZILIAN JIU-JITSU CONFERE A GRADUAÇÃO DE');
+  const [textoLinha1, setTextoLinha1] = useState<string>('A DISTRITO61 BJJ CONFERE A GRADUAÇÃO DE');
   const [textoLinha3, setTextoLinha3] = useState<string>('AO ALUNO');
   const [textoDataPrefix, setTextoDataPrefix] = useState<string>('em graduação presencial realizada em');
 
@@ -113,7 +113,7 @@ const BatchGraduationContent: React.FC = () => {
         setBgTemplate(config.backgroundTemplate || null);
         setKeepDefaultTitles(config.keepDefaultTitles);
         setKeepDefaultDecoration(config.keepDefaultDecor);
-        setTextoLinha1(config.textoLinha1 || 'A DISTRITO 61 BRAZILIAN JIU-JITSU CONFERE A GRADUAÇÃO DE');
+        setTextoLinha1(config.textoLinha1 || 'A DISTRITO61 BJJ CONFERE A GRADUAÇÃO DE');
         setTextoLinha3(config.textoLinha3 || 'AO ALUNO');
         setTextoDataPrefix(config.textoDataPrefix || 'em graduação presencial realizada em');
 
@@ -464,7 +464,7 @@ const BatchGraduationContent: React.FC = () => {
             Graduação & Diplomas
           </h1>
           <p className="text-[#B8B8B8] text-sm mt-2 max-w-2xl leading-relaxed">
-            Gerencie a promoção de faixas de forma individualizada para cada aluno e emita diplomas oficiais da Distrito 61 com templates personalizados e assinaturas digitais.
+            Gerencie a promoção de faixas de forma individualizada para cada aluno e emita diplomas oficiais da Distrito61 BJJ com templates personalizados e assinaturas digitais.
           </p>
         </div>
         <button
@@ -579,7 +579,7 @@ const BatchGraduationContent: React.FC = () => {
                     />
                   </label>
                 ) : (
-                  <div className="text-xs text-[#B8B8B8] font-medium italic bg-[#111111] px-4 py-2 rounded-xl border border-[#777777]/25">Design Padrão Distrito 61</div>
+                  <div className="text-xs text-[#B8B8B8] font-medium italic bg-[#111111] px-4 py-2 rounded-xl border border-[#777777]/25">Design Padrão Distrito61 BJJ</div>
                 )
               )}
             </div>
@@ -597,7 +597,7 @@ const BatchGraduationContent: React.FC = () => {
                     />
                     <Check className="w-3.5 h-3.5 text-obsidian-950 absolute opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" strokeWidth={3} />
                   </div>
-                  Títulos Originais (Distrito 61)
+                  Títulos Originais (Distrito61 BJJ)
                 </label>
                 <label className="flex items-center gap-3 text-xs font-medium text-slate-300 cursor-pointer select-none hover:text-white transition-colors group/check">
                   <div className="relative flex items-center justify-center">
