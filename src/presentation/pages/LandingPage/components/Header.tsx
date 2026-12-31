@@ -2,6 +2,7 @@ import React from 'react';
 import { Menu, X, Award } from 'lucide-react';
 import type { Aviso } from '@/domain/models/announcement';
 import { InstagramIcon } from '@/presentation/components/shared/icons/InstagramIcon';
+import { BrandLogo } from '@/presentation/components/shared/BrandLogo';
 import { SOCIAL_LINKS } from '@/constants/social';
 import { getRoleLabel } from '@/presentation/navigation/navConfig';
 
@@ -25,8 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
   loggedUser,
   setShowGraduationModal,
   isMobileMenuOpen,
-  setIsMobileMenuOpen,
-  logoSFBJJ
+  setIsMobileMenuOpen
 }) => {
   return (
     <>
@@ -40,11 +40,9 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             className="flex items-center gap-3 group focus-ring rounded-lg p-1"
           >
-            <img
-              src={logoSFBJJ}
-              alt="Distrito61 BJJ — Brazilian Jiu-Jitsu"
-              className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-              loading="eager"
+            <BrandLogo
+              variant="dark"
+              className="h-10 sm:h-11 w-auto transition-transform duration-200 group-hover:scale-[1.03]"
             />
           </a>
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, RefreshCw } from 'lucide-react';
+import { BrandLogo } from '@/presentation/components/shared/BrandLogo';
 
 interface HeroProps {
   onAccessLogin: () => void;
@@ -34,7 +35,7 @@ const HERO_PHRASES = [
   }
 ];
 
-export const Hero: React.FC<HeroProps> = ({ onAccessLogin, loggedUser, logoSFBJJ }) => {
+export const Hero: React.FC<HeroProps> = ({ onAccessLogin, loggedUser }) => {
   // Seleciona uma frase aleatoriamente a cada carregamento/atualização da página
   const [phraseIndex, setPhraseIndex] = useState(() => Math.floor(Math.random() * HERO_PHRASES.length));
 
@@ -53,11 +54,10 @@ export const Hero: React.FC<HeroProps> = ({ onAccessLogin, loggedUser, logoSFBJJ
         
         {/* Logo oficial Distrito61 BJJ preservando proporção original */}
         <div className="mb-8 relative">
-          <img
-            src={logoSFBJJ}
-            alt="Distrito61 BJJ — Lucas dos Anjos Team — Brazilian Jiu-Jitsu"
-            className="h-28 sm:h-36 md:h-40 w-auto object-contain mx-auto"
-            loading="eager"
+          <div className="absolute -inset-6 bg-[#D4AF37]/5 blur-2xl rounded-full pointer-events-none" />
+          <BrandLogo
+            variant="dark"
+            className="relative h-28 sm:h-36 md:h-44 w-auto mx-auto"
           />
         </div>
 

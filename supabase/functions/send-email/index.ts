@@ -22,7 +22,7 @@ serve(async (req) => {
       );
     }
 
-    const hostname = Deno.env.get('SMTP_HOST') || Deno.env.get('VITE_SMTP_HOST') || 'mail.distrito61.com.br';
+    const hostname = Deno.env.get('SMTP_HOST') || Deno.env.get('VITE_SMTP_HOST') || 'smtp.titan.email';
     const port = parseInt(Deno.env.get('SMTP_PORT') || Deno.env.get('VITE_SMTP_PORT') || '465', 10);
     const username = Deno.env.get('SMTP_USER') || Deno.env.get('VITE_SMTP_USER') || 'admin@distrito61.com.br';
     const password = Deno.env.get('SMTP_PASS') || Deno.env.get('VITE_SMTP_PASS') || '';
@@ -44,15 +44,28 @@ serve(async (req) => {
       },
     });
 
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from: `Distrito61 BJJ <${username}>`,
       to,
       subject,
       html,
     });
 
+    console.log('[send-email] SMTP response:', JSON.stringify({
+      host: hostname,
+      port,
+      messageId: info.messageId,
+      accepted: info.accepted,
+      rejected: info.rejected,
+      response: info.response,
+    }));
+
     return new Response(
-      JSON.stringify({ success: true, message: 'E-mail enviado com sucesso via Supabase Edge Function' }),
+      JSON.stringify({
+        success: true,
+        message: 'E-mail enviado com sucesso via Supabase Edge Function',
+        messageId: info.messageId,
+      }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error: unknown) {

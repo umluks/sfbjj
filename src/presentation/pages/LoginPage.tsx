@@ -77,7 +77,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onBackToLa
           className="flex flex-col items-center mb-8 text-center w-full focus-ring rounded-xl py-2 group"
           type="button"
         >
-          <BrandLogo variant="dark" className="h-20 sm:h-24 w-auto mb-3 transition-transform duration-200 group-hover:scale-[1.02]" />
+          <div className="relative">
+            <div className="absolute -inset-4 bg-[#D4AF37]/5 blur-xl rounded-full pointer-events-none" />
+            <BrandLogo variant="dark" className="relative h-20 sm:h-24 w-auto mb-3 transition-transform duration-200 group-hover:scale-[1.02]" />
+          </div>
           <p className="text-[11px] text-[#777777] font-bold tracking-widest uppercase group-hover:text-[#B8B8B8] transition-colors">
             Portal de Alunos, Professores e Gestão
           </p>

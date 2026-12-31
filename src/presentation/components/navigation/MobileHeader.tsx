@@ -25,7 +25,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   return (
     <header className="md:hidden flex items-center justify-between bg-[#111111]/95 border-b border-[#777777]/20 px-4 py-3 sticky top-0 z-30 backdrop-blur-md">
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="p-1 bg-[#F5F5F5] rounded-lg border border-[#777777]/30 shrink-0">
+        <div className="p-1 bg-[#181818] rounded-lg border border-[#D4AF37]/35 shrink-0">
           <BrandLogo variant="mark" className="w-6 h-6" />
         </div>
         <div className="flex flex-col min-w-0">

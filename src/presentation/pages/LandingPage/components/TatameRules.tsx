@@ -52,7 +52,7 @@ export const TatameRules: React.FC = () => {
               key={idx}
               className="group card-premium p-6 space-y-4 transition-all duration-200"
             >
-              <div className="w-10 h-10 rounded-lg bg-[#111111] flex items-center justify-center border border-[#777777]/30 group-hover:border-[#D4AF37]/50 transition-all duration-200">
+              <div className="w-10 h-10 rounded-lg bg-[#111111] flex items-center justify-center border border-[#777777]/30 group-hover:border-[#D4AF37]/50 group-hover:bg-[#D4AF37]/10 group-hover:scale-105 transition-all duration-200">
                 {rule.icon}
               </div>
               <h3 className="font-black text-[#F5F5F5] text-xs uppercase tracking-wider">

@@ -7,7 +7,7 @@ test.describe('SFBJJ Smoke E2E', () => {
 
     await page.goto('/');
 
-    await expect(page).toHaveTitle(/SFBJJ|Sagrada Família/i);
+    await expect(page).toHaveTitle(/Distrito61|SFBJJ|Sagrada Família/i);
     await expect(page.locator('body')).toBeVisible();
     expect(pageErrors).toEqual([]);
   });

@@ -10,17 +10,17 @@ Este arquivo define as instruções oficiais para agentes de IA que operam neste
 
 ## 2. Visão Geral e Stack
 
-- **Aplicação:** Sistema de Gestão de Academia de Jiu-Jitsu (SFBJJ) em formato PWA.
-- **Frontend:** React 19, TypeScript 6, Vite 8 (`@/*` -> `src/*`), Tailwind CSS 3.4, Lucide React, jsPDF, JSZip, `vite-plugin-pwa`.
-- **Backend / BaaS:** Supabase (PostgreSQL 15, Auth, Storage, RLS, Edge Functions em Deno em `supabase/functions/`).
-- **Deploy / Infra:** Docker multi-stage (`Dockerfile` + `nginx.conf`) e GitHub Actions (`.github/workflows/deploy-hostgator.yaml` para HostGator FTP + Docker Hub `umluks/sfbjj-app`).
+- **Aplicação:** Sistema de Gestão de Academia de Jiu-Jitsu (**Distrito61 BJJ** / SFBJJ) em formato PWA.
+- **Frontend:** React 19, TypeScript 6, Vite 8 (`@/*` -> `src/*`), Tailwind CSS 3.4, Lucide React, jsPDF, JSZip, `qrcode`, `vite-plugin-pwa`.
+- **Backend / BaaS:** Supabase (PostgreSQL 15, Auth, Storage, RLS, Edge Functions em Deno em `supabase/functions/`: `send-email`, `send-whatsapp`, `whatsapp-webhook`).
+- **Deploy / Infra:** CI em Pull Requests para `main` (`.github/workflows/ci.yml`), deploy estático na HostGator via FTP (`.github/workflows/deploy-hostgator.yaml`) e suporte containerizado multi-stage (`Dockerfile` + `nginx.conf` + `docker-compose.yml`).
 
 ## 3. Arquitetura de Camadas (`src/`)
 
 Respeite a separação de responsabilidades existente:
 
-- `src/domain/`: modelos/tipos (`models/`) e contratos de repositórios (`repositories/`). Sem dependência de UI ou Supabase.
-- `src/application/`: casos de uso e serviços (`services/`), hooks (`hooks/`) e contextos React (`contexts/`).
+- `src/domain/`: modelos/tipos (`models/`), contratos de repositórios (`repositories/`) e motores puros (`services/`). Sem dependência de UI ou Supabase.
+- `src/application/`: casos de uso (`useCases/`), serviços (`services/`), hooks (`hooks/`) e contextos React (`contexts/`).
 - `src/infrastructure/`: cliente Supabase (`lib/supabaseClient.ts`) e implementações concretas de repositórios (`repositories/`).
 - `src/presentation/`: páginas (`pages/`), layouts (`layouts/`) e componentes (`components/`).
 - `src/constants/` e `src/utils/`: constantes (ex.: regras IBJJF) e funções utilitárias puras (ex.: `formatters.ts`, `ibjjfCalculator.ts`).
@@ -51,4 +51,4 @@ Respeite a separação de responsabilidades existente:
    - `npm run typecheck`
    - `npm test`
    - `npm run build` (quando houver mudanças estruturais ou de bundling)
-4. Registre decisões arquiteturais relevantes em `docs/adr/` e atualize `.agents/context/session-handoff.md` ao final de entregas relevantes.
+4. Registre decisões arquiteturais relevantes em `docs/adr/` (seguindo o padrão em `docs/adr/README.md`) e atualize `.agents/context/session-handoff.md` ao final de entregas relevantes.

@@ -78,7 +78,7 @@ export const PublicPixPage: React.FC<PublicPixPageProps> = ({
       <div className="w-full max-w-md bg-[#181818] border border-[#777777]/30 rounded-2xl shadow-subtle-card overflow-hidden">
         <div className="px-6 py-5 border-b border-[#777777]/20 bg-[#111111]/60 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-1.5 rounded-lg bg-[#F5F5F5] border border-[#777777]/30">
+            <div className="p-1.5 rounded-lg bg-[#181818] border border-[#D4AF37]/35">
               <BrandLogo variant="mark" className="w-6 h-6" />
             </div>
             <div>

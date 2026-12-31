@@ -48,4 +48,20 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['src/presentation/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'warn',
+        {
+          patterns: [
+            {
+              group: ['@/infrastructure/*'],
+              message: 'A camada src/presentation deve acessar dados via src/application, evitando acoplamento direto com src/infrastructure.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ])

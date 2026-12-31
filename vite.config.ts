@@ -41,9 +41,10 @@ export default defineConfig({
       // Atualização automática do service worker sem interrupção do usuário
       registerType: 'autoUpdate',
       injectRegister: 'auto',
+      includeAssets: ['favicon.svg', 'favicon.png', 'favicon-32x32.png', 'apple-touch-icon.png'],
       workbox: {
         // Cachear todos os arquivos gerados pelo build estático
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp}'],
         navigateFallback: 'index.html',
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4MB
         // Fallback offline amigável para navegações fora do cache imediato

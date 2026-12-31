@@ -35,7 +35,7 @@ if (!$to || empty($subject) || empty($html)) {
 }
 
 // Carregar variáveis de ambiente (via getenv ou $_ENV ou fallback do arquivo .env)
-$smtpHost = getenv('SMTP_HOST') ?: (getenv('VITE_SMTP_HOST') ?: 'mail.distrito61.com.br');
+$smtpHost = getenv('SMTP_HOST') ?: (getenv('VITE_SMTP_HOST') ?: 'smtp.titan.email');
 $smtpPort = intval(getenv('SMTP_PORT') ?: (getenv('VITE_SMTP_PORT') ?: 465));
 $smtpUser = getenv('SMTP_USER') ?: (getenv('VITE_SMTP_USER') ?: 'admin@distrito61.com.br');
 $smtpPass = getenv('SMTP_PASS') ?: (getenv('VITE_SMTP_PASS') ?: '');

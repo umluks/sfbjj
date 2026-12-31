@@ -1,28 +1,29 @@
 # Session Handoff — Distrito 61 (SFBJJ)
 
 ## Última Atualização
-- **Data:** 2026-12-28
-- **Escopo:** Transformação completa de produto, arquitetura da informação, UX/UI, Design System e refatoração técnica para **DISTRITO 61 — Brazilian Jiu-Jitsu**.
+- **Data:** 2026-12-31
+- **Escopo:** Fases 1 e 2 da evolução do ecossistema de IA — Saneamento SSOT, endurecimento do Harness Determinístico, integração E2E no CI e cobertura unitária de `PromoteStudentUseCase`.
 
 ## O que foi implementado
-- **Fundação Técnica & Design System:**
-  - Roteamento leve via `src/presentation/navigation/useHashRouter.ts` integrado em `src/App.tsx`.
-  - Novos primitivos em `src/presentation/components/ui/`: `EmptyState.tsx`, `Tabs.tsx`, `Drawer.tsx`, além de `Button.tsx`, `Badge.tsx`, `Card.tsx`, `FormControls.tsx`, `Modal.tsx`, `StatCard.tsx`, `ConfirmDialog.tsx` e `ToastProvider.tsx`.
-  - Busca rápida global (`Ctrl+K`) em `src/presentation/components/navigation/QuickSearchModal.tsx`, integrada ao `MainLayout.tsx`, `Sidebar.tsx` e `MobileHeader.tsx`.
-- **Arquitetura da Informação & Central Operacional:**
-  - `navConfig.ts` reorganizado em 4 domínios (`central`, `pessoas`, `financeiro`, `tatame`).
-  - `DashboardPage.tsx` decomposto com `PendingStudentsModal.tsx`, `NoticeComposerModal.tsx` e `BirthdaysPanel.tsx`, com filtro de período, faixa de pendências e atalhos operacionais.
-- **Unificação & Limpeza de Diálogos Nativos:**
-  - `BatchGraduationPage.tsx` migrado para `promoteStudentUseCase`.
-  - `StudentFormModal.tsx` deduplicado usando `parseSafeDate` e `getDurationFriendly` de `@/utils/formatters`.
-  - Zero `alert()` e `window.confirm()` residuais na camada de apresentação e `AuthContext.tsx`.
-- **Identidade & Localização:**
-  - Logos oficiais (`logo-d61-dark.png`, `logo-d61-light.png`, `logo-d61-mark.png`) e ícones PWA atualizados.
-  - Localização padrão em `src/application/services/locationService.ts` atualizada para **Paróquia Sagrado Coração de Jesus e Nossa Senhora das Mercês, SGAS II, Quadra 615 (Asa Sul, Brasília - DF)**.
-  - Decisão registrada em `docs/adr/001-transformacao-produto-distrito61.md`.
+- **Fase 1 (Workspace Inteligente & SSOT):**
+  - Sincronização de `AGENTS.md`, `.agents/context/project-brief.md` e `docs/architecture/overview.md` com a arquitetura real (Distrito61 BJJ, `useHashRouter`, `useCases/`, 3 Edge Functions, 26 migrations).
+  - Criação do índice oficial `docs/adr/README.md` e alinhamento de `e2e/smoke.spec.ts`.
+- **Fase 2 (Harness Engineering & Qualidade):**
+  - `eslint.config.js`: adicionada regra `no-restricted-imports` (`warn`) para `src/presentation/**` bloqueando acoplamento direto com `@/infrastructure/*`.
+  - `package.json`: script `lint` endurecido com `--max-warnings=131`.
+  - `.github/workflows/ci.yml`: integrado `playwright install --with-deps chromium` e `npm run test:e2e` após `build` com placeholders seguros de CI para `VITE_SUPABASE_*`.
+  - `src/application/useCases/PromoteStudentUseCase.test.ts`: 3 testes unitários cobrindo validação de linha do tempo, promoção + auditoria e `bypassValidation`.
+  - `docs/adr/0005-endurecimento-harness-e-ci.md`: decisão formalizada e indexada em `docs/adr/README.md`.
+- **Fases 3 a 6 (RAG, Multi-LLM, AI Evals, Fine-tuning e IA no Produto):**
+  - Mantidas sob os gatilhos objetivos da `docs/adr/0004-criterios-evolucao-rag-multillm-ia.md` (sem sobre-engenharia prematura).
 
-## Validação
-- `npm run lint` — aprovado (`0` erros).
-- `npm run typecheck` — aprovado.
-- `npm test` — `13` arquivos, `58` testes aprovados.
-- `npm run build` — build Vite + PWA concluído com sucesso.
+## Próximos Passos Planejados
+1. Organizar e commitar as alterações em `develop` para validar o novo `ci.yml` em Pull Request para `main`.
+2. **Prioridade Crítica de Segurança (ADR 0003):** planejar e executar a migração para Supabase Auth + políticas RLS restritivas com backup prévio e janela de manutenção.
+3. Reduzir gradualmente os `131` warnings ESLint (iniciando pelos 3 acoplamentos de `src/presentation/` com `src/infrastructure/`).
+
+## Validação Executada
+- `npm run lint` (`eslint . --max-warnings=131`) — aprovado (`0` erros).
+- `npm run typecheck` (`tsc --noEmit`) — aprovado.
+- `npm test` (`vitest run`) — `15` arquivos, `64` testes aprovados.
+- `npm run build` (`tsc -b && vite build`) — aprovado (`64` entradas precache).

@@ -96,12 +96,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className={`flex flex-col items-center justify-center text-center border-b border-[#777777]/20 w-full shrink-0 focus-ring group transition-all duration-300 ${isCollapsed ? 'p-3 py-4' : 'px-4 py-5'}`}
         >
           {isCollapsed ? (
-            <div className="p-1 bg-[#F5F5F5] rounded-lg border border-[#777777]/30 group-hover:border-[#D4AF37] transition-colors">
+            <div className="p-1.5 bg-[#181818] rounded-xl border border-[#D4AF37]/35 group-hover:border-[#D4AF37] transition-colors shadow-sm">
               <BrandLogo variant="mark" className="w-8 h-8" />
             </div>
           ) : (
-            <div className="w-full flex items-center justify-center">
-              <BrandLogo variant="dark" className="w-full max-w-[216px] h-auto" />
+            <div className="w-full flex items-center justify-center py-0.5">
+              <BrandLogo variant="dark" className="w-full max-w-[208px] h-auto transition-transform duration-200 group-hover:scale-[1.02]" />
             </div>
           )}
         </button>

@@ -2,6 +2,7 @@ import React from 'react';
 import type { Aviso } from '@/domain/models/announcement';
 import { PWAInstallSection } from '@/presentation/components/shared/PWAInstallSection';
 import { InstagramIcon } from '@/presentation/components/shared/icons/InstagramIcon';
+import { BrandLogo } from '@/presentation/components/shared/BrandLogo';
 import { SOCIAL_LINKS } from '@/constants/social';
 
 interface FooterProps {
@@ -13,7 +14,6 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({
-  logoSFBJJ,
   logoLucas,
   announcements,
   setShowGraduationModal,
@@ -32,11 +32,10 @@ export const Footer: React.FC<FooterProps> = ({
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center gap-3 group text-left focus-ring rounded-lg p-1"
           >
-            <img
-              src={logoSFBJJ}
-              alt="Distrito61 BJJ — Brazilian Jiu-Jitsu"
-              className="h-12 w-auto object-contain group-hover:scale-[1.02] transition-transform duration-200"
+            <BrandLogo
+              variant="dark"
               loading="lazy"
+              className="h-12 w-auto group-hover:scale-[1.02] transition-transform duration-200"
             />
           </button>
           <p className="text-xs text-[#B8B8B8] max-w-sm leading-relaxed font-medium">

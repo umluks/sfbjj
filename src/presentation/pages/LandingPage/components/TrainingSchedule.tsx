@@ -53,7 +53,7 @@ export const TrainingSchedule: React.FC<TrainingScheduleProps> = ({ schedule }) 
         
         {/* Cabeçalho de Seção */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-block text-[9px] font-black uppercase tracking-widest text-[#D4AF37] border border-[#D4AF37]/30 px-3 py-1 bg-[#181818]">
+          <div className="inline-block text-[9px] font-black uppercase tracking-widest text-[#D4AF37] border border-[#D4AF37]/30 px-3 py-1 bg-[#181818] rounded-full">
             Cronograma Semanal
           </div>
           <h2 className="text-2xl md:text-3xl font-black text-[#F5F5F5] uppercase tracking-wider">
@@ -65,7 +65,7 @@ export const TrainingSchedule: React.FC<TrainingScheduleProps> = ({ schedule }) 
         </div>
 
         {/* Filtros de Horários */}
-        <div className="bg-[#181818] border border-[#777777]/25 p-6 flex flex-col md:flex-row gap-6 items-center justify-between shadow-lg">
+        <div className="bg-[#181818] border border-[#777777]/25 rounded-xl p-6 flex flex-col md:flex-row gap-6 items-center justify-between shadow-lg">
           <div className="flex items-center gap-2.5 text-xs font-black uppercase tracking-wider text-[#F5F5F5]">
             <SlidersHorizontal className="w-4 h-4 text-[#D4AF37]" />
             Filtros Disponíveis:
@@ -78,7 +78,7 @@ export const TrainingSchedule: React.FC<TrainingScheduleProps> = ({ schedule }) 
               <select
                 value={selectedCategoria}
                 onChange={(e) => setSelectedCategoria(e.target.value)}
-                className="bg-[#111111] border border-[#777777]/40 text-xs px-3 py-2 text-[#F5F5F5] outline-none focus:border-[#D4AF37] transition-colors w-full sm:w-auto rounded-none"
+                className="bg-[#111111] border border-[#777777]/40 text-xs px-3 py-2 text-[#F5F5F5] outline-none focus:border-[#D4AF37] transition-colors w-full sm:w-auto rounded-lg"
               >
                 {categoriasDisponiveis.map((cat, idx) => (
                   <option key={idx} value={cat}>{cat}</option>

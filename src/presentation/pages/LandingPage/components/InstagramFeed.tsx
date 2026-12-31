@@ -3,9 +3,10 @@ import { ExternalLink, Heart, MessageCircle, Play, ShieldCheck, Sparkles } from 
 import { InstagramIcon } from '@/presentation/components/shared/icons/InstagramIcon';
 import { SOCIAL_LINKS } from '@/constants/social';
 
-import imgTeam from '@/assets/bjj_team_group.png';
-import imgSparring from '@/assets/bjj_adults_sparring.png';
-import imgKids from '@/assets/bjj_kids_class.png';
+import imgTeam from '@/assets/bjj_team_group.webp';
+import imgSparring from '@/assets/bjj_adults_sparring.webp';
+import imgKids from '@/assets/bjj_kids_class.webp';
+import logoIcon from '@/assets/logo-d61-icon.png';
 
 interface InstagramPost {
   id: string;
@@ -22,7 +23,7 @@ interface InstagramFeedProps {
   logoSFBJJ: string;
 }
 
-export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
+export const InstagramFeed: React.FC<InstagramFeedProps> = () => {
   const fallbackPosts: InstagramPost[] = [
     {
       id: 'post-1',
@@ -67,7 +68,7 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
   ];
 
   const [posts, setPosts] = useState<InstagramPost[]>(fallbackPosts);
-  const [profilePic, setProfilePic] = useState<string>(logoSFBJJ);
+  const [profilePic, setProfilePic] = useState<string>(logoIcon);
   const [followers, setFollowers] = useState<number | null>(null);
 
   useEffect(() => {
@@ -168,9 +169,10 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
               <img
                 src={profilePic}
                 alt="Distrito61 BJJ — Brazilian Jiu-Jitsu"
-                className="w-12 h-12 rounded-lg border border-[#777777]/30 object-contain bg-[#111111] p-1 group-hover:scale-105 transition-transform duration-200"
+                decoding="async"
+                className="w-12 h-12 rounded-xl border border-[#D4AF37]/35 object-cover bg-[#111111] p-1 group-hover:scale-105 transition-transform duration-200"
               />
-              <span className="absolute -bottom-1 -right-1 bg-[#D4AF37] p-1 rounded-full text-[#111111]">
+              <span className="absolute -bottom-1 -right-1 bg-[#D4AF37] p-1 rounded-full text-[#111111] shadow-sm">
                 <InstagramIcon className="w-2.5 h-2.5" />
               </span>
             </div>
@@ -199,42 +201,43 @@ export const InstagramFeed: React.FC<InstagramFeedProps> = ({ logoSFBJJ }) => {
               href={post.permalink}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative flex flex-col bg-obsidian-900 border border-obsidian-850 hover:border-gold-500/40 overflow-hidden transition-all duration-300 shadow-md hover:shadow-xl"
+              className="group relative flex flex-col bg-[#181818] border border-[#777777]/20 hover:border-[#D4AF37]/45 rounded-xl overflow-hidden transition-all duration-300 shadow-md hover:shadow-xl"
             >
               {/* Imagem do Post com Aspect Ratio 1:1 Quadrado */}
-              <div className="relative aspect-square w-full overflow-hidden bg-obsidian-950">
+              <div className="relative aspect-square w-full overflow-hidden bg-[#111111]">
                 <img
                   src={post.mediaUrl}
                   alt={post.caption}
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
                 />
 
                 {/* Badge do tipo de mídia (Reels/Vídeo) */}
                 {post.type === 'video' && (
-                  <span className="absolute top-2.5 right-2.5 bg-black/65 backdrop-blur-md text-white p-1.5 rounded-full shadow-md">
+                  <span className="absolute top-2.5 right-2.5 bg-black/70 backdrop-blur-md text-[#F5F5F5] p-1.5 rounded-full shadow-md border border-[#777777]/30">
                     <Play className="w-3.5 h-3.5 fill-current" />
                   </span>
                 )}
 
                 {/* Tag de categoria / data */}
-                <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-wider bg-obsidian-950/85 backdrop-blur-md text-gold-400 px-2 py-0.5 border border-gold-500/20">
+                <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-wider bg-[#111111]/85 backdrop-blur-md text-[#D4AF37] px-2.5 py-0.5 rounded-full border border-[#D4AF37]/25">
                   {post.dateStr}
                 </span>
 
                 {/* Overlay no Hover com Métricas e Ação */}
-                <div className="absolute inset-0 bg-obsidian-950/80 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-3 p-4 text-center">
-                  <div className="flex items-center gap-4 text-white text-xs font-bold">
+                <div className="absolute inset-0 bg-[#111111]/80 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-3 p-4 text-center">
+                  <div className="flex items-center gap-4 text-[#F5F5F5] text-xs font-bold">
                     <span className="flex items-center gap-1.5">
                       <Heart className="w-4 h-4 text-rose-500 fill-current" />
                       {post.likes}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <MessageCircle className="w-4 h-4 text-slate-300 fill-current" />
+                      <MessageCircle className="w-4 h-4 text-[#B8B8B8] fill-current" />
                       {post.comments}
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gold-450 border border-gold-500/30 px-3 py-1.5 bg-obsidian-900/60 flex items-center gap-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37] border border-[#D4AF37]/35 rounded-lg px-3 py-1.5 bg-[#181818]/80 flex items-center gap-1.5">
                     <InstagramIcon className="w-3 h-3" /> Ver Publicação
                   </span>
                 </div>

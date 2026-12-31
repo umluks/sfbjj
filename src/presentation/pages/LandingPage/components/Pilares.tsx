@@ -49,7 +49,7 @@ export const Pilares: React.FC = () => {
               key={idx}
               className="group p-6 bg-[#181818] text-[#F5F5F5] rounded-xl border border-[#777777]/20 hover:border-[#777777]/45 transition-all duration-200 flex flex-col items-center text-center justify-between gap-4 shadow-xl"
             >
-              <div className="w-12 h-12 rounded-full bg-[#111111] border border-[#777777]/30 flex items-center justify-center shadow-inner group-hover:border-[#D4AF37]/50 transition-all duration-200">
+              <div className="w-12 h-12 rounded-full bg-[#111111] border border-[#777777]/30 flex items-center justify-center shadow-inner group-hover:border-[#D4AF37]/50 group-hover:bg-[#D4AF37]/10 group-hover:scale-105 transition-all duration-200">
                 {pilar.icon}
               </div>
               <h3 className="font-black text-[#F5F5F5] text-xs uppercase tracking-wider">
