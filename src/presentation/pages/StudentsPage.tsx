@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { Aluno } from '@/domain/models/student';
 import { useAuth } from '@/application/hooks/useAuth';
 import { useStudents } from '@/application/contexts/StudentsContext';
-import { StudentTable } from '@/presentation/components/students/StudentTable';
+import { StudentTable, type StudentViewMode } from '@/presentation/components/students/StudentTable';
 import { StudentFormModal } from '@/presentation/components/students/StudentFormModal';
 import { StudentImportModal } from '@/presentation/components/students/StudentImportModal';
 import { StudentExportDropdown } from '@/presentation/components/students/StudentExportDropdown';
@@ -10,7 +10,7 @@ import { AdminResetPasswordModal } from '@/presentation/components/students/Admi
 import { useToast } from '@/presentation/components/ui/ToastProvider';
 import { PageHeader } from '@/presentation/components/ui/PageHeader';
 import { ConfirmDialog } from '@/presentation/components/ui/ConfirmDialog';
-import { Search, UserPlus, Users } from 'lucide-react';
+import { Search, UserPlus, Users, LayoutGrid, List } from 'lucide-react';
 import { getErrorMessage } from '@/utils/errorMessage';
 
 type NewStudentPayload = Omit<Aluno, 'id' | 'historicoGraduacoes' | 'pagamentos'>;
@@ -43,9 +43,10 @@ export const StudentsPage: React.FC = () => {
   const [selectedBilling, setSelectedBilling] = useState<string>('Todos');
   const [sortBy, setSortBy] = useState<string>('nome-asc');
 
-  // Paginação
+  // Paginação e Visualização
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(10);
+  const [viewMode, setViewMode] = useState<StudentViewMode>('table');
 
   // Controle de Modais
   const [showFormModal, setShowFormModal] = useState(false);
@@ -321,18 +322,18 @@ export const StudentsPage: React.FC = () => {
         </div>
 
         {/* Sub-filtros: Turma, Ordenação e Limite por Página */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-obsidian-850/50">
-          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 pt-3 border-t border-obsidian-850/50">
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5 w-full lg:w-auto">
             {/* Filtro Turma */}
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-slate-500 uppercase tracking-widest font-black shrink-0">Turma:</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] text-slate-500 uppercase tracking-wider font-black shrink-0">Turma:</span>
               <select
                 value={selectedTurma}
                 onChange={(e) => {
                   setSelectedTurma(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
+                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
               >
                 <option value="Todos">Todas</option>
                 <option value="Kids">Kids</option>
@@ -341,15 +342,15 @@ export const StudentsPage: React.FC = () => {
             </div>
 
             {/* Filtro Cobrança (Isento / Mensal) */}
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-slate-500 uppercase tracking-widest font-black shrink-0">Cobrança:</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] text-slate-500 uppercase tracking-wider font-black shrink-0">Cobrança:</span>
               <select
                 value={selectedBilling}
                 onChange={(e) => {
                   setSelectedBilling(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
+                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
               >
                 <option value="Todos">Todos</option>
                 <option value="Mensal">Mensal</option>
@@ -358,12 +359,12 @@ export const StudentsPage: React.FC = () => {
             </div>
 
             {/* Ordenação */}
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-slate-500 uppercase tracking-widest font-black shrink-0">Ordem:</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] text-slate-500 uppercase tracking-wider font-black shrink-0">Ordem:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
+                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
               >
                 <option value="nome-asc">Nome (A - Z)</option>
                 <option value="nome-desc">Nome (Z - A)</option>
@@ -373,11 +374,11 @@ export const StudentsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto shrink-0">
+          <div className="flex flex-wrap lg:flex-nowrap items-center justify-between lg:justify-end gap-2.5 w-full lg:w-auto shrink-0">
             {/* Ações em Lote */}
             {selectedStudentIds.length > 0 && (
-              <div className="flex items-center gap-2">
-                <span className="text-[9px] uppercase font-black tracking-widest text-gold-450">{selectedStudentIds.length} selecionados:</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[9px] uppercase font-black tracking-wider text-gold-450 whitespace-nowrap">{selectedStudentIds.length} sel.:</span>
                 <select
                   onChange={(e) => {
                     const action = e.target.value;
@@ -400,21 +401,51 @@ export const StudentsPage: React.FC = () => {
             )}
 
             {/* Limite de registros por página */}
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-slate-500 uppercase tracking-widest font-black shrink-0">Por Página:</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] text-slate-500 uppercase tracking-wider font-black shrink-0 whitespace-nowrap">Por Página:</span>
               <select
                 value={itemsPerPage}
                 onChange={(e) => {
                   setItemsPerPage(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
+                className="bg-obsidian-950/70 border border-obsidian-800 rounded-lg px-2 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer font-bold"
               >
                 <option value={10}>10</option>
                 <option value={20}>20</option>
                 <option value={50}>50</option>
                 <option value={100}>100</option>
               </select>
+            </div>
+
+            {/* Alternar visualização Desktop: Tabela / Grade */}
+            <div className="hidden md:flex items-center bg-obsidian-950/70 border border-obsidian-800 rounded-lg p-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`inline-flex items-center justify-center p-1.5 rounded-md transition-colors ${
+                  viewMode === 'table'
+                    ? 'bg-obsidian-800 text-slate-100 shadow-sm'
+                    : 'text-slate-455 hover:text-slate-200'
+                }`}
+                title="Visualização em Tabela"
+                aria-label="Visualização em Tabela"
+              >
+                <List className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={`inline-flex items-center justify-center p-1.5 rounded-md transition-colors ${
+                  viewMode === 'grid'
+                    ? 'bg-obsidian-800 text-slate-100 shadow-sm'
+                    : 'text-slate-455 hover:text-slate-200'
+                }`}
+                title="Visualização em Grade de Cards"
+                aria-label="Visualização em Grade de Cards"
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Exportar */}
@@ -443,6 +474,7 @@ export const StudentsPage: React.FC = () => {
           isLoading={isLoading}
           isTeacher={isTeacher}
           isAdmin={isAdmin}
+          viewMode={viewMode}
         />
 
         {/* Paginação */}

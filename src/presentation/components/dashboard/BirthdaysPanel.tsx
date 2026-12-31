@@ -50,14 +50,14 @@ export const BirthdaysPanel: React.FC<BirthdaysPanelProps> = ({
 
   return (
     <section className="card-premium space-y-4">
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#777777]/20">
-        <div className="flex items-center gap-2">
-          <Cake className="w-4 h-4 text-[#D4AF37]" />
-          <h2 className="text-sm font-bold uppercase tracking-wider text-[#F5F5F5]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#777777]/20">
+        <div className="flex items-center gap-2 min-w-0">
+          <Cake className="w-4 h-4 text-[#D4AF37] shrink-0" />
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#F5F5F5] truncate">
             Aniversariantes
           </h2>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0 ml-auto">
           <button
             type="button"
             onClick={onPrevMonth}
@@ -66,7 +66,7 @@ export const BirthdaysPanel: React.FC<BirthdaysPanelProps> = ({
           >
             <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
           </button>
-          <span className="px-2 text-xs font-bold text-[#F5F5F5] min-w-[82px] text-center">
+          <span className="px-1.5 text-xs font-bold text-[#F5F5F5] min-w-[72px] text-center">
             {monthName}
           </span>
           <button
@@ -109,7 +109,9 @@ export const BirthdaysPanel: React.FC<BirthdaysPanelProps> = ({
                       </span>
                     )}
                   </div>
-                  <p className="text-xs font-bold text-[#F5F5F5] truncate mt-0.5">{student.nome}</p>
+                  <p className="text-xs font-bold text-[#F5F5F5] line-clamp-2 leading-snug mt-0.5" title={student.nome}>
+                    {student.nome}
+                  </p>
                 </div>
                 <button
                   type="button"
