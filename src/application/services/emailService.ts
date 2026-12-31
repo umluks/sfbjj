@@ -19,6 +19,26 @@ export interface EmailLogEntry {
 export class EmailService {
   private senderEmail = 'admin@distrito61.com.br';
 
+  private resolveLogoUrl(baseUrl: string): string {
+    const isPublicHttps =
+      baseUrl.startsWith('https://') && !baseUrl.includes('localhost') && !baseUrl.includes('127.0.0.1');
+    const cleanBase = (isPublicHttps ? baseUrl : 'https://distrito61.com.br').replace(/\/+$/, '');
+    return `${cleanBase}/logo-d61-email.png`;
+  }
+
+  private buildEmailHeader(subtitle: string, baseUrl: string, borderColor = '#D4AF37'): string {
+    const logoUrl = this.resolveLogoUrl(baseUrl);
+    return `
+          <tr>
+            <td align="center" style="padding: 28px 24px; background-color: #111111; border-bottom: 2px solid ${borderColor};">
+              <img src="${logoUrl}" alt="Distrito61 BJJ" width="180" style="display: block; margin: 0 auto; max-width: 180px; width: 100%; height: auto; border: 0;" />
+              <div style="font-size: 11px; color: #B8B8B8; letter-spacing: 2.5px; text-transform: uppercase; margin-top: 10px;">
+                ${subtitle}
+              </div>
+            </td>
+          </tr>`;
+  }
+
   /**
    * Gera o template HTML simples, responsivo e profissional de e-mail de aprovação.
    */
@@ -41,22 +61,7 @@ export class EmailService {
         <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #181818; border-radius: 16px; border: 1px solid #2A2A2A; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
           
           <!-- Header com Logo / Faixa Dourada -->
-          <tr>
-            <td align="center" style="padding: 32px 24px; background-color: #111111; border-bottom: 2px solid #D4AF37;">
-              <table border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td align="center" style="font-size: 24px; font-weight: 800; color: #F5F5F5; letter-spacing: 2px; text-transform: uppercase;">
-                    🥋 DISTRITO61 <span style="color: #D4AF37;">BJJ</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td align="center" style="font-size: 11px; color: #B8B8B8; letter-spacing: 3px; text-transform: uppercase; margin-top: 4px;">
-                    Jiu-Jitsu & High Performance
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
+          ${this.buildEmailHeader('Jiu-Jitsu & High Performance', baseUrl)}
 
           <!-- Corpo da Mensagem -->
           <tr>
@@ -285,22 +290,7 @@ export class EmailService {
     <tr>
       <td align="center">
         <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #181818; border-radius: 16px; border: 1px solid #2A2A2A; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
-          <tr>
-            <td align="center" style="padding: 32px 24px; background-color: #111111; border-bottom: 2px solid ${headerColor};">
-              <table border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td align="center" style="font-size: 22px; font-weight: 800; color: #F5F5F5; letter-spacing: 2px; text-transform: uppercase;">
-                    🥋 DISTRITO61 <span style="color: #D4AF37;">BJJ</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td align="center" style="font-size: 11px; color: #B8B8B8; letter-spacing: 3px; text-transform: uppercase; margin-top: 4px;">
-                    Biblioteca de Posições
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
+          ${this.buildEmailHeader('Biblioteca de Posições', baseUrl, headerColor)}
           <tr>
             <td style="padding: 36px 32px; color: #B8B8B8; font-size: 15px; line-height: 1.6;">
               <h1 style="font-size: 20px; font-weight: 700; color: #F5F5F5; margin-top: 0; margin-bottom: 20px;">
@@ -461,16 +451,7 @@ export class EmailService {
     <tr>
       <td align="center">
         <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #181818; border-radius: 16px; border: 1px solid #2A2A2A; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
-          <tr>
-            <td align="center" style="padding: 28px 24px; background-color: #111111; border-bottom: 2px solid #D4AF37;">
-              <div style="font-size: 22px; font-weight: 800; color: #F5F5F5; letter-spacing: 2px; text-transform: uppercase;">
-                🥋 DISTRITO61 <span style="color: #D4AF37;">BJJ</span>
-              </div>
-              <div style="font-size: 11px; color: #B8B8B8; letter-spacing: 2.5px; text-transform: uppercase; margin-top: 6px;">
-                Comunicado Oficial
-              </div>
-            </td>
-          </tr>
+          ${this.buildEmailHeader('Comunicado Oficial', baseUrl)}
           <tr>
             <td style="padding: 32px; color: #B8B8B8; font-size: 15px; line-height: 1.65;">
               <p style="margin-top: 0; margin-bottom: 16px; color: #F5F5F5; font-weight: 700;">
@@ -610,16 +591,7 @@ export class EmailService {
     <tr>
       <td align="center">
         <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #181818; border-radius: 16px; border: 1px solid #2A2A2A; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
-          <tr>
-            <td align="center" style="padding: 28px 24px; background-color: #111111; border-bottom: 2px solid #D4AF37;">
-              <div style="font-size: 22px; font-weight: 800; color: #F5F5F5; letter-spacing: 2px; text-transform: uppercase;">
-                🥋 DISTRITO61 <span style="color: #D4AF37;">BJJ</span>
-              </div>
-              <div style="font-size: 11px; color: #B8B8B8; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px;">
-                Campanha / Produto
-              </div>
-            </td>
-          </tr>
+          ${this.buildEmailHeader('Campanha / Produto', baseUrl)}
           <tr>
             <td style="padding: 32px; color: #B8B8B8; font-size: 15px; line-height: 1.65;">
               <p style="margin-top: 0; margin-bottom: 16px; color: #F5F5F5; font-weight: 700;">

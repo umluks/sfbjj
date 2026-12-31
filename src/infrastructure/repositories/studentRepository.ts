@@ -4,6 +4,30 @@ import type { Aluno, Belt, Degree } from '@/domain/models/student';
 import { handleSupabaseError } from './errorHelper';
 import { sortGraduacoesDesc } from '@/constants';
 
+const STUDENT_LIST_COLUMNS = [
+  'id',
+  'nome',
+  'cpf',
+  'dataNascimento',
+  'telefone',
+  'email',
+  'genero',
+  'dataMatricula',
+  'bairro',
+  'faixa',
+  'graus',
+  'dataUltimaGraduacao',
+  'contatoEmergenciaNome',
+  'contatoEmergenciaTel',
+  'status',
+  'senha',
+  'turma',
+  'modalidadePagamento',
+  'role',
+  'peso',
+  'whatsapp_opt_in',
+].join(', ');
+
 export class StudentRepository implements IStudentRepository {
   private clearCache(studentId?: number): void {
     cache.clear('students');
@@ -22,7 +46,7 @@ export class StudentRepository implements IStudentRepository {
     try {
       const { data, error } = await supabase
         .from('alunos')
-        .select('*, graduacoes_historico!graduacoes_historico_aluno_id_fkey(*), pagamentos(*)');
+        .select(`${STUDENT_LIST_COLUMNS}, graduacoes_historico!graduacoes_historico_aluno_id_fkey(*), pagamentos(*)`);
 
       if (error) {
         throw error;

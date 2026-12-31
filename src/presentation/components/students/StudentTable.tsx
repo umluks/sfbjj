@@ -410,46 +410,46 @@ export const StudentTable: React.FC<StudentTableProps> = ({
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => onView(student)}
-                        className="p-2 rounded bg-obsidian-950/80 hover:bg-obsidian-900 border border-obsidian-900 hover:border-slate-700 text-slate-400 hover:text-slate-200 transition-all"
+                        className="inline-flex items-center justify-center shrink-0 p-2 rounded bg-obsidian-950/80 hover:bg-obsidian-900 border border-obsidian-900 hover:border-slate-700 text-slate-400 hover:text-slate-200 transition-all"
                         title="Visualizar Ficha"
                         type="button"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
                       </button>
                       <button
                         onClick={() => onEdit(student)}
-                        className="p-2 rounded bg-obsidian-950/80 hover:bg-obsidian-900 border border-obsidian-900 hover:border-slate-700 text-slate-400 hover:text-slate-200 transition-all"
+                        className="inline-flex items-center justify-center shrink-0 p-2 rounded bg-obsidian-950/80 hover:bg-obsidian-900 border border-obsidian-900 hover:border-slate-700 text-slate-400 hover:text-slate-200 transition-all"
                         title={isTeacher ? "Alterar Status" : "Editar Aluno"}
                         type="button"
                       >
-                        <Edit className="w-3.5 h-3.5" />
+                        <Edit className="w-3.5 h-3.5 shrink-0" />
                       </button>
                       <button
                         onClick={() => void handleOpenWhatsApp(student)}
-                        className="p-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
+                        className="inline-flex items-center justify-center shrink-0 p-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-all"
                         title={student.turma === 'Kids' ? 'WhatsApp do Responsável' : 'Conversar no WhatsApp'}
                         type="button"
                       >
-                        <MessageCircle className="w-3.5 h-3.5" />
+                        <MessageCircle className="w-3.5 h-3.5 shrink-0" />
                       </button>
                       {onResetPassword && (isAdmin || !isTeacher) && (
                         <button
                           onClick={() => onResetPassword(student)}
-                          className="p-2 rounded bg-obsidian-950/80 hover:bg-amber-500/10 border border-obsidian-900 hover:border-amber-500/20 text-slate-400 hover:text-amber-400 transition-all"
+                          className="inline-flex items-center justify-center shrink-0 p-2 rounded bg-obsidian-950/80 hover:bg-amber-500/10 border border-obsidian-900 hover:border-amber-500/20 text-slate-400 hover:text-amber-400 transition-all"
                           title="Redefinir Senha do Aluno"
                           type="button"
                         >
-                          <KeyRound className="w-3.5 h-3.5" />
+                          <KeyRound className="w-3.5 h-3.5 shrink-0" />
                         </button>
                       )}
                       {!isTeacher && (
                         <button
                           onClick={() => onDelete(student)}
-                          className="p-2 rounded bg-obsidian-950/80 hover:bg-[#222222] border border-obsidian-900 hover:border-[#F5F5F5]/35 text-slate-400 hover:text-[#F5F5F5] transition-all"
+                          className="inline-flex items-center justify-center shrink-0 p-2 rounded bg-obsidian-950/80 hover:bg-[#222222] border border-obsidian-900 hover:border-[#F5F5F5]/35 text-slate-400 hover:text-[#F5F5F5] transition-all"
                           title="Excluir Aluno"
                           type="button"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5 shrink-0" />
                         </button>
                       )}
 

@@ -1,9 +1,10 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { SMTPClient } from 'https://deno.land/x/bootstrap_smtp@v0.5.2/mod.ts';
+import nodemailer from 'npm:nodemailer@6.9.16';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
 serve(async (req) => {
@@ -22,31 +23,33 @@ serve(async (req) => {
     }
 
     const hostname = Deno.env.get('SMTP_HOST') || Deno.env.get('VITE_SMTP_HOST') || 'mail.distrito61.com.br';
-    const port = parseInt(Deno.env.get('SMTP_PORT') || Deno.env.get('VITE_SMTP_PORT') || '465');
+    const port = parseInt(Deno.env.get('SMTP_PORT') || Deno.env.get('VITE_SMTP_PORT') || '465', 10);
     const username = Deno.env.get('SMTP_USER') || Deno.env.get('VITE_SMTP_USER') || 'admin@distrito61.com.br';
     const password = Deno.env.get('SMTP_PASS') || Deno.env.get('VITE_SMTP_PASS') || '';
 
-    const client = new SMTPClient({
-      connection: {
-        hostname,
-        port,
-        tls: true,
-        auth: {
-          username,
-          password,
-        },
+    if (!password) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Secret SMTP_PASS não configurado na Edge Function.' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const transporter = nodemailer.createTransport({
+      host: hostname,
+      port,
+      secure: port === 465,
+      auth: {
+        user: username,
+        pass: password,
       },
     });
 
-    await client.send({
+    await transporter.sendMail({
       from: `Distrito61 BJJ <${username}>`,
       to,
       subject,
-      content: html,
       html,
     });
-
-    await client.close();
 
     return new Response(
       JSON.stringify({ success: true, message: 'E-mail enviado com sucesso via Supabase Edge Function' }),

@@ -62,9 +62,9 @@ export const BirthdaysPanel: React.FC<BirthdaysPanelProps> = ({
             type="button"
             onClick={onPrevMonth}
             aria-label="Mês anterior"
-            className="p-1.5 rounded-lg bg-[#111111] border border-[#777777]/30 text-[#B8B8B8] hover:text-[#F5F5F5] focus-ring"
+            className="inline-flex items-center justify-center shrink-0 p-1.5 rounded-lg bg-[#111111] border border-[#777777]/30 text-[#B8B8B8] hover:text-[#F5F5F5] focus-ring"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
+            <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
           </button>
           <span className="px-2 text-xs font-bold text-[#F5F5F5] min-w-[82px] text-center">
             {monthName}
@@ -73,9 +73,9 @@ export const BirthdaysPanel: React.FC<BirthdaysPanelProps> = ({
             type="button"
             onClick={onNextMonth}
             aria-label="Próximo mês"
-            className="p-1.5 rounded-lg bg-[#111111] border border-[#777777]/30 text-[#B8B8B8] hover:text-[#F5F5F5] focus-ring"
+            className="inline-flex items-center justify-center shrink-0 p-1.5 rounded-lg bg-[#111111] border border-[#777777]/30 text-[#B8B8B8] hover:text-[#F5F5F5] focus-ring"
           >
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
           </button>
         </div>
       </div>

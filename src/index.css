@@ -55,7 +55,7 @@
     position: relative;
   }
 
-  img, video, canvas, iframe, svg {
+  img, video, canvas, iframe {
     max-width: 100%;
     height: auto;
   }
