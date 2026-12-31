@@ -15,9 +15,11 @@ import {
   Trash2,
   UserCheck,
   Users,
+  Wrench,
 } from 'lucide-react';
 import type { Aviso } from '@/domain/models/announcement';
 import type { Aluno } from '@/domain/models/student';
+import { DEFAULT_SYSTEM_CONFIG, type SystemConfig } from '@/domain/models/systemConfig';
 import { useAuth } from '@/application/hooks/useAuth';
 import { useStudents } from '@/application/contexts/StudentsContext';
 import { useAnnouncements } from '@/application/hooks/useAnnouncements';
@@ -34,11 +36,14 @@ import {
 import { PendingStudentsModal } from '@/presentation/components/dashboard/PendingStudentsModal';
 import { NoticeComposerModal } from '@/presentation/components/dashboard/NoticeComposerModal';
 import { BirthdaysPanel } from '@/presentation/components/dashboard/BirthdaysPanel';
+import { MaintenanceControlModal } from '@/presentation/components/dashboard/MaintenanceControlModal';
 
 type PeriodFilter = 'Hoje' | '7 dias' | 'Mês atual' | 'Ano';
 
 interface DashboardPageProps {
   onNavigate?: (tabId: string) => void;
+  systemConfig?: SystemConfig;
+  onSystemConfigChange?: (config: SystemConfig) => void;
 }
 
 const MONTH_NAMES = [
@@ -69,7 +74,11 @@ function formatDateBr(dateStr: string): string {
   return dateStr;
 }
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
+export const DashboardPage: React.FC<DashboardPageProps> = ({
+  onNavigate,
+  systemConfig = DEFAULT_SYSTEM_CONFIG,
+  onSystemConfigChange,
+}) => {
   const { loggedUser } = useAuth();
   const { students, updateStudent } = useStudents();
   const toast = useToast();
@@ -78,6 +87,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
   const [period, setPeriod] = useState<PeriodFilter>('Mês atual');
   const [showPendingModal, setShowPendingModal] = useState(false);
+  const [showMaintenanceModal, setShowMaintenanceModal] = useState(false);
   const [showNoticeModal, setShowNoticeModal] = useState(false);
   const [editingNotice, setEditingNotice] = useState<Aviso | null>(null);
   const [noticeToDeleteId, setNoticeToDeleteId] = useState<number | null>(null);
@@ -205,6 +215,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         badge={isAdmin ? 'Administração' : 'Corpo Docente'}
         actions={
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtro de período">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setShowMaintenanceModal(true)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors focus-ring mr-1 ${
+                  systemConfig.emManutencao
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 hover:bg-amber-500/30'
+                    : 'bg-[#181818] text-[#B8B8B8] border-[#777777]/30 hover:text-[#F5F5F5]'
+                }`}
+              >
+                <Wrench className="w-3.5 h-3.5" />
+                {systemConfig.emManutencao ? 'Manutenção: ATIVA' : 'Modo Manutenção'}
+              </button>
+            )}
             {(['Hoje', '7 dias', 'Mês atual', 'Ano'] as const).map((p) => (
               <button
                 key={p}
@@ -538,6 +562,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         onConfirm={handleConfirmDeleteNotice}
         onCancel={() => setNoticeToDeleteId(null)}
       />
+
+      {isAdmin && (
+        <MaintenanceControlModal
+          isOpen={showMaintenanceModal}
+          onClose={() => setShowMaintenanceModal(false)}
+          config={systemConfig}
+          adminName={loggedUser?.nome}
+          onUpdated={(updated) => onSystemConfigChange?.(updated)}
+        />
+      )}
     </div>
   );
 };

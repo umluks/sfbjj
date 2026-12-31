@@ -36,13 +36,23 @@ const MyAttendancePage = lazy(() => import('@/presentation/pages/MyAttendancePag
 const AttendanceReportPage = lazy(() => import('@/presentation/pages/AttendanceReportPage'));
 const MyJourneyPage = lazy(() => import('@/presentation/pages/MyJourneyPage'));
 const TechniquesPage = lazy(() => import('@/presentation/pages/TechniquesPage'));
+const MaintenancePage = lazy(() => import('@/presentation/pages/MaintenancePage'));
 
 import type { Aviso } from '@/domain/models/announcement';
 import { announcementService } from '@/application/services/announcementService';
+import { DEFAULT_SYSTEM_CONFIG, type SystemConfig } from '@/domain/models/systemConfig';
+import { systemConfigService } from '@/application/services/systemConfigService';
 
 function AppContent() {
   const { loggedUser, logout, isInitializing } = useAuthContext();
-  const [showLogin, setShowLogin] = useState(false);
+  const [showLogin, setShowLogin] = useState(() => {
+    try {
+      return window.location.hash.replace(/^#\/?/, '').trim() === 'login';
+    } catch {
+      return false;
+    }
+  });
+  const [systemConfig, setSystemConfig] = useState<SystemConfig>(DEFAULT_SYSTEM_CONFIG);
   const { currentTab, setCurrentTab, TAB_STORAGE_KEY } = useHashRouter('dashboard');
   const [prevUserKey, setPrevUserKey] = useState<string>('anon');
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
@@ -108,6 +118,25 @@ function AppContent() {
       }
     }
     fetchAnnouncements();
+  }, []);
+
+  // Carrega estado global de manutenção (inicialização e foco da janela)
+  useEffect(() => {
+    let isMounted = true;
+    const loadSystemConfig = async () => {
+      const config = await systemConfigService.getConfig();
+      if (isMounted) {
+        setSystemConfig(config);
+      }
+    };
+
+    loadSystemConfig();
+    window.addEventListener('focus', loadSystemConfig);
+
+    return () => {
+      isMounted = false;
+      window.removeEventListener('focus', loadSystemConfig);
+    };
   }, []);
 
   // Solicita permissão para notificações do navegador
@@ -178,7 +207,11 @@ function AppContent() {
         );
       case 'dashboard':
         return (
-          <DashboardPage onNavigate={setCurrentTab} />
+          <DashboardPage
+            onNavigate={setCurrentTab}
+            systemConfig={systemConfig}
+            onSystemConfigChange={setSystemConfig}
+          />
         );
       case 'students':
         return (
@@ -253,6 +286,19 @@ function AppContent() {
 
   // Renderização quando o usuário está logado mas decide visualizar o Site Principal (Landing Page)
   if (loggedUser && effectiveTab === 'landing') {
+    if (systemConfig.emManutencao && loggedUser.role !== 'admin') {
+      return (
+        <Suspense fallback={<PageFallback />}>
+          <MaintenancePage
+            message={systemConfig.mensagemManutencao}
+            isAuthenticatedUser
+            userName={loggedUser.nome}
+            onLogout={handleLogout}
+          />
+        </Suspense>
+      );
+    }
+
     const returnTab = getDefaultTabForRole(loggedUser.role);
     return (
       <div className="min-h-screen flex flex-col bg-obsidian-950">
@@ -272,7 +318,7 @@ function AppContent() {
     );
   }
 
-  // Renderização de login se o usuário não estiver logado
+  // Renderização de login / site público se o usuário não estiver logado
   if (!loggedUser) {
     if (showLogin) {
       return (
@@ -291,6 +337,18 @@ function AppContent() {
         </div>
       );
     }
+
+    if (systemConfig.emManutencao) {
+      return (
+        <Suspense fallback={<PageFallback />}>
+          <MaintenancePage
+            message={systemConfig.mensagemManutencao}
+            onAccessAdminLogin={() => setShowLogin(true)}
+          />
+        </Suspense>
+      );
+    }
+
     return (
       <div className="min-h-screen flex flex-col bg-obsidian-950">
         {isOffline && (
@@ -308,6 +366,19 @@ function AppContent() {
     );
   }
 
+  if (systemConfig.emManutencao && loggedUser.role !== 'admin') {
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <MaintenancePage
+          message={systemConfig.mensagemManutencao}
+          isAuthenticatedUser
+          userName={loggedUser.nome}
+          onLogout={handleLogout}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <MainLayout
       currentTab={effectiveTab}
@@ -316,6 +387,20 @@ function AppContent() {
       onLogout={handleLogout}
       isOffline={isOffline}
     >
+      {systemConfig.emManutencao && loggedUser.role === 'admin' && (
+        <div className="mb-4 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-semibold flex items-center justify-between gap-3">
+          <span>
+            Modo manutenção ativo — visitantes, alunos e professores estão vendo a tela de manutenção.
+          </span>
+          <button
+            type="button"
+            onClick={() => setCurrentTab('dashboard')}
+            className="underline font-bold text-amber-300 hover:text-amber-100 shrink-0"
+          >
+            Gerenciar
+          </button>
+        </div>
+      )}
       <Suspense fallback={<PageFallback />}>
         {renderContent()}
       </Suspense>
