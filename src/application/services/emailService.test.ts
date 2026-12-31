@@ -32,20 +32,18 @@ describe('EmailService', () => {
     vi.unstubAllGlobals();
   });
 
-  it('envia e-mail via endpoint PHP primário e grava log de sucesso', async () => {
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ success: true, message: 'Enviado via PHP' }),
-    }));
-    vi.stubGlobal('fetch', fetchMock);
+  it('envia e-mail via Edge Function send-email e grava log de sucesso', async () => {
+    invokeMock.mockResolvedValueOnce({
+      data: { success: true, message: 'Enviado via Edge Function' },
+      error: null,
+    });
 
     const res = await service.sendApprovalEmail(
       { id: 1, nome: 'Atleta Teste', email: 'atleta@exemplo.com' },
       'Admin'
     );
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(invokeMock).toHaveBeenCalledTimes(0);
+    expect(invokeMock).toHaveBeenCalledTimes(1);
     expect(res.success).toBe(true);
     expect(insertMock).toHaveBeenCalledTimes(1);
     const logged = insertMock.mock.calls[0][0] as unknown as Record<string, unknown>;
@@ -54,32 +52,27 @@ describe('EmailService', () => {
     expect(logged.status).toBe('Sucesso');
   });
 
-  it('faz fallback para Edge Function quando endpoint PHP falha', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => {
-      throw new Error('PHP indisponível');
-    }));
+  it('propaga erro quando a Edge Function send-email retorna falha', async () => {
     invokeMock.mockResolvedValueOnce({
-      data: { success: true },
+      data: { success: false, error: 'SMTP indisponível' },
       error: null,
     });
 
-    const res = await service.sendEmail({
-      to: 'atleta@exemplo.com',
-      subject: 'Teste',
-      html: '<p>Olá</p>',
-    });
+    await expect(
+      service.sendEmail({
+        to: 'atleta@exemplo.com',
+        subject: 'Teste',
+        html: '<p>Olá</p>',
+      })
+    ).rejects.toThrow('SMTP indisponível');
 
     expect(invokeMock).toHaveBeenCalledTimes(1);
-    expect(res.success).toBe(true);
   });
 
-  it('registra falha sem chamar fetch quando aluno não possui e-mail válido', async () => {
-    const fetchMock = vi.fn(async () => ({ ok: true }));
-    vi.stubGlobal('fetch', fetchMock);
-
+  it('registra falha sem chamar Edge Function quando aluno não possui e-mail válido', async () => {
     const res = await service.sendApprovalEmail({ id: 2, nome: 'Sem Email', email: '' });
 
-    expect(fetchMock).toHaveBeenCalledTimes(0);
+    expect(invokeMock).toHaveBeenCalledTimes(0);
     expect(res.success).toBe(false);
     const logged = insertMock.mock.calls[0][0] as unknown as Record<string, unknown>;
     expect(logged.aluno_id).toBe(2);
@@ -87,11 +80,10 @@ describe('EmailService', () => {
   });
 
   it('envia comunicado geral por e-mail escapando HTML e grava log de sucesso', async () => {
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ success: true, message: 'Enviado' }),
-    }));
-    vi.stubGlobal('fetch', fetchMock);
+    invokeMock.mockResolvedValueOnce({
+      data: { success: true, message: 'Enviado' },
+      error: null,
+    });
 
     const res = await service.sendAnnouncementEmail(
       { id: 10, nome: 'Lucas', email: 'lucas@exemplo.com' },
@@ -100,21 +92,20 @@ describe('EmailService', () => {
     );
 
     expect(res.success).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [, reqInit] = fetchMock.mock.calls[0] as unknown as [string, { body: string }];
-    expect(reqInit.body).toContain('&lt;geral&gt;');
-    expect(reqInit.body).toContain('<br />');
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+    const [, invokeOpts] = invokeMock.mock.calls[0] as unknown as [string, { body: { html: string } }];
+    expect(invokeOpts.body.html).toContain('&lt;geral&gt;');
+    expect(invokeOpts.body.html).toContain('<br />');
     const logged = insertMock.mock.calls[0][0] as unknown as Record<string, unknown>;
     expect(logged.aluno_id).toBe(10);
     expect(logged.status).toBe('Sucesso');
   });
 
   it('envia cobrança de campanha por e-mail com valor e chave Pix', async () => {
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ success: true, message: 'Enviado' }),
-    }));
-    vi.stubGlobal('fetch', fetchMock);
+    invokeMock.mockResolvedValueOnce({
+      data: { success: true, message: 'Enviado' },
+      error: null,
+    });
 
     const res = await service.sendCampaignChargeEmail(
       { id: 15, nome: 'Lucas Santiago', email: 'lucas@exemplo.com' },
@@ -124,10 +115,11 @@ describe('EmailService', () => {
     );
 
     expect(res.success).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [, reqInit] = fetchMock.mock.calls[0] as unknown as [string, { body: string }];
-    expect(reqInit.body).toContain('Rash Guard SFBJJ');
-    expect(reqInit.body).toContain('R$ 76,00');
-    expect(reqInit.body).toContain('pix@sfbjj.com.br');
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+    const [, invokeOpts] = invokeMock.mock.calls[0] as unknown as [string, { body: { subject: string; html: string } }];
+    expect(invokeOpts.body.subject).toContain('Rash Guard SFBJJ');
+    expect(invokeOpts.body.html).toContain('Rash Guard SFBJJ');
+    expect(invokeOpts.body.html).toContain('R$ 76,00');
+    expect(invokeOpts.body.html).toContain('pix@sfbjj.com.br');
   });
 });

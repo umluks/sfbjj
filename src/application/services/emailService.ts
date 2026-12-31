@@ -148,13 +148,13 @@ export class EmailService {
   }
 
   /**
-   * Realiza o envio HTTP para o backend PHP da HostGator ou Supabase Edge Function.
+   * Realiza o envio via Supabase Edge Function `send-email` (ou endpoint customizado via VITE_EMAIL_API_URL).
    */
   async sendEmail(payload: SendEmailPayload): Promise<{ success: boolean; message?: string }> {
-    const apiUrl = import.meta.env?.VITE_EMAIL_API_URL || '/api/send-email.php';
+    const customApiUrl = import.meta.env?.VITE_EMAIL_API_URL;
 
-    try {
-      const response = await fetch(apiUrl, {
+    if (customApiUrl) {
+      const response = await fetch(customApiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -169,28 +169,20 @@ export class EmailService {
       }
 
       return { success: true, message: resData.message || 'E-mail enviado com sucesso' };
-    } catch (err: unknown) {
-      const primaryErrMessage = err instanceof Error ? err.message : String(err);
-      // Tenta fallback para a Supabase Edge Function se o endpoint local/PHP não responder
-      try {
-        const { data: edgeData, error: edgeErr } = await supabase.functions.invoke('send-email', {
-          body: payload
-        });
-
-        if (edgeErr || (edgeData && !edgeData.success)) {
-          throw new Error(edgeErr?.message || edgeData?.error || primaryErrMessage, {
-            cause: err
-          });
-        }
-
-        return { success: true, message: 'E-mail enviado com sucesso via Supabase Edge Function' };
-      } catch (fallbackErr: unknown) {
-        const fallbackMsg = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
-        throw new Error(fallbackMsg || primaryErrMessage || 'Falha ao conectar com o serviço de e-mail', {
-          cause: fallbackErr
-        });
-      }
     }
+
+    const { data: edgeData, error: edgeErr } = await supabase.functions.invoke('send-email', {
+      body: payload
+    });
+
+    if (edgeErr || (edgeData && !edgeData.success)) {
+      throw new Error(edgeErr?.message || edgeData?.error || 'Falha ao enviar e-mail via Supabase Edge Function');
+    }
+
+    return {
+      success: true,
+      message: edgeData?.message || 'E-mail enviado com sucesso via Supabase Edge Function'
+    };
   }
 
   /**

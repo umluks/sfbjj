@@ -180,37 +180,28 @@ function sendSmtpMail($host, $port, $user, $pass, $to, $subject, $htmlBody) {
     return true;
 }
 
+if (empty($smtpPass)) {
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Credencial SMTP_PASS não configurada no servidor.'
+    ]);
+    exit();
+}
+
 try {
-    // Tenta envio SMTP Socket
+    // Envio exclusivamente via SMTP autenticado (nunca usar mail() sem SPF/DKIM)
     sendSmtpMail($smtpHost, $smtpPort, $smtpUser, $smtpPass, $to, $subject, $html);
 
     http_response_code(200);
     echo json_encode([
         'success' => true,
-        'message' => 'E-mail enviado com sucesso via SMTP HostGator'
+        'message' => 'E-mail enviado com sucesso via SMTP autenticado'
     ]);
 } catch (Exception $e) {
-    // Fallback: tenta mail() nativo se o socket direto não for aceito pela hospedagem local
-    $fromName = "Distrito61 BJJ";
-    $headers  = "MIME-Version: 1.0" . "\r\n";
-    $headers .= "Content-type: text/html; charset=UTF-8" . "\r\n";
-    $headers .= "From: =?UTF-8?B?" . base64_encode($fromName) . "?= <" . $smtpUser . ">" . "\r\n";
-    $headers .= "Reply-To: " . $smtpUser . "\r\n";
-    $headers .= "X-Mailer: PHP/" . phpversion();
-
-    $mailSuccess = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $html, $headers);
-
-    if ($mailSuccess) {
-        http_response_code(200);
-        echo json_encode([
-            'success' => true,
-            'message' => 'E-mail enviado com sucesso via mail() HostGator'
-        ]);
-    } else {
-        http_response_code(500);
-        echo json_encode([
-            'success' => false,
-            'error' => 'Falha no envio de e-mail: ' . $e->getMessage()
-        ]);
-    }
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Falha no envio de e-mail SMTP: ' . $e->getMessage()
+    ]);
 }
