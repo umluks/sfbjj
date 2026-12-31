@@ -88,4 +88,4 @@ jobs:
           password: ${{ secrets.FTP_PASS }}
           port: 21
           local-dir: dist/
-          server-dir: ./distrito61.com.br/
+          server-dir: ./
