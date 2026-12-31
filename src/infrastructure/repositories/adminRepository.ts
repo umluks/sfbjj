@@ -45,13 +45,20 @@ export class AdminRepository implements IAdminRepository {
   }
 
   async deleteAdmin(id: number): Promise<void> {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('administradores')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
 
     if (error) {
       throw handleSupabaseError(error, `Erro ao deletar administrador: ${error.message}`);
+    }
+
+    if (!data || data.length === 0) {
+      throw new Error(
+        'Nenhum administrador foi removido. Verifique as permissões (RLS) da tabela administradores no banco.',
+      );
     }
   }
 

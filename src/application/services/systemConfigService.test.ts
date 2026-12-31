@@ -1,4 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('@/infrastructure/lib/supabaseClient', () => ({
+  supabase: {},
+}));
+
 import { SystemConfigService } from './systemConfigService';
 import type { ISystemConfigRepository } from '@/domain/repositories/systemConfigRepository';
 import { DEFAULT_MAINTENANCE_MESSAGE, DEFAULT_SYSTEM_CONFIG } from '@/domain/models/systemConfig';
